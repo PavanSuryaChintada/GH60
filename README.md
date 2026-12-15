@@ -213,8 +213,10 @@ needs to exist.
 **One facility holds the middle of the corridor.** The two stretches are separate only
 because MIMS Nellimarla covers km 55–73. With its CT scanner out of service they merge
 into **one 52 km gap (km 34–85)**, and clear weather, fully covered today, opens a 40 km
-gap. Its neurosurgery, blood bank or ventilated ICU has the same effect in rain. The
-Corridor screen has the switch; detail in `docs/LIMITS.md` §3.
+gap. Its neurosurgery, blood bank or ventilated ICU has the same effect in rain, and RIMS
+Srikakulam does the same at the north end (its CT out: 22 km uncovered in clear weather).
+It is a property of the corridor, not one unlucky hospital. The Corridor screen has the
+what-if for both; detail in `docs/LIMITS.md` §3.
 
 **Triage error is absorbed, which we did not expect.** 20% of severe cases were
 mis-predicted from the phone description, yet the compliance rate did not move. Routing

@@ -79,8 +79,8 @@ weather (km 9–30) and 64 km in rain.
 Coverage for a head injury at night therefore rests on single facilities, and in the
 middle of the corridor on a single CT scanner and a single neurosurgery service. That is
 a resilience finding, not a routing one: it says where a second scanner or a standing
-backup arrangement buys the most. The Corridor screen shows it: switch the CT at MIMS to
-out of service and the two gaps merge. Every case here is reproducible without changing
+backup arrangement buys the most. The Corridor screen shows both: put the CT out of
+service at MIMS and the two gaps merge; at RIMS and the north end opens. Every case here is reproducible without changing
 stored data: `GET /api/coverage?condition=rain&disable=mims-nlm:neurosurgery`, for any
 `facility_id:capability`. Figures are for a head injury at 02:00, the coverage default.
 

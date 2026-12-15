@@ -248,6 +248,11 @@ def test_coverage_one_facility_holds_the_middle(client):
     assert rain["disabled"] == "mims-nlm:ct"
     assert rain["uncovered_km"] == 52 and rain["uncovered_runs"] == [[34, 85]]
     assert clear["uncovered_km"] == 40 and clear["uncovered_runs"] == [[40, 79]]
+    # RIMS Srikakulam plays the same role at the north end
+    rain = client.get("/api/coverage?condition=rain&disable=rims-skl:ct").json()
+    clear = client.get("/api/coverage?condition=clear&disable=rims-skl:ct").json()
+    assert rain["uncovered_km"] == 64 and rain["uncovered_runs"] == [[0, 1], [5, 54], [74, 85]]
+    assert clear["uncovered_km"] == 22 and clear["uncovered_runs"] == [[9, 30]]
     # the seeded state is untouched
     assert client.get("/api/coverage?condition=rain").json()["uncovered_runs"] == [[34, 54], [74, 85]]
     assert client.get("/api/facilities/mims-nlm").json()["capability"]["ct"] is True

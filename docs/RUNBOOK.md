@@ -88,9 +88,9 @@ The video is 2 minutes maximum. This is the running order.
 **0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85
 bracket. One sentence: on these 33 km of NH-16, in rain, no hospital that can treat a
-head injury is reachable inside the golden hour. Then switch the CT at MIMS Nellimarla
-to *Out of service*: the two stretches merge into one 52 km gap. One sentence: one
-scanner holds the middle of this road. Switch it back.
+head injury is reachable inside the golden hour. Then set *CT out of service at* to
+Maharajah's Institute (MIMS Nellimarla): the two stretches merge into one 52 km gap. One
+sentence: one scanner holds the middle of this road. Set it back to *None*.
 
 **0:30–1:30 — the solution working.**
 Dispatch screen, incident at km 48, 02:00, head injury.

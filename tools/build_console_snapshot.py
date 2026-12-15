@@ -27,9 +27,9 @@ DEMO_CALL = {"corridor_km": 48, "hour": 2,
              "profile": "head_injury_altered_consciousness",
              "rain": False, "entrapment": False}
 
-# The Corridor screen's what-if. Must match WHAT_IF in
+# The Corridor screen's what-ifs. Must match WHAT_IFS in
 # apps/console/src/screens/Corridor.tsx.
-WHAT_IF = "mims-nlm:ct"
+WHAT_IFS = ("mims-nlm:ct", "rims-skl:ct")
 
 
 def decide_key(body: dict) -> str:
@@ -60,8 +60,8 @@ def build(client) -> dict:
     for path in ("/api/constants", "/api/corridor", "/api/injury-profiles",
                  "/api/impact", "/api/sensitivity",
                  "/api/coverage?condition=clear", "/api/coverage?condition=rain",
-                 f"/api/coverage?condition=clear&disable={WHAT_IF}",
-                 f"/api/coverage?condition=rain&disable={WHAT_IF}"):
+                 *(f"/api/coverage?condition={c}&disable={w}"
+                   for w in WHAT_IFS for c in ("clear", "rain"))):
         get(path)
     for f in get("/api/facilities")["facilities"]:
         get(f"/api/facilities/{f['id']}")

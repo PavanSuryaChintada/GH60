@@ -127,9 +127,10 @@ Nothing else. No commentary, no "insights" panel.
 - The rain gap bracketed below the axis: `NO DEFINITIVE CARE WITHIN 60 MIN — KM 34–85,
   33 KM`, then the stretches it is made of (`uncovered_runs`: km 34–54 and km 74–85),
   with one line of plain text: *routing cannot close this gap; a facility can*
-- A what-if switch, the CT at MIMS Nellimarla in or out of service
-  (`GET /api/coverage?disable=mims-nlm:ct`, nothing stored): the two stretches merge into
-  one 52 km gap, stated against the seeded figures
+- A what-if control, CT out of service at none, MIMS Nellimarla or RIMS Srikakulam, one
+  at a time (`GET /api/coverage?disable=mims-nlm:ct`, nothing stored): at MIMS the two
+  stretches merge into one 52 km gap, at RIMS the north end opens; stated against the
+  seeded figures
 
 A condition toggle switches the map and the band between clear and rain.
 

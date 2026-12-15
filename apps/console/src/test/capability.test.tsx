@@ -23,7 +23,8 @@ describe('capability control', () => {
     }))
 
     renderAt('/corridor')
-    const row = (await screen.findByText("Maharajah's Institute of Medical Sciences, Nellimarla")).closest('tr')!
+    // the name also labels a what-if button; take the facility table's row
+    const row = (await screen.findAllByText("Maharajah's Institute of Medical Sciences, Nellimarla")).map((e) => e.closest('tr')).find(Boolean)!
     fireEvent.click(within(row).getByRole('button', { name: 'Change' }))
     fireEvent.click(await screen.findByRole('checkbox', { name: 'CT scanner' }))
     fireEvent.click(screen.getByRole('button', { name: /apply and re-decide/i }))

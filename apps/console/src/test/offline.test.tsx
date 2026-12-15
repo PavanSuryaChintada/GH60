@@ -44,10 +44,14 @@ describe('offline fallback', () => {
   it('shows the two rain gaps merging when the CT at MIMS Nellimarla is out of service', async () => {
     renderAt('/corridor?condition=rain')
     expect(await screen.findByText(/in 2 stretches: km 34–54 and km 74–85/)).toBeTruthy()
-    fireEvent.click(await screen.findByRole('button', { name: 'Out of service' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Maharajah's Institute/ }))
     expect(await screen.findByText(/km 34–85, 52 km/)).toBeTruthy()
     expect(screen.queryByText(/in 2 stretches/)).toBeNull()
     expect(screen.getByText(/With the CT at/).textContent).toMatch(/52 km .* against 33 km .* clear weather, 40 km \(km 40–79\),\s*against 0/s)
+    // the same property at the north end
+    fireEvent.click(screen.getByRole('button', { name: 'RIMS Srikakulam' }))
+    expect(await screen.findByText(/With the CT at RIMS Srikakulam/)).toBeTruthy()
+    expect(screen.getByText(/With the CT at/).textContent).toMatch(/64 km .*\(km 0–1, km 5–54 and km 74–85\).* clear weather, 22 km \(km 9–30\)/s)
   })
 
   it('says so, rather than inventing figures, for a call that is not in the fixtures', async () => {

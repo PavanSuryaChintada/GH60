@@ -11,10 +11,10 @@ import { capabilityLabel, count, hour, km, minutes, share } from '../lib/format'
 
 type Cond = 'clear' | 'rain'
 
-// One facility holds the middle of the corridor (docs/LIMITS.md). An input, not a
-// figure; must match WHAT_IF in tools/build_console_snapshot.py so it renders offline.
-const WHAT_IF = 'mims-nlm:ct'
-const [WHAT_IF_FACILITY, WHAT_IF_CAPABILITY] = WHAT_IF.split(':')
+// CT what-ifs at the two facilities coverage rests on (docs/LIMITS.md §3). Inputs,
+// not figures; must match WHAT_IFS in tools/build_console_snapshot.py so they render
+// offline. One at a time: the claim is about single points of failure.
+const WHAT_IFS = ['mims-nlm:ct', 'rims-skl:ct']
 
 const TIER: Record<string, string> = {
   govt_medical_college: 'Govt medical college',
@@ -30,11 +30,11 @@ const TIER: Record<string, string> = {
 export function CorridorScreen() {
   const [params, setParams] = useSearchParams()
   const cond: Cond = params.get('condition') === 'clear' ? 'clear' : 'rain'
-  const whatIf = params.get('whatif') === '1'
-  const setView = (c: Cond, w: boolean) => setParams(w ? { condition: c, whatif: '1' } : { condition: c }, { replace: true })
+  const active = WHAT_IFS.find((w) => w === params.get('whatif'))
+  const setView = (c: Cond, w?: string) => setParams(w ? { condition: c, whatif: w } : { condition: c }, { replace: true })
   const seeded = { clear: useCoverage('clear'), rain: useCoverage('rain') }
-  const down = { clear: useCoverage('clear', WHAT_IF), rain: useCoverage('rain', WHAT_IF) }
-  const { clear, rain } = whatIf ? down : seeded
+  const down = { clear: useCoverage('clear', active), rain: useCoverage('rain', active) }
+  const { clear, rain } = active ? down : seeded
   const facilities = useFacilities()
   const corridor = useCorridor()
   const profiles = useProfiles()
@@ -42,7 +42,7 @@ export function CorridorScreen() {
   const sel = cond === 'rain' ? rain.data : clear.data
   const facs = [...(facilities.data?.facilities ?? [])].sort((a, b) => a.corridor_km - b.corridor_km)
   const length = corridor.data?.length_km ?? 0
-  const whatIfName = facs.find((f) => f.id === WHAT_IF_FACILITY)?.name ?? WHAT_IF_FACILITY
+  const nameOf = (w: string) => facs.find((f) => f.id === w.split(':')[0])?.name ?? w.split(':')[0]
 
   return (
     <div className="print-page p-6">
@@ -57,20 +57,20 @@ export function CorridorScreen() {
         <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
           {(['clear', 'rain'] as const).map((c) => (
             <button key={c} type="button" aria-pressed={cond === c}
-              onClick={() => setView(c, whatIf)}
+              onClick={() => setView(c, active)}
               className={`label px-4 py-1.5 ${cond === c ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
               {c}
             </button>
           ))}
         </div>
-        <div role="group" aria-label={`${capabilityLabel(WHAT_IF_CAPABILITY)} at ${whatIfName}`} className="inline-flex flex-wrap items-center gap-2">
-          <span className="text-[12px] text-ink-2">{capabilityLabel(WHAT_IF_CAPABILITY)} at {whatIfName}</span>
+        <div role="group" aria-label="What-if: CT out of service at" className="inline-flex flex-wrap items-center gap-2">
+          <span className="text-[12px] text-ink-2">CT out of service at</span>
           <span className="inline-flex border border-rule-strong">
-            {([false, true] as const).map((w) => (
-              <button key={String(w)} type="button" aria-pressed={whatIf === w}
+            {[undefined, ...WHAT_IFS].map((w) => (
+              <button key={w ?? 'none'} type="button" aria-pressed={active === w}
                 onClick={() => setView(cond, w)}
-                className={`label px-3 py-1.5 ${whatIf === w ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
-                {w ? 'Out of service' : 'In service'}
+                className={`px-3 py-1.5 text-[12px] ${active === w ? 'bg-ink text-paper' : 'bg-paper text-ink-2 hover:bg-surface-2'}`}>
+                {w ? nameOf(w) : 'None'}
               </button>
             ))}
           </span>
@@ -82,10 +82,10 @@ export function CorridorScreen() {
 
       {sel && corridor.data && (
         <Panel className="border border-rule">
-          <Label as="h2" className="mb-2">The corridor, {cond}{whatIf ? ', what-if' : ''}</Label>
+          <Label as="h2" className="mb-2">The corridor, {cond}{active ? ', what-if' : ''}</Label>
           <Band coverage={sel} facilities={facs} length={length} />
-          {whatIf
-            ? <WhatIfStatement name={whatIfName} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
+          {active
+            ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
             : <GapStatement coverage={sel} />}
         </Panel>
       )}
@@ -170,20 +170,20 @@ function GapStatement({ coverage }: { coverage: Coverage }) {
 type Pair = { clear?: Coverage; rain?: Coverage }
 
 /** Seeded against what-if, both conditions. Every figure is from the API. */
-function WhatIfStatement({ name, seeded, down }: { name: string; seeded: Pair; down: Pair }) {
+function WhatIfStatement({ whatIf, name, seeded, down }: { whatIf: string; name: string; seeded: Pair; down: Pair }) {
   if (!seeded.clear || !seeded.rain || !down.clear || !down.rain) return null
   const g = minutes(down.rain.golden_hour_min).replace(/\.0$/, '')
-  const runs = (c: Coverage) => c.uncovered_runs.map(([a, b]) => `km ${a}–${b}`).join(' and ')
+  const runs = (c: Coverage) => c.uncovered_runs.map(([a, b]) => `km ${a}–${b}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')
   return (
     <div className="mt-2 max-w-[760px] text-[13px]">
       <p>
-        With the {capabilityLabel(WHAT_IF_CAPABILITY)} at {name} out of service,{' '}
+        With the {capabilityLabel(whatIf.split(':')[1])} at {name} out of service,{' '}
         <span className="num">{count(down.rain.uncovered_km)}</span> km of the corridor has no definitive care within {g} min
         in rain ({runs(down.rain)}), against <span className="num">{count(seeded.rain.uncovered_km)}</span> km with it ({runs(seeded.rain)}).
         In clear weather, <span className="num">{count(down.clear.uncovered_km)}</span> km{down.clear.uncovered_km ? ` (${runs(down.clear)})` : ''},
         against <span className="num">{count(seeded.clear.uncovered_km)}</span>.
       </p>
-      <p className="mt-1 text-ink-2">One facility holds the middle of the corridor. A what-if: stored capability values are unchanged.</p>
+      <p className="mt-1 text-ink-2">Coverage on this corridor rests on single facilities. A what-if: stored capability values are unchanged.</p>
     </div>
   )
 }
