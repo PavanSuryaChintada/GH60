@@ -31,7 +31,7 @@ export function HelpTip({ k }: { k: HelpKey }) {
     const close = () => setOpen(false)
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      e.stopPropagation() // one Escape closes only the popover
+      e.stopPropagation() // one Escape closes the popover, not a running tour
       setOpen(false)
       button.current?.focus()
     }

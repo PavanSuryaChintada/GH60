@@ -1,9 +1,13 @@
-// Plain-language help for every panel. No figures here: every
+// Plain-language help for every panel and the tour. No figures here: every
 // number on screen comes from the API (a test checks there are no digits).
 
 export type Help = { title: string; body: string }
 
 export const HELP = {
+  home: {
+    title: 'GH60',
+    body: 'GH60 answers one question for the emergency dispatcher: which hospital should this ambulance drive to. This tour walks through every screen.',
+  },
   newCall: {
     title: 'New call',
     body: 'Enter what the caller reports: where on the corridor, the hour, what they describe, rain and entrapment. Rank destinations asks the decision service to rank every facility for this call.',
@@ -15,6 +19,10 @@ export const HELP = {
   caseDetail: {
     title: 'Required capability',
     body: 'The required capability set: what the injury the caller describes needs, such as CT, neurosurgery, blood bank or a ventilated ICU bed, with a confidence. It is derived from the call. GH60 does not diagnose.',
+  },
+  demoCall: {
+    title: 'The demo call',
+    body: 'A real call on this corridor, decided live by the decision service: where current practice sends the ambulance, where GH60 sends it, and when each reaches definitive care.',
   },
   answer: {
     title: 'Send the ambulance to',

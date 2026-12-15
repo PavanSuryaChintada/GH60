@@ -39,7 +39,7 @@ export function Dispatch() {
   return (
     <div className="dispatch print-page">
       {/* the answer comes first in the DOM too, for keyboard and screen-reader users */}
-      <section aria-label="Answer" className="a-answer panel px-6 pb-3 pt-4">
+      <section aria-label="Answer" data-tour="answer" className="a-answer panel px-6 pb-3 pt-4">
         {d && r ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="flex items-center"><Label as="h2">Send the ambulance to</Label><HelpTip k="answer" /></div>
@@ -86,12 +86,12 @@ export function Dispatch() {
         </div>
       </section>
 
-      <section aria-label="Map" className="a-map panel flex flex-col">
+      <section aria-label="Map" data-tour="map" className="a-map panel flex flex-col">
         <div className="screen-only flex shrink-0 items-center border-b border-rule px-4 py-1"><Label as="h2">Map</Label><HelpTip k="map" /></div>
         <div className="relative min-h-0 flex-1"><MapView layers={layers} /></div>
       </section>
 
-      <section aria-label="Decision" className="a-decision panel px-4 pb-4 pt-3">
+      <section aria-label="Decision" data-tour="destinations" className="a-decision panel px-4 pb-4 pt-3">
         {d ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="mb-2 flex items-center border-b border-rule pb-1">
@@ -106,7 +106,7 @@ export function Dispatch() {
         ) : <Missing error={decision.error} />}
       </section>
 
-      <section aria-label="Timeline" className="a-timeline panel flex items-center px-4 py-2">
+      <section aria-label="Timeline" data-tour="timeline" className="a-timeline panel flex items-center px-4 py-2">
         {d && <div key={caseKey(c)} className="fade-in min-w-0 flex-1"><TimelineStrip decision={d} /></div>}
         <HelpTip k="timeline" />
       </section>
@@ -181,7 +181,7 @@ function CallForm({ current }: { current: Case }) {
 
   const input = 'w-full border border-rule-strong bg-paper px-2 py-1 text-[13px] rounded'
   return (
-    <form onSubmit={submit} aria-label="New call" className="screen-only shrink-0 px-4 pb-4 pt-3">
+    <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 px-4 pb-4 pt-3">
       <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h2">New call</Label><HelpTip k="newCall" /></div>
       <div className="grid grid-cols-[76px_92px_minmax(0,1fr)] gap-2 text-[12px] text-ink-2">
         <label className="flex flex-col gap-0.5">Corridor km

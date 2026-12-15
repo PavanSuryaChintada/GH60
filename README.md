@@ -102,7 +102,7 @@ cd apps/console && npm install && npm run dev                      # localhost:5
 npm test                                                           # 30 passed
 ```
 
-The console opens on Dispatch, deciding the demo call.
+The console opens on Home; *Open the dispatch console* opens the demo call.
 
 Verify in one command:
 
@@ -123,7 +123,7 @@ Re-running reproduces the identical dataset and the identical headline figures.
 ### How it is put together
 
 ```
-apps/console/          React + Vite + TS + Tailwind + MapLibre — six screens
+apps/console/          React + Vite + TS + Tailwind + MapLibre — Home and six screens
 services/api/          FastAPI + SQLite — transport and persistence only
 packages/gh60_core/    THE MODEL — pure functions, 22 tests
 tools/                 fixture builder — imports the same model

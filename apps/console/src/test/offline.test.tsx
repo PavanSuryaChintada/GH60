@@ -24,8 +24,7 @@ describe('offline fallback', () => {
     ['/impact', /Golden Hour Compliance Rate/],
     ['/method', /where this fails/],
     ['/prearrival/INC-015', /not a diagnosis/],
-    ['/', /slower to definitive care/],
-    ['/method', /Which hospital should this ambulance drive to/],
+    ['/', /Which hospital should this ambulance drive to/],
   ])('renders %s from fixtures', async (path, text) => {
     renderAt(path)
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)

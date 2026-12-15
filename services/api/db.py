@@ -20,7 +20,10 @@ sys.path.insert(0, str(ROOT))
 
 from packages.gh60_core import Facility  # noqa: E402
 
-DB_PATH = Path(os.environ.get("GH60_DB", ROOT / "services" / "api" / "gh60.db"))
+# shortcut: on Vercel only /tmp is writable, so the DB is per instance and reseeds on a
+# cold start; capability changes do not outlive it. Move to a hosted DB for a real pilot.
+_DEFAULT_DB = Path("/tmp/gh60.db") if os.environ.get("VERCEL") else ROOT / "services" / "api" / "gh60.db"
+DB_PATH = Path(os.environ.get("GH60_DB", _DEFAULT_DB))
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
 DATA_DIR = ROOT / "data"
 

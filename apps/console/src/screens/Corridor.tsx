@@ -68,7 +68,7 @@ export function CorridorScreen() {
           <HelpTip k="condition" />
         </div>
         <div className="flex items-center">
-          <div role="group" aria-label="What-if: CT out of service at" className="inline-flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="inline-flex flex-wrap items-center gap-2">
             <span className="text-[12px] text-ink-2">CT out of service at</span>
             <span className="inline-flex border border-rule-strong">
               {[undefined, ...WHAT_IFS].map((w) => (
@@ -87,7 +87,7 @@ export function CorridorScreen() {
       <Missing error={clear.error ?? rain.error} />
 
       {sel && corridor.data && (
-        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand">
+        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand" data-tour="corridor-band">
           <Band coverage={sel} facilities={facs} length={length} />
           {active
             ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
@@ -101,7 +101,7 @@ export function CorridorScreen() {
         </Section>
       )}
 
-      <Section title="Facilities" help="facilities" aside={<ResetButton />} className="mt-8">
+      <Section title="Facilities" help="facilities" aside={<ResetButton />} className="mt-8" data-tour="capability">
         <p className="mb-3 max-w-[96ch] text-[13px] text-ink-2">
           <span className="font-medium text-ink">Capability is a parameter.</span><HelpTip k="capabilityControl" />{' '}
           Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the

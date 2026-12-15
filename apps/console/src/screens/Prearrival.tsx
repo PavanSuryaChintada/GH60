@@ -32,7 +32,7 @@ export function Prearrival() {
   const caps = byWeight(d.required_capability)
 
   return (
-    <div className="print-page mx-auto max-w-[1100px] p-8">
+    <div data-tour="prearrival" className="print-page mx-auto max-w-[1100px] p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
           <div className="flex items-center"><Label as="div">Pre-arrival notification · {d.incident_id}</Label><HelpTip k="prearrival" /></div>

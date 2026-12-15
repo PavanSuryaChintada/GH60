@@ -47,7 +47,7 @@ export function Compare() {
         Current practice and GH60, minute by minute<HelpTip k="compare" />
       </ScreenTitle>
 
-      <div className="border-y border-rule py-4">
+      <div data-tour="compare" className="border-y border-rule py-4">
         <TimelineStrip decision={d} large />
       </div>
 

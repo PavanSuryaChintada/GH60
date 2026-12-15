@@ -21,7 +21,7 @@ export function ImpactScreen() {
       </ScreenTitle>
 
       <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
-        <GhcrFigures impact={i} sensitivity={sens.data} help />
+        <div data-tour="ghcr"><GhcrFigures impact={i} sensitivity={sens.data} help /></div>
         <div>
           <Section title="Mean time to definitive care, severe" help="meanTime">
             <dl className="flex gap-x-12">
@@ -60,10 +60,38 @@ export function ImpactScreen() {
 
 /** GHCR for both policies, and directly beneath, GH60 at 30% stale capability
  *  data. The GH60 figure is not rendered without the stale figure: 84% must
- *  never be screenshot without 52%. A test enforces this. */
-export function GhcrFigures({ impact, sensitivity, help = false }:
-  { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean }) {
+ *  never be screenshot without 52%. A test enforces this. `row` sets the three
+ *  figures side by side (Home); the guarantee is the same. */
+export function GhcrFigures({ impact, sensitivity, help = false, row = false }:
+  { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean; row?: boolean }) {
   const stale = sensitivity?.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)
+  // the honesty guarantee: no stale figure, no headline figure
+  const base = percent(impact.ghcr_baseline_pct)
+  const gh60 = stale ? percent(impact.ghcr_gh60_pct) : '—'
+  const staleFig = stale ? percent(stale.ghcr_pct) : '—'
+  const staleLabel = <>GH60 when <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% of capability records are stale</>
+  const claim = (
+    <p className="mt-2 text-[13px] text-ink-2">
+      The honest claim is <Num value={base} unit="%" /> to somewhere between{' '}
+      <Num value={staleFig} unit="%" /> and <Num value={gh60} unit="%" />.
+      Sensitivity is computed on the seeded capability values.
+    </p>
+  )
+  if (row) {
+    const cell = 'md:border-l md:border-rule md:pl-6 md:first:border-l-0 md:first:pl-0'
+    return (
+      <div data-testid="ghcr">
+        <Label as="div" className="mb-2">Golden Hour Compliance Rate, severe</Label>
+        <div className="grid gap-y-4 md:grid-cols-3">
+          <div className={cell}><div className="text-[13px] text-ink-2">Current practice</div><Big value={base} unit="%" /></div>
+          <div className={cell}><div className="text-[13px] text-ink-2">GH60</div><Big value={gh60} unit="%" /></div>
+          <div className={cell}><div className="text-[13px] text-ink-2">{staleLabel}</div><Big value={staleFig} unit="%" /></div>
+        </div>
+        {claim}
+      </div>
+    )
+  }
+
   return (
     <div data-testid="ghcr">
       <div className="mb-2 flex items-center border-b border-rule pb-1">
@@ -73,24 +101,17 @@ export function GhcrFigures({ impact, sensitivity, help = false }:
       <div className="flex gap-x-12">
         <div>
           <div className="text-[13px] text-ink-2">Current practice</div>
-          <Big value={percent(impact.ghcr_baseline_pct)} unit="%" />
+          <Big value={base} unit="%" />
         </div>
         <div>
           <div className="text-[13px] text-ink-2">GH60</div>
-          {/* the honesty guarantee: no stale figure, no headline figure */}
-          <Big value={stale ? percent(impact.ghcr_gh60_pct) : '—'} unit="%" />
+          <Big value={gh60} unit="%" />
         </div>
       </div>
       <div className="mt-3 border-t border-rule-strong pt-2">
-        <div className="text-[13px] text-ink-2">
-          GH60 when <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% of capability records are stale
-        </div>
-        <Big value={stale ? percent(stale.ghcr_pct) : '—'} unit="%" />
-        <p className="mt-2 text-[13px] text-ink-2">
-          The honest claim is <Num value={percent(impact.ghcr_baseline_pct)} unit="%" /> to somewhere between{' '}
-          <Num value={stale ? percent(stale.ghcr_pct) : '—'} unit="%" /> and <Num value={stale ? percent(impact.ghcr_gh60_pct) : '—'} unit="%" />.
-          Sensitivity is computed on the seeded capability values.
-        </p>
+        <div className="text-[13px] text-ink-2">{staleLabel}</div>
+        <Big value={staleFig} unit="%" />
+        {claim}
       </div>
     </div>
   )

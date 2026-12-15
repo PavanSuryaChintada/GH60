@@ -3,6 +3,7 @@ import { Shell } from './components/Shell'
 import { Compare } from './screens/Compare'
 import { CorridorScreen } from './screens/Corridor'
 import { Dispatch } from './screens/Dispatch'
+import { Home } from './screens/Home'
 import { ImpactScreen } from './screens/Impact'
 import { MethodScreen } from './screens/Method'
 import { Prearrival, PrearrivalIndex } from './screens/Prearrival'
@@ -12,8 +13,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        {/* no parameters: the demo call (searchToCall falls back to it) */}
-        <Route index element={<Dispatch />} />
+        <Route index element={<Home />} />
         <Route path="call" element={<Dispatch />} />
         <Route path="incident/:id" element={<Dispatch />} />
         <Route path="compare" element={<Navigate to={lastCase.compare} replace />} />
