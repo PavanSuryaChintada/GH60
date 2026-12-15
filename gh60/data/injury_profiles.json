@@ -1,0 +1,92 @@
+{
+  "head_injury_altered_consciousness": {
+    "label": "Head injury, altered consciousness",
+    "required": {
+      "ct": 1.0,
+      "neurosurgery": 1.0,
+      "icu_ventilated": 0.8,
+      "blood_bank": 0.6
+    },
+    "severe": true,
+    "confidence": 0.82,
+    "share": 0.21
+  },
+  "polytrauma_unstable": {
+    "label": "Polytrauma, unstable vitals",
+    "required": {
+      "ct": 1.0,
+      "neurosurgery": 0.7,
+      "general_surgery": 1.0,
+      "blood_bank": 1.0,
+      "icu_ventilated": 1.0
+    },
+    "severe": true,
+    "confidence": 0.76,
+    "share": 0.14
+  },
+  "blunt_abdominal_shock": {
+    "label": "Blunt abdominal trauma with shock",
+    "required": {
+      "general_surgery": 1.0,
+      "blood_bank": 1.0,
+      "icu_ventilated": 0.8,
+      "ct": 0.7
+    },
+    "severe": true,
+    "confidence": 0.71,
+    "share": 0.13
+  },
+  "chest_flail_respiratory_distress": {
+    "label": "Chest injury, respiratory distress",
+    "required": {
+      "general_surgery": 1.0,
+      "icu_ventilated": 1.0,
+      "ct": 0.7
+    },
+    "severe": true,
+    "confidence": 0.79,
+    "share": 0.1
+  },
+  "spinal_suspected_deficit": {
+    "label": "Suspected spinal injury with deficit",
+    "required": {
+      "ct": 1.0,
+      "neurosurgery": 0.9,
+      "orthopaedics": 0.8
+    },
+    "severe": true,
+    "confidence": 0.64,
+    "share": 0.08
+  },
+  "multiple_long_bone_open": {
+    "label": "Open long-bone fractures",
+    "required": {
+      "orthopaedics": 1.0,
+      "blood_bank": 0.8,
+      "general_surgery": 0.6
+    },
+    "severe": true,
+    "confidence": 0.88,
+    "share": 0.11
+  },
+  "burns_major": {
+    "label": "Major burns (vehicle fire)",
+    "required": {
+      "burns": 1.0,
+      "icu_ventilated": 0.9,
+      "blood_bank": 0.5
+    },
+    "severe": true,
+    "confidence": 0.85,
+    "share": 0.03
+  },
+  "isolated_limb_stable": {
+    "label": "Isolated limb injury, stable",
+    "required": {
+      "orthopaedics": 0.6
+    },
+    "severe": false,
+    "confidence": 0.9,
+    "share": 0.2
+  }
+}

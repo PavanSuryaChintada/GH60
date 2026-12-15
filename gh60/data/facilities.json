@@ -1,0 +1,340 @@
+[
+  {
+    "id": "rims-skl",
+    "name": "RIMS Srikakulam",
+    "tier": "govt_medical_college",
+    "corridor_km": 3,
+    "detour_km": 2,
+    "lat": 18.29614,
+    "lon": 83.8835,
+    "capability": {
+      "ct": true,
+      "ct_hours": "24x7",
+      "neurosurgery": true,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 12,
+      "burns": true
+    },
+    "occupancy": 0.82,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 41,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "ah-nsp",
+    "name": "Area Hospital, Narasannapeta",
+    "tier": "area_hospital",
+    "corridor_km": 4,
+    "detour_km": 19,
+    "lat": 18.29256,
+    "lon": 83.87607,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 2,
+      "burns": false
+    },
+    "occupancy": 0.7,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 118,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "chc-etc",
+    "name": "CHC Etcherla",
+    "tier": "chc",
+    "corridor_km": 12,
+    "detour_km": 1,
+    "lat": 18.26387,
+    "lon": 83.8166,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": false,
+      "general_surgery": false,
+      "blood_bank": false,
+      "icu_ventilated": 0,
+      "burns": false
+    },
+    "occupancy": 0.44,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 203,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "chc-ran",
+    "name": "CHC Ranastalam",
+    "tier": "chc",
+    "corridor_km": 32,
+    "detour_km": 1,
+    "lat": 18.18391,
+    "lon": 83.67285,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": false,
+      "general_surgery": false,
+      "blood_bank": false,
+      "icu_ventilated": 0,
+      "burns": false
+    },
+    "occupancy": 0.51,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 203,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "esi-pyd",
+    "name": "ESI Hospital, Pydibhimavaram",
+    "tier": "esi",
+    "corridor_km": 41,
+    "detour_km": 3,
+    "lat": 18.14631,
+    "lon": 83.60918,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": false,
+      "icu_ventilated": 2,
+      "burns": false
+    },
+    "occupancy": 0.62,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 77,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "chc-chp",
+    "name": "CHC Cheepurupalli",
+    "tier": "chc",
+    "corridor_km": 55,
+    "detour_km": 2,
+    "lat": 18.0811,
+    "lon": 83.515,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": false,
+      "general_surgery": false,
+      "blood_bank": false,
+      "icu_ventilated": 0,
+      "burns": false
+    },
+    "occupancy": 0.48,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 203,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "mims-nlm",
+    "name": "Maharajah's Institute of Medical Sciences, Nellimarla",
+    "tier": "private_medical_college",
+    "corridor_km": 62,
+    "detour_km": 9,
+    "lat": 18.04795,
+    "lon": 83.46833,
+    "capability": {
+      "ct": true,
+      "ct_hours": "24x7",
+      "neurosurgery": true,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 8,
+      "burns": false
+    },
+    "occupancy": 0.75,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 33,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "dhh-vzm",
+    "name": "District Headquarters Hospital, Vizianagaram",
+    "tier": "district_hq",
+    "corridor_km": 66,
+    "detour_km": 14,
+    "lat": 18.028940000000002,
+    "lon": 83.44171,
+    "capability": {
+      "ct": true,
+      "ct_hours": "08:00-20:00",
+      "neurosurgery": false,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 4,
+      "burns": false
+    },
+    "occupancy": 0.88,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 62,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "chc-kvl",
+    "name": "CHC Kothavalasa",
+    "tier": "chc",
+    "corridor_km": 78,
+    "detour_km": 2,
+    "lat": 17.95298,
+    "lon": 83.3827,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": false,
+      "general_surgery": false,
+      "blood_bank": false,
+      "icu_ventilated": 0,
+      "burns": false
+    },
+    "occupancy": 0.46,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 203,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "phc-anp",
+    "name": "PHC Anandapuram",
+    "tier": "phc",
+    "corridor_km": 92,
+    "detour_km": 1,
+    "lat": 17.86326,
+    "lon": 83.37861,
+    "capability": {
+      "ct": false,
+      "ct_hours": null,
+      "neurosurgery": false,
+      "orthopaedics": false,
+      "general_surgery": false,
+      "blood_bank": false,
+      "icu_ventilated": 0,
+      "burns": false
+    },
+    "occupancy": 0.39,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 203,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "7h-vsp",
+    "name": "Seven Hills Hospital, Visakhapatnam",
+    "tier": "private_tertiary",
+    "corridor_km": 104,
+    "detour_km": 6,
+    "lat": 17.777820000000002,
+    "lon": 83.335,
+    "capability": {
+      "ct": true,
+      "ct_hours": "24x7",
+      "neurosurgery": true,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 14,
+      "burns": true
+    },
+    "occupancy": 0.8,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 26,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "apollo-vsp",
+    "name": "Apollo Hospitals, Health City, Visakhapatnam",
+    "tier": "private_tertiary",
+    "corridor_km": 106,
+    "detour_km": 8,
+    "lat": 17.76358,
+    "lon": 83.32773,
+    "capability": {
+      "ct": true,
+      "ct_hours": "24x7",
+      "neurosurgery": true,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 16,
+      "burns": true
+    },
+    "occupancy": 0.85,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 26,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  },
+  {
+    "id": "kgh-vsp",
+    "name": "King George Hospital, Visakhapatnam",
+    "tier": "govt_medical_college",
+    "corridor_km": 110,
+    "detour_km": 4,
+    "lat": 17.7351,
+    "lon": 83.3132,
+    "capability": {
+      "ct": true,
+      "ct_hours": "24x7",
+      "neurosurgery": true,
+      "orthopaedics": true,
+      "general_surgery": true,
+      "blood_bank": true,
+      "icu_ventilated": 20,
+      "burns": true
+    },
+    "occupancy": 0.91,
+    "provenance": {
+      "names": "public listing",
+      "capability_values": "illustrative",
+      "verified_days_ago": 19,
+      "note": "Capability values are illustrative, not verified against the state directory."
+    }
+  }
+]

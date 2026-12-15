@@ -1,0 +1,259 @@
+# GH60 — design system
+
+Read this before writing any styling. Where this document and your instinct disagree,
+follow this document.
+
+The target is a **clinical instrument**, not a product landing page. The reference
+points are an ECG printout, a flight strip, a lab report: dense, quiet, legible at a
+glance, entirely free of decoration. Someone is going to look at this screen while a
+patient is bleeding. It should look like it knows that.
+
+---
+
+## Prohibited
+
+These are not stylistic preferences. Any of them appearing in the build is a defect.
+
+- Gradients of any kind, including subtle ones, including on charts and map overlays
+- Neon, radium, electric or high-saturation accent colours
+- Glassmorphism, frosted glass, backdrop blur, translucent panels
+- Glow, drop shadows, elevation shadows, coloured shadows
+- Border radius above 2px
+- Emoji, anywhere
+- Rounded cartoon icon sets
+- Animated counters, fake live tickers, simulated incoming calls
+- Loading spinners (nothing loads — the data is a local import)
+- Colour used as decoration rather than as meaning
+- Centred body text, letter-spaced headings, all-caps paragraphs
+- Dark mode. One theme, light, built properly.
+
+---
+
+## Colour
+
+The entire palette. Do not add to it.
+
+```css
+:root {
+  /* surfaces */
+  --paper:        #FFFFFF;   /* page */
+  --surface:      #FAFAF9;   /* panels */
+  --surface-2:    #F5F5F4;   /* table header, inset */
+  --rule:         #E7E5E4;   /* hairlines */
+  --rule-strong:  #D6D3D1;   /* section dividers */
+
+  /* ink */
+  --ink:          #1C1917;   /* primary text, numerals */
+  --ink-2:        #57534E;   /* secondary text */
+  --ink-3:        #A8A29E;   /* labels, units, disabled */
+
+  /* meaning — these four, and only for the meanings given */
+  --outside:      #B42318;   /* outside the golden hour; capability absent */
+  --marginal:     #B54708;   /* 50–60 min; partial capability; stale record */
+  --within:       #15803D;   /* within the golden hour; capability complete */
+  --chosen:       #1E40AF;   /* the GH60 route and recommendation */
+
+  --baseline:     #78716C;   /* current-practice route — deliberately grey */
+}
+```
+
+**Colour encodes exactly one thing: outcome against the golden hour, or presence of a
+capability.** A heading is never coloured. A button is never coloured to draw the eye.
+A chart series is never coloured for variety.
+
+The baseline route is grey on purpose. It is not the villain and should not be painted
+red; it is what competent crews do today with the information they have.
+
+### Fills
+
+Where a chart needs a fill, use the meaning colour at 12% opacity over `--paper`, flat.
+Never a gradient, never a pattern.
+
+---
+
+## Type
+
+IBM Plex. Self-host the woff2 files in `public/fonts/` — **do not load from Google
+Fonts.** The demo must render identically with no network.
+
+| Role | Family | Size / weight | Notes |
+|---|---|---|---|
+| Screen title | Plex Sans Condensed | 20px / 600 | Sentence case |
+| Section label | Plex Sans Condensed | 11px / 600 | Uppercase, `letter-spacing: 0.06em`, `--ink-3` |
+| Body | Plex Sans | 14px / 400 | `line-height: 1.5` |
+| Secondary | Plex Sans | 13px / 400 | `--ink-2` |
+| Table header | Plex Sans Condensed | 11px / 600 | Uppercase, `--ink-3` |
+| **All numerals** | **Plex Mono** | 13px / 400–500 | `font-variant-numeric: tabular-nums` |
+| Big figure | Plex Mono | 34px / 500 | `--ink`, never coloured unless it is a verdict |
+| Unit suffix | Plex Sans | 11px / 400 | `--ink-3`, e.g. the `min` after `48.8` |
+
+**Every number on screen is Plex Mono with tabular numerals.** Minutes, percentages,
+probabilities, km markers, bed counts, incident IDs. This is the single most important
+typographic rule here: columns of figures must align on the decimal, and a figure that
+changes must not reflow the row.
+
+Units are set separately from the figure, smaller and in `--ink-3`:
+`48.8` in mono at 34px, then `min` in sans at 11px.
+
+---
+
+## Layout
+
+8px base grid. Every margin, padding and gap is a multiple of 8, with 4px permitted
+inside dense table cells.
+
+- Page gutter: 24px
+- Panel padding: 16px
+- Gap between panels: 1px, filled with `--rule` — panels share hairlines rather than
+  floating apart. This is what makes it read as an instrument rather than a dashboard.
+- Panels sit on `--surface` with a 1px `--rule` border, `border-radius: 2px`
+- Maximum content width: none. This fills the viewport. It is a console.
+
+### Dispatch screen grid
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ header 48px — GH60 · corridor · provenance banner                    │
+├────────────┬────────────────────────────────────┬────────────────────┤
+│ intake     │ map                                │ decision           │
+│ 320px      │ flex                               │ 380px              │
+│            │                                    │                    │
+├────────────┴────────────────────────────────────┴────────────────────┤
+│ timeline strip 104px — both policies, 60-min line                    │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+Below 1280px the decision panel moves under the map. Below 900px everything stacks and
+the map takes a fixed 320px height. It must not break — judges may open this on a
+laptop at an odd resolution.
+
+---
+
+## Components
+
+### Provenance banner
+
+Persistent, in the header, never dismissible:
+
+> `CAPABILITY VALUES ARE ILLUSTRATIVE — NOT VERIFIED AGAINST THE STATE DIRECTORY`
+
+11px Plex Sans Condensed, uppercase, `--marginal` text on `--surface-2`, 1px
+`--rule-strong` bottom border. It is not a toast and it does not fade.
+
+### Staleness indicator
+
+Every facility shows `verified_days_ago` as a small mono figure with a 3-segment bar:
+
+| Days | Bar | Colour |
+|---|---|---|
+| ≤ 30 | 3 filled | `--within` |
+| 31–120 | 2 filled | `--marginal` |
+| > 120 | 1 filled | `--outside` |
+
+A capability claim that has not been checked in 203 days must *look* less trustworthy
+than one checked 19 days ago.
+
+### Candidate table (decision panel)
+
+Columns, in this order:
+
+`FACILITY` · `ARRIVE` · `MATCH` · `P(XFER)` · `DEFINITIVE`
+
+- Sorted by `expected_definitive_min` ascending
+- Top row is the recommendation: 2px `--chosen` left border, `--surface-2` background
+- The current-practice choice is marked with a `—` glyph in a narrow leading column and
+  a `--baseline` left border
+- `DEFINITIVE` cell text is `--within` if ≤ 60, `--marginal` if 60–75, `--outside` above
+- `MATCH` renders as a 7-segment capability bar, one segment per capability in the
+  required set, filled or hollow — not a percentage. A dispatcher needs to see *which*
+  capability is missing, not a score.
+- Row height 34px. No zebra striping. Hairline rules between rows.
+
+### Timeline strip
+
+Two horizontal bars on a shared minute scale, 0 to max(140, longest path).
+
+```
+CURRENT  ├─2─┼──resp──┼──scene──┼──transport──┤ CHC ├────stabilise────┼──leg 2──┤ ▓
+GH60     ├─2─┼──resp──┼──scene──┼──────transport──────┤ ▓
+                                                    60 ─────────────────────────
+```
+
+- Segments separated by 1px `--paper` gaps, no rounding
+- Segment fills: `--ink-3` for dispatch/response/scene, `--baseline` for the
+  current-practice transport legs, `--chosen` for the GH60 transport leg,
+  `--outside` at 12% for the stabilise-and-transfer block
+- The 60-minute mark is a 1px `--outside` vertical rule running through both bars,
+  labelled `60` in mono above
+- Arrival at definitive care is a 2px solid tick, `--within` if inside 60, `--outside`
+  if not
+- Each segment labelled below in 10px mono with its minutes, only where the segment is
+  wide enough; never truncate a number to fit — drop the label instead
+
+### Map
+
+- Basemap: muted light, labels only, no terrain shading, no POI icons
+- Corridor: 3px `--ink-3` line
+- Crash point: 10px square, `--outside`, 1px `--paper` outline. A square, not a pin.
+- Facilities: 8px squares. Filled `--within` if capability-complete for the current
+  injury, `--marginal` if partial, hollow with `--ink-3` border if none. Size does not
+  vary — only fill carries meaning.
+- Routes: GH60 2px solid `--chosen`; current practice 2px dashed `--baseline`
+  (`4 3` dash array). The transfer leg is the same dash in `--outside`.
+- No animation on route draw. No bouncing markers. No pulse.
+
+### Charts
+
+All hand-rolled SVG. Specifications:
+
+**Coverage profile** (corridor screen) — step area, x = km 0–110, y = minutes to
+definitive care. Two series: clear (`--ink-3` line) and rain (`--outside` line, fill at
+12% only above the 60-minute threshold). Horizontal 60-minute rule in `--outside`. The
+km 34–85 rain gap is bracketed below the axis with a label giving its length in km.
+
+**Outcome distribution** (impact screen) — two stacked histogram rows, 10-minute bins,
+0–140. Bars `--baseline` and `--chosen`. The region beyond 60 min is overlaid with a
+12% `--outside` wash in both rows.
+
+**Load distribution** (impact screen) — horizontal bars, one row per destination
+facility, two bars per row (current practice `--baseline`, GH60 `--chosen`). Value
+labels in mono at the bar end, outside the bar.
+
+**Sensitivity** (impact screen) — single line, x = capability error rate 0–50%,
+y = GHCR. Line `--chosen`, 1.5px. Points marked with 4px squares. The 30% point is
+annotated with a leader line and the label `realistic — 52.0%`. Y axis starts at 0;
+never truncate the axis to exaggerate the slope.
+
+Every chart carries `n = …` in 10px mono, `--ink-3`, bottom right. No legends where
+direct labelling will do. No gridlines except the 60-minute threshold.
+
+---
+
+## Motion
+
+Effectively none. Route and panel changes are instant. The only permitted transition is
+a 120ms linear opacity fade when switching the selected incident, to avoid a hard flash.
+No easing curves with overshoot, no slide-ins, no stagger.
+
+---
+
+## Accessibility
+
+- Contrast: body text ≥ 7:1 against its surface; all four meaning colours ≥ 4.5:1 on
+  `--paper` and on `--surface`
+- **Colour is never the only channel.** Within/outside the hour is also carried by the
+  figure itself and by a filled vs hollow tick. Capability presence is carried by the
+  segment bar shape. A reviewer printing this in greyscale must still be able to read
+  every verdict.
+- Full keyboard navigation: incidents are a listbox, candidates are a table with roving
+  focus, every screen reachable without a mouse
+- Focus ring: 2px `--chosen` outline, 1px offset. Never removed.
+
+---
+
+## Print
+
+Build a print stylesheet. Judges print things. On print: drop the map to a static
+corridor diagram, drop navigation, keep the timeline strip and the candidate table,
+keep the provenance banner, force all meaning colours to print-safe equivalents, and set
+body to 10pt. One incident per page.

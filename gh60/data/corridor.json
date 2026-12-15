@@ -1,0 +1,65 @@
+{
+  "name": "NH-16, Srikakulam - Visakhapatnam",
+  "state": "Andhra Pradesh",
+  "length_km": 110.0,
+  "provenance": {
+    "alignment": "illustrative",
+    "note": "Anchor points are approximate NH-16 waypoints used for demo routing. A pilot deployment replaces these with the OSM road graph for the district."
+  },
+  "anchors": [
+    {
+      "name": "Srikakulam (NH-16 junction)",
+      "lat": 18.2949,
+      "lon": 83.8938,
+      "km": 0.0
+    },
+    {
+      "name": "Etcherla",
+      "lat": 18.24,
+      "lon": 83.78,
+      "km": 15.31
+    },
+    {
+      "name": "Ranastalam",
+      "lat": 18.16,
+      "lon": 83.64,
+      "km": 34.92
+    },
+    {
+      "name": "Pydibhimavaram",
+      "lat": 18.13,
+      "lon": 83.59,
+      "km": 42.02
+    },
+    {
+      "name": "Cheepurupalli",
+      "lat": 18.06,
+      "lon": 83.49,
+      "km": 56.94
+    },
+    {
+      "name": "Nellimarla / Vizianagaram",
+      "lat": 18.01,
+      "lon": 83.42,
+      "km": 67.46
+    },
+    {
+      "name": "Kothavalasa",
+      "lat": 17.94,
+      "lon": 83.37,
+      "km": 78.15
+    },
+    {
+      "name": "Anandapuram",
+      "lat": 17.9167,
+      "lon": 83.4,
+      "km": 82.81
+    },
+    {
+      "name": "Visakhapatnam (KGH)",
+      "lat": 17.7231,
+      "lon": 83.3012,
+      "km": 110.0
+    }
+  ]
+}
