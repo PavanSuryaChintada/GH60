@@ -63,6 +63,77 @@ receiving hospital sees the pre-arrival notification.
                                              definitive care
 ```
 
+Stage by stage, with everything each stage reads and the console screen that shows it:
+
+```mermaid
+flowchart TB
+  subgraph inputs["What the decision reads"]
+    direction LR
+    reg[("Facility register<br/>CT and its hours, neurosurgery, orthopaedics,<br/>general surgery, blood bank, ventilated ICU beds,<br/>burns, occupancy, last-verified date")]
+    road[("NH-16 corridor<br/>anchor points, ambulance standing points,<br/>highway and feeder-road speeds")]
+    prof[("Injury profiles<br/>required capability set, weights, confidence")]
+  end
+
+  subgraph s1["1 · Call"]
+    intake["108 dispatcher enters the call<br/>corridor km, hour, injury profile, rain, entrapment<br/>Dispatch screen"]
+  end
+
+  subgraph s2["2 · Derive"]
+    req["Required capability set, with a confidence<br/>what this injury needs, never a diagnosis"]
+  end
+
+  subgraph s3["3 · Score every facility"]
+    direction TB
+    arr["Arrival time<br/>dispatch + response from the nearest ambulance<br/>+ on scene, longer with entrapment + transport + handover<br/>night and rain change the speeds"]
+    match["Capability match, 0 to 1<br/>weighted share of the required set covered at this hour<br/>CT only inside its hours, ICU only with free ventilated beds"]
+    ptr["P(secondary transfer)<br/>falls as the match rises, rises with occupancy"]
+    onward["Onward facility<br/>the soonest capability-complete facility elsewhere"]
+    edc["Expected time to definitive care<br/>(1 − p) · arrival + p · (arrival + stabilise + transfer + handover)"]
+    match --> ptr --> edc
+    arr --> edc
+    onward --> edc
+  end
+
+  subgraph s4["4 · Decide"]
+    direction LR
+    base["Current practice<br/>nearest facility that will admit, PHCs excluded"]
+    gh["GH60<br/>severe: lowest expected time to definitive care<br/>stable: nearest adequate facility"]
+    verdict["Verdict<br/>agrees with current practice, or changes the destination<br/>within or outside the golden hour, both timelines<br/>Dispatch and Compare screens"]
+    base --> verdict
+    gh --> verdict
+  end
+
+  subgraph s5["5 · Dispatch and notify"]
+    direction LR
+    crew["Destination to the ambulance crew<br/>on the existing mobile data terminal"]
+    bay["Pre-arrival notification<br/>the receiving trauma bay sees the profile and ETA<br/>Pre-arrival screen"]
+    crew --> bay
+  end
+
+  subgraph s6["6 · Check the whole corridor"]
+    direction LR
+    cov["Coverage<br/>time to definitive care from every km, clear and rain<br/>Corridor screen"]
+    imp["Impact<br/>every incident through both policies: GHCR,<br/>mean time, P(transfer), load per facility<br/>Impact screen"]
+    sens["Sensitivity<br/>GHCR as capability records go stale<br/>Impact, Method and limits screens"]
+    sw["Capability switch<br/>a facility's capability changed and audited<br/>Corridor screen"]
+  end
+
+  prof --> req
+  intake --> req --> match
+  intake --> arr
+  road --> arr
+  reg --> match
+  reg -->|occupancy| ptr
+  reg --> onward
+  arr --> base
+  edc --> gh
+  verdict --> crew
+  edc --> cov
+  verdict --> imp
+  imp --> sens
+  sw -->|"every decision recomputes"| reg
+```
+
 The ranking objective, for every candidate facility *f*:
 
 ```
@@ -123,12 +194,94 @@ Re-running reproduces the identical dataset and the identical headline figures.
 ### How it is put together
 
 ```
-apps/console/          React + Vite + TS + Tailwind + MapLibre — Home and six screens
+apps/console/          React + Vite + TS + Tailwind + MapLibre — public page at /, console at /console
 services/api/          FastAPI + SQLite — transport and persistence only
 packages/gh60_core/    THE MODEL — pure functions, 22 tests
 tools/                 fixture builder — imports the same model
 data/                  generated fixtures: API seed + frontend offline fallback
 ```
+
+Every moving part, from the browser to the model:
+
+```mermaid
+flowchart TB
+  subgraph browser["Browser"]
+    direction TB
+    landing["Public page /<br/>Landing.tsx: hero, results strip, problem, how it works,<br/>where it fails, deployment, team, provenance banner"]
+    subgraph consoleApp["Console /console, React Router basename"]
+      direction TB
+      shell["Shell.tsx<br/>nav, provenance banner, Tour, back link to /"]
+      screens["Screens<br/>Home · Dispatch · Compare · Corridor<br/>Impact · Method and limits · Pre-arrival"]
+      map["MapView.tsx, MapLibre<br/>on tile or WebGL failure:<br/>CorridorDiagram.tsx on a graticule"]
+      shell --> screens --> map
+    end
+    hooks["api/hooks.ts, TanStack Query"]
+    client["api/client.ts<br/>fetch VITE_API_BASE + path"]
+    snapshot[("data/console_snapshot.json<br/>bundled, read only when the API is unreachable")]
+    landing --> hooks
+    screens --> hooks
+    hooks --> client
+    client -->|"network failure, OFFLINE banner"| snapshot
+  end
+
+  subgraph host["Hosting"]
+    direction LR
+    local["Local<br/>Vite :5173, uvicorn :8000"]
+    vercel["Vercel services, vercel.json<br/>/api/*, /docs, /openapi.json to the api service<br/>everything else to the console service, static dist/"]
+  end
+
+  client -->|"HTTP, JSON"| host
+
+  subgraph api["services/api: FastAPI, transport and persistence only"]
+    direction TB
+    ref["Reference<br/>GET /api/constants, /api/corridor<br/>/api/facilities, /api/facilities/{id}<br/>/api/injury-profiles, /api/incidents, /api/incidents/{id}"]
+    dec["Decision<br/>POST /api/decide, GET /api/incidents/{id}/decision<br/>PATCH /api/facilities/{id}/capability, POST /api/reset<br/>GET /api/prearrival/{id}"]
+    ana["Analysis<br/>GET /api/coverage, ?disable= is a what-if, never stored<br/>GET /api/impact, GET /api/sensitivity"]
+    dbpy["db.py, plain sqlite3, no ORM<br/>init_db creates and seeds on first boot"]
+    ref --> dbpy
+    dec --> dbpy
+    ana --> dbpy
+  end
+
+  host --> api
+
+  sqlite[("SQLite gh60.db, /tmp/gh60.db on Vercel<br/>corridor, corridor_anchor, facility, injury_profile, incident<br/>capability_change audit, decision, prearrival_notice")]
+  dbpy <--> sqlite
+
+  subgraph core["packages/gh60_core: THE MODEL, stdlib only, pure functions"]
+    direction LR
+    consts["constants.py<br/>speeds, scene and handover times,<br/>transfer curve, golden hour, seed"]
+    profiles["profiles.py<br/>injury profile to required capability set"]
+    model["model.py<br/>capability_match, p_transfer, arrival_min<br/>expected_definitive_min, rank<br/>baseline_choice, gh60_choice, decide"]
+    consts --> model
+    profiles --> model
+  end
+
+  api -->|imports| core
+
+  subgraph build["Offline build: run by hand, output committed"]
+    direction TB
+    fixtures["tools/build_fixtures.py<br/>deterministic, seeded"]
+    data[("data/*.json<br/>corridor, facilities, injury_profiles, incidents<br/>results, desert, summary")]
+    snaptool["tools/build_console_snapshot.py<br/>runs the API in-process on a fresh database"]
+    fixtures --> data
+  end
+
+  fixtures -->|imports| core
+  data -->|seed| dbpy
+  snaptool -->|"every call the console makes"| api
+  snaptool -->|writes| snapshot
+
+  subgraph tests["Tests"]
+    direction LR
+    pyt["pytest: 22 model + 25 API<br/>headline figures pinned, snapshot drift check"]
+    vit["vitest: 32 console<br/>offline mode, 84% never without 52%, tour, public page"]
+  end
+  pyt -.-> core
+  pyt -.-> api
+  vit -.-> browser
+```
+
 
 **The routing model exists once, in `packages/gh60_core`, and everything imports it.**
 The fixture builder imports it, the API imports it, the frontend calls the API rather

@@ -9,35 +9,152 @@ not have.
 
 ## 1. Proof of concept (what is built)
 
-Three layers, one model.
+Three layers, one model, and two pages in front of them: the public page at `/` and the
+console at `/console`.
 
+```mermaid
+flowchart TB
+  subgraph browser["Browser"]
+    direction TB
+    landing["Public page /<br/>Landing.tsx: hero, results strip, problem, how it works,<br/>where it fails, deployment, team, provenance banner"]
+    subgraph consoleApp["Console /console, React Router basename"]
+      direction TB
+      shell["Shell.tsx<br/>nav, provenance banner, Tour, back link to /"]
+      screens["Screens<br/>Home · Dispatch · Compare · Corridor<br/>Impact · Method and limits · Pre-arrival"]
+      map["MapView.tsx, MapLibre<br/>on tile or WebGL failure:<br/>CorridorDiagram.tsx on a graticule"]
+      shell --> screens --> map
+    end
+    hooks["api/hooks.ts, TanStack Query"]
+    client["api/client.ts<br/>fetch VITE_API_BASE + path"]
+    snapshot[("data/console_snapshot.json<br/>bundled, read only when the API is unreachable")]
+    landing --> hooks
+    screens --> hooks
+    hooks --> client
+    client -->|"network failure, OFFLINE banner"| snapshot
+  end
+
+  subgraph host["Hosting"]
+    direction LR
+    local["Local<br/>Vite :5173, uvicorn :8000"]
+    vercel["Vercel services, vercel.json<br/>/api/*, /docs, /openapi.json to the api service<br/>everything else to the console service, static dist/"]
+  end
+
+  client -->|"HTTP, JSON"| host
+
+  subgraph api["services/api: FastAPI, transport and persistence only"]
+    direction TB
+    ref["Reference<br/>GET /api/constants, /api/corridor<br/>/api/facilities, /api/facilities/{id}<br/>/api/injury-profiles, /api/incidents, /api/incidents/{id}"]
+    dec["Decision<br/>POST /api/decide, GET /api/incidents/{id}/decision<br/>PATCH /api/facilities/{id}/capability, POST /api/reset<br/>GET /api/prearrival/{id}"]
+    ana["Analysis<br/>GET /api/coverage, ?disable= is a what-if, never stored<br/>GET /api/impact, GET /api/sensitivity"]
+    dbpy["db.py, plain sqlite3, no ORM<br/>init_db creates and seeds on first boot"]
+    ref --> dbpy
+    dec --> dbpy
+    ana --> dbpy
+  end
+
+  host --> api
+
+  sqlite[("SQLite gh60.db, /tmp/gh60.db on Vercel<br/>corridor, corridor_anchor, facility, injury_profile, incident<br/>capability_change audit, decision, prearrival_notice")]
+  dbpy <--> sqlite
+
+  subgraph core["packages/gh60_core: THE MODEL, stdlib only, pure functions"]
+    direction LR
+    consts["constants.py<br/>speeds, scene and handover times,<br/>transfer curve, golden hour, seed"]
+    profiles["profiles.py<br/>injury profile to required capability set"]
+    model["model.py<br/>capability_match, p_transfer, arrival_min<br/>expected_definitive_min, rank<br/>baseline_choice, gh60_choice, decide"]
+    consts --> model
+    profiles --> model
+  end
+
+  api -->|imports| core
+
+  subgraph build["Offline build: run by hand, output committed"]
+    direction TB
+    fixtures["tools/build_fixtures.py<br/>deterministic, seeded"]
+    data[("data/*.json<br/>corridor, facilities, injury_profiles, incidents<br/>results, desert, summary")]
+    snaptool["tools/build_console_snapshot.py<br/>runs the API in-process on a fresh database"]
+    fixtures --> data
+  end
+
+  fixtures -->|imports| core
+  data -->|seed| dbpy
+  snaptool -->|"every call the console makes"| api
+  snaptool -->|writes| snapshot
+
+  subgraph tests["Tests"]
+    direction LR
+    pyt["pytest: 22 model + 25 API<br/>headline figures pinned, snapshot drift check"]
+    vit["vitest: 32 console<br/>offline mode, 84% never without 52%, tour, public page"]
+  end
+  pyt -.-> core
+  pyt -.-> api
+  vit -.-> browser
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│  apps/console/              React + Vite + TS + Tailwind + MapLibre   │
-│  Home · Dispatch · Compare · Corridor · Impact · Method · Pre-arrival │
-│  No routing arithmetic. Falls back to data/*.json when the API is down│
-└───────────────────────────────┬──────────────────────────────────────┘
-                                │ HTTP, JSON
-┌───────────────────────────────▼──────────────────────────────────────┐
-│  services/api/              FastAPI + SQLite                          │
-│  transport and persistence only                                       │
-│                                                                       │
-│    /api/decide          /api/impact        /api/coverage              │
-│    /api/incidents/…     /api/facilities    /api/sensitivity           │
-│    PATCH /api/facilities/{id}/capability  ← capability is a parameter │
-└───────────────────────────────┬──────────────────────────────────────┘
-                                │ imports
-┌───────────────────────────────▼──────────────────────────────────────┐
-│  packages/gh60_core/        THE MODEL — one implementation            │
-│                                                                       │
-│    capability_match · p_transfer · arrival_min                        │
-│    expected_definitive_min · rank · baseline_choice · gh60_choice     │
-│                                                                       │
-│    pure functions, no framework, no I/O, 22 tests                     │
-└───────────────────────────────▲──────────────────────────────────────┘
-                                │ imports
-                    tools/build_fixtures.py  →  data/*.json
-                                                (API seed + offline fallback)
+
+### The path of one call
+
+The demo call from Dispatch, and what happens when the API is not there.
+
+```mermaid
+sequenceDiagram
+  actor D as Dispatcher
+  participant UI as Console, Dispatch screen
+  participant CL as api/client.ts
+  participant API as FastAPI
+  participant DB as SQLite
+  participant M as gh60_core
+
+  D->>UI: corridor km, hour, injury profile, rain, entrapment
+  UI->>CL: useDecision(call)
+  CL->>API: POST /api/decide
+  API->>DB: facilities with their current capability
+  API->>M: decide(incident, facilities)
+  M-->>API: current practice choice, GH60 choice, ranked candidates, timelines
+  API-->>CL: JSON with provenance_warning
+  CL-->>UI: answer, timeline, verdict
+  alt API unreachable
+    CL->>CL: look up the same call in console_snapshot.json
+    CL-->>UI: the captured response and the OFFLINE banner
+  end
+```
+
+### Capability is a parameter
+
+The Corridor screen's switch, end to end. The what-if (`?disable=`) computes without
+writing; the switch writes and leaves an audit row.
+
+```mermaid
+sequenceDiagram
+  actor J as Judge
+  participant UI as Console, Corridor screen
+  participant API as FastAPI
+  participant DB as SQLite
+  participant M as gh60_core
+
+  J->>UI: switch off the CT at MIMS Nellimarla
+  UI->>API: PATCH /api/facilities/mims-nlm/capability
+  API->>DB: update facility, append capability_change
+  UI->>API: GET /api/coverage, /api/impact, decisions
+  API->>DB: read the changed facility
+  API->>M: rank every incident and every kilometre again
+  M-->>UI: the corridor re-decides
+  J->>UI: Reset
+  UI->>API: POST /api/reset
+  API->>DB: seeded capability restored, demo writes cleared
+```
+
+### Where it runs
+
+The same repository, two services on one origin. Locally it is Vite on `:5173` and
+uvicorn on `:8000`.
+
+```mermaid
+flowchart LR
+  browser["Browser"] --> routing{{"Vercel routing, vercel.json rewrites"}}
+  routing -->|"/api/*, /docs, /openapi.json"| apisvc["api service<br/>root: repository, framework: fastapi<br/>entrypoint services.api.main:app<br/>requirements.txt includes services/api/requirements.txt"]
+  routing -->|"everything else"| consvc["console service<br/>root: apps/console, vite build<br/>VITE_API_BASE empty, so same origin<br/>every path rewrites to index.html"]
+  apisvc --> tmp[("/tmp/gh60.db<br/>per instance, reseeds on a cold start")]
+  consvc --> paths["/ public page<br/>/console the console"]
 ```
 
 ### The one architectural decision that matters
@@ -95,7 +212,7 @@ three reasons:
 The demo must survive a dead network and a dead backend.
 
 - IBM Plex self-hosted in `public/fonts/`. No CDN imports, no Google Fonts.
-- If the API is unreachable, the console serves the committed `data/*.json` and shows
+- If the API is unreachable, the console serves the committed `data/console_snapshot.json` and shows
   one honest banner: `OFFLINE — SERVING COMMITTED FIXTURES`. Never a blank screen,
   never a pretence that the API is up.
 - Map tiles: attempt the configured source, and on any failure render the corridor on a

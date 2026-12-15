@@ -39,12 +39,6 @@ const DEPLOYMENT = [
   { title: 'Where the data comes from', body: 'The MoRTH cashless-treatment scheme already keeps an empanelled-hospital list keyed to Health Facility Registry IDs, with Ayushman Bharat PM-JAY hospitals deemed empanelled. GH60 reads that list rather than inventing one.' },
 ]
 
-const TEAM = [
-  { name: 'Chintada Pavan Surya', role: 'Team lead. Problem framing, routing model, capability and transfer-cost formulation, evidence review.' },
-  { name: 'Divya Pyla', role: 'Frontend engineering — dispatch console, corridor coverage and impact screens, map layers.' },
-  { name: 'Ramya Sri Pallati', role: 'Data layer — facility capability schema, incident set, validation and tests; design system and limits screen.' },
-]
-
 const runs = (c: Coverage) => c.uncovered_runs.map(([a, b]) => `km ${a}–${b}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')
 const golden = (c: Coverage) => minutes(c.golden_hour_min).replace(/\.0$/, '')
 
@@ -80,7 +74,6 @@ export function Landing() {
         <Different />
         <Limits />
         <Deployment />
-        <Team />
       </main>
 
       <footer className="border-t border-rule">
@@ -311,21 +304,6 @@ function Deployment() {
   return (
     <Section label="Deployment" title="A panel in the dispatch console, not a new system.">
       <Row items={DEPLOYMENT} />
-    </Section>
-  )
-}
-
-function Team() {
-  return (
-    <Section label="Team" title="Qtron, RGUKT–IIIT Srikakulam.">
-      <ul className="max-w-[880px] border-t border-rule">
-        {TEAM.map((m) => (
-          <li key={m.name} className="grid gap-x-8 gap-y-1 border-b border-rule py-4 md:grid-cols-[240px_minmax(0,1fr)]">
-            <span className="text-[15px] font-semibold">{m.name}</span>
-            <span className="text-[14px] text-ink-2">{m.role}</span>
-          </li>
-        ))}
-      </ul>
     </Section>
   )
 }
