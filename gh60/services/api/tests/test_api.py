@@ -214,6 +214,15 @@ def test_impact_reproduces_the_headline(client):
     assert i["severe_to_chc_baseline"] == 33
 
 
+def test_impact_severe_load_and_agreement_count(client):
+    i = client.get("/api/impact").json()
+    assert sum(i["severe_load_baseline"].values()) == i["n_severe"]
+    assert sum(i["severe_load_gh60"].values()) == i["n_severe"]
+    assert i["severe_load_gh60"]["King George Hospital, Visakhapatnam"] == 1
+    assert i["agreement_n"] == 10
+    assert sum(1 for r in i["rows"] if r["severe"]) == i["n_severe"]
+
+
 def test_impact_carries_the_caveat(client):
     assert "52%" in client.get("/api/impact").json()["caveat"]
 
@@ -231,6 +240,15 @@ def test_sensitivity_never_shows_84_without_52(client):
     at30 = next(r for r in s["sensitivity"] if r["capability_error_rate"] == 0.3)
     assert at30["ghcr_pct"] == 52.0
     assert "52%" in s["note"]
+
+
+def test_console_offline_snapshot_is_current(client):
+    """The console's offline fallback must be what the API serves when seeded.
+    If this fails: python3 tools/build_console_snapshot.py"""
+    import json
+    from tools.build_console_snapshot import OUT, build
+    client.post("/api/reset")
+    assert build(client) == json.loads(OUT.read_text())
 
 
 def test_prearrival_states_it_is_not_a_diagnosis(client):

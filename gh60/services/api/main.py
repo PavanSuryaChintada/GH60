@@ -54,7 +54,9 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    # 5173 is `npm run dev`, 4173 is `npm run preview` of the built console
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",
+                   "http://localhost:4173", "http://127.0.0.1:4173"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -361,6 +363,8 @@ def impact(conn=Depends(get_conn)):
     severe, stable = [], []
     load_base: Dict[str, int] = {}
     load_gh60: Dict[str, int] = {}
+    severe_load_base: Dict[str, int] = {}
+    severe_load_gh60: Dict[str, int] = {}
 
     for raw in db.get_incidents(conn):
         inc = Incident.from_dict(raw)
@@ -369,6 +373,7 @@ def impact(conn=Depends(get_conn)):
         rec = gh60_choice(inc, cands)
         row = {
             "incident_id": raw["id"],
+            "severe": bool(raw["severe"]),
             "baseline_min": round(base.expected_definitive_min, 1),
             "gh60_min": round(rec.expected_definitive_min, 1),
             "baseline_within_60": base.expected_definitive_min <= C.GOLDEN_HOUR_MIN,
@@ -380,6 +385,9 @@ def impact(conn=Depends(get_conn)):
         (severe if raw["severe"] else stable).append(row)
         load_base[base.facility_name] = load_base.get(base.facility_name, 0) + 1
         load_gh60[rec.facility_name] = load_gh60.get(rec.facility_name, 0) + 1
+        if raw["severe"]:
+            severe_load_base[base.facility_name] = severe_load_base.get(base.facility_name, 0) + 1
+            severe_load_gh60[rec.facility_name] = severe_load_gh60.get(rec.facility_name, 0) + 1
 
     def pct(rows, key):
         return round(100.0 * sum(1 for r in rows if r[key]) / len(rows), 1) if rows else 0.0
@@ -402,9 +410,12 @@ def impact(conn=Depends(get_conn)):
         "mean_definitive_baseline_min": avg(severe, "baseline_min"),
         "mean_definitive_gh60_min": avg(severe, "gh60_min"),
         "agreement_pct": pct(severe, "agrees"),
+        "agreement_n": sum(1 for r in severe if r["agrees"]),
         "severe_to_chc_baseline": to_chc_base,
         "load_baseline": dict(sorted(load_base.items(), key=lambda kv: -kv[1])),
         "load_gh60": dict(sorted(load_gh60.items(), key=lambda kv: -kv[1])),
+        "severe_load_baseline": dict(sorted(severe_load_base.items(), key=lambda kv: -kv[1])),
+        "severe_load_gh60": dict(sorted(severe_load_gh60.items(), key=lambda kv: -kv[1])),
         "rows": severe + stable,
         "caveat": (
             "Computed against current capability values, which are "

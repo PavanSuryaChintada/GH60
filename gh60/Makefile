@@ -11,6 +11,7 @@ api:
 
 fixtures:
 	python3 tools/build_fixtures.py
+	python3 tools/build_console_snapshot.py
 
 clean:
 	rm -f services/api/gh60.db services/api/gh60.db-wal services/api/gh60.db-shm

@@ -368,10 +368,14 @@ def decide(inc: Incident, facilities: Sequence[Facility]) -> dict:
         fac = by_id[c.facility_id]
         transferred = c.onward_to is not None and c.p_transfer > 0.5
         onward = by_id.get(c.onward_to) if c.onward_to else None
+        segs = timeline(inc, fac, transferred, onward)
         return {
             **c.to_dict(),
             "within_60": c.expected_definitive_min <= C.GOLDEN_HOUR_MIN,
-            "timeline": timeline(inc, fac, transferred, onward),
+            "timeline": segs,
+            # the drawn path's length; differs from expected_definitive_min,
+            # which weights the transfer path by p_transfer
+            "path_min": round(sum(s["min"] for s in segs), 1),
         }
 
     return {

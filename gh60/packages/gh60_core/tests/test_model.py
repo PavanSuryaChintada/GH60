@@ -223,6 +223,21 @@ def test_timeline_segments_sum_to_reported_time(facilities):
         rec["arrival_min"], abs=0.3)
 
 
+def test_path_min_is_the_drawn_path_not_the_expectation(facilities):
+    """The demo case: CHC Cheepurupalli's drawn path includes the transfer,
+    so its length exceeds the p-weighted expected time to definitive care."""
+    inc = Incident.from_dict(dict(
+        corridor_km=48, hour=2, night=True, rain=False, entrapment=False,
+        profile="head_injury_altered_consciousness", stabilise_min=50.0))
+    d = decide(inc, facilities)
+    for side in (d["baseline"], d["recommendation"]):
+        assert side["path_min"] == round(sum(s["min"] for s in side["timeline"]), 1)
+    base = d["baseline"]
+    assert base["timeline"][-1]["key"] == "handover2"
+    assert base["path_min"] > base["expected_definitive_min"]
+    assert d["recommendation"]["path_min"] == d["recommendation"]["arrival_min"]
+
+
 # --- the honest findings ----------------------------------------------------
 
 def test_rain_opens_an_uncoverable_gap(facilities):

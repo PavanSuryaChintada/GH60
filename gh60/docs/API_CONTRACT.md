@@ -143,6 +143,10 @@ a dispatcher needs to see *which* capability is absent.
 When the patient is transferred onward, three further segments appear:
 `stabilise`, `leg2`, `handover2`.
 
+Each side also carries `path_min`, the sum of its `timeline` segments: the length of
+the drawn path. For a transferred patient it exceeds `expected_definitive_min`, which
+weights the transfer path by `p_transfer`.
+
 ### `POST /api/decide`
 The endpoint a 108 dispatch console would call.
 ```json
@@ -196,10 +200,12 @@ Both policies over the whole seeded set, computed live.
 { "n_incidents": 60, "n_severe": 50, "n_stable": 10,
   "ghcr_baseline_pct": 26.0, "ghcr_gh60_pct": 84.0,
   "mean_definitive_baseline_min": 91.9, "mean_definitive_gh60_min": 48.8,
-  "agreement_pct": 20.0, "severe_to_chc_baseline": 33,
-  "load_baseline": { "CHC Kothavalasa": 11 },
-  "load_gh60": { "RIMS Srikakulam": 19 },
-  "rows": [ /* per incident */ ],
+  "agreement_pct": 20.0, "agreement_n": 10, "severe_to_chc_baseline": 33,
+  "load_baseline": { "CHC Kothavalasa": 15 },
+  "load_gh60": { "RIMS Srikakulam": 22 },
+  "severe_load_baseline": { "CHC Kothavalasa": 11 },
+  "severe_load_gh60": { "RIMS Srikakulam": 19 },
+  "rows": [ /* per incident, each with "severe" */ ],
   "caveat": "... GHCR falls to 52% when 30% of capability records are stale ..." }
 ```
 Render `caveat`. Do not drop it.
