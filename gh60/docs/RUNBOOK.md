@@ -18,14 +18,19 @@ No Docker required. No Postgres. No API keys. No network at run time.
 ```bash
 # 1. backend
 pip install -r services/api/requirements.txt
-python3 -m pytest packages/gh60_core/tests services/api/tests -q    # expect 43 passed
+python3 -m pytest packages/gh60_core/tests services/api/tests -q    # expect 46 passed
 python3 -m uvicorn services.api.main:app --port 8000
 
 # 2. frontend, in a second terminal
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
+npm test                                                             # expect 22 passed
 ```
+
+To check the offline fallback, serve the production build (`npm run build && npm run
+preview`, port 4173), stop the API and reload. Every screen must still render, under the
+`OFFLINE — SERVING COMMITTED FIXTURES` banner.
 
 The database creates and seeds itself on first boot at `services/api/gh60.db` from
 `data/*.json`. There is no migration step.
@@ -63,6 +68,7 @@ care 58.1 min.
 
 ```bash
 python3 tools/build_fixtures.py
+python3 tools/build_console_snapshot.py   # the console's offline copy; `make fixtures` runs both
 ```
 
 Deterministic, `SEED = 20261215`, no third-party packages. Re-running reproduces the
@@ -80,9 +86,9 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 The video is 2 minutes maximum. This is the running order.
 
 **0:00–0:20 — the problem, on a real road.**
-Corridor screen, rain condition on. Point at the km 34–85 bracket. One sentence: on this
-stretch of NH-16, in rain, no hospital that can treat a head injury is reachable inside
-the golden hour.
+Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85
+bracket. One sentence: on these 33 km of NH-16, in rain, no hospital that can treat a
+head injury is reachable inside the golden hour.
 
 **0:20–1:30 — the solution working.**
 Dispatch screen, incident at km 48, 02:00, head injury.
@@ -130,7 +136,7 @@ Do not narrate the architecture. Do not show code. Show the product working.
 | Impact numbers are not 26/84 | leftover capability patches | `POST /api/reset` |
 | Frontend shows `OFFLINE` banner | API not running or wrong port | start uvicorn on 8000, or set `VITE_API_BASE` |
 | Map is blank but layers render | tile source unreachable | expected — the no-tiles fallback is working |
-| CORS error in console | frontend not on port 5173 | add the origin in `services/api/main.py` |
+| CORS error in console | console served from a host other than localhost or 127.0.0.1 | add the origin in `services/api/main.py` |
 | Tests fail on a fresh clone | fixtures and model diverged | regenerate fixtures, then re-run tests |
 
 ---

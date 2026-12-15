@@ -94,11 +94,12 @@ time.** The database creates and seeds itself on first boot.
 ```bash
 # 1. backend
 pip install -r services/api/requirements.txt
-python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 43 passed
+python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 46 passed
 python3 -m uvicorn services.api.main:app --port 8000               # /docs for the API
 
 # 2. frontend, second terminal
 cd apps/console && npm install && npm run dev                      # localhost:5173
+npm test                                                           # 22 passed
 ```
 
 Verify in one command:
@@ -111,7 +112,8 @@ curl -s localhost:8000/api/impact | python3 -m json.tool | head
 To regenerate the dataset from the model (optional — the output is committed):
 
 ```bash
-python3 tools/build_fixtures.py     # deterministic, stdlib only, SEED = 20261215
+python3 tools/build_fixtures.py          # deterministic, stdlib only, SEED = 20261215
+python3 tools/build_console_snapshot.py  # then the console's offline copy of every API response
 ```
 
 Re-running reproduces the identical dataset and the identical headline figures.
@@ -121,7 +123,7 @@ Re-running reproduces the identical dataset and the identical headline figures.
 ```
 apps/console/          React + Vite + TS + Tailwind + MapLibre — six screens
 services/api/          FastAPI + SQLite — transport and persistence only
-packages/gh60_core/    THE MODEL — pure functions, 21 tests
+packages/gh60_core/    THE MODEL — pure functions, 22 tests
 tools/                 fixture builder — imports the same model
 data/                  generated fixtures: API seed + frontend offline fallback
 ```
@@ -132,7 +134,9 @@ than reimplementing it. Two copies of a model drift, and when they drift the num
 a pitch deck stop matching the running system. Full detail in `docs/ARCHITECTURE.md`.
 
 The console falls back to the committed fixtures with an explicit `OFFLINE` banner if
-the API is unreachable, so the demo survives a dead network.
+the API is unreachable, so the demo survives a dead network. To check it: `npm run build
+&& npm run preview` in `apps/console`, stop the API, reload. Every screen still renders;
+only a call outside the fixtures says it needs the live API.
 
 ---
 
@@ -147,6 +151,7 @@ the API is unreachable, so the demo survives a dead network.
 | `data/results.json` | Per-incident ranking under both policies | Computed |
 | `data/desert.json` | Per-km time to definitive care, clear and rain | Computed |
 | `data/summary.json` | Headline figures, sensitivity, model constants | Computed |
+| `data/console_snapshot.json` | Every API response the console reads, for the seeded state | Captured from the API; a test fails if it is stale |
 
 **The capability values are illustrative.** They were constructed to reflect typical
 facility tiers and are **not verified** against the Andhra Pradesh state health
@@ -199,10 +204,11 @@ compliance rate falls from 84% to 52%. **The honest claim is 26% → somewhere b
 52% and 84%, and the width of that band is the strongest argument for a pilot.** The
 figures 84% and 52% must always be quoted together.
 
-**Routing cannot fix geography.** In rain, a **33 km stretch of NH-16 between km 34 and
-km 85** has no capability-complete facility reachable within 60 minutes under *any*
-routing policy. In clear weather that gap closes. GH60 cannot solve that stretch — it
-can only show, precisely, where a trauma facility needs to exist.
+**Routing cannot fix geography.** In rain, **33 km of NH-16 between km 34 and km 85**,
+in two stretches (km 34–54 and km 74–85), has no capability-complete facility reachable
+within 60 minutes under *any* routing policy. In clear weather that gap closes. GH60
+cannot solve those stretches — it can only show, precisely, where a trauma facility
+needs to exist.
 
 **Triage error is absorbed, which we did not expect.** 20% of severe cases were
 mis-predicted from the phone description, yet the compliance rate did not move. Routing

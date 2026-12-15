@@ -1,0 +1,48 @@
+import { cleanup, screen } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { renderAt } from './render'
+
+// The API is down: every fetch fails at the network.
+beforeAll(() => { vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch')))) })
+afterAll(() => { vi.unstubAllGlobals() })
+afterEach(cleanup)
+
+describe('offline fallback', () => {
+  it('opens on the demo call from committed fixtures, with the honest banner', async () => {
+    renderAt('/')
+    expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeTruthy()
+    expect((await screen.findAllByText(/CHC Cheepurupalli/)).length).toBeGreaterThan(0)
+    expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
+    expect(screen.getByRole('note').textContent).toMatch(/illustrative/i)
+  })
+
+  it.each([
+    ['/incident/INC-015', /Head injury, altered consciousness/],
+    ['/compare/INC-015', /minute by minute/],
+    ['/corridor', /Routing cannot close this gap/],
+    ['/impact', /Golden Hour Compliance Rate/],
+    ['/method', /where this fails/],
+    ['/prearrival/INC-015', /not a diagnosis/],
+  ])('renders %s from fixtures', async (path, text) => {
+    renderAt(path)
+    expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)
+    expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeTruthy()
+  })
+
+  it('falls back when the API answers but the body times out', async () => {
+    const stalled = { ok: true, status: 200, json: () => Promise.reject(new DOMException('signal timed out', 'TimeoutError')) }
+    vi.mocked(fetch).mockImplementation(() => Promise.resolve(stalled as unknown as Response))
+    try {
+      renderAt('/')
+      expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
+      expect(screen.queryByText(/signal timed out/)).toBeNull()
+    } finally {
+      vi.mocked(fetch).mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
+    }
+  })
+
+  it('says so, rather than inventing figures, for a call that is not in the fixtures', async () => {
+    renderAt('/call?km=12&hour=9&profile=burns_major&rain=0&entrapment=0')
+    expect((await screen.findAllByText(/Not in the offline fixtures/)).length).toBeGreaterThan(0)
+  })
+})

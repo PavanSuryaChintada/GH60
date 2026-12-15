@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+
+export function Label({ children, as: As = 'h2', className = '' }:
+  { children: ReactNode; as?: 'h2' | 'h3' | 'div' | 'span'; className?: string }) {
+  return <As className={`label ${className}`}>{children}</As>
+}
+
+/** A figure in Plex Mono with its unit set apart, smaller and lighter. */
+export function Num({ value, unit, className = '' }:
+  { value: string; unit?: string; className?: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className={`num ${className}`}>{value}</span>
+      {unit && <span className="unit ml-0.5">{unit}</span>}
+    </span>
+  )
+}
+
+export function Big({ value, unit, className = '' }:
+  { value: string; unit?: string; className?: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className={`num text-[34px] font-medium leading-none ${className}`}>{value}</span>
+      {unit && <span className="unit ml-1">{unit}</span>}
+    </span>
+  )
+}
+
+export function Panel({ children, className = '', ...rest }:
+  { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
+  return <section className={`panel p-4 ${className}`} {...rest}>{children}</section>
+}
+
+export function ScreenTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+  return (
+    <div className="mb-4">
+      <h1 className="title">{children}</h1>
+      {sub && <p className="text-[13px] text-ink-2">{sub}</p>}
+    </div>
+  )
+}
+
+/** Shown in place of data that could not be had. Honest, never blank. */
+export function Missing({ error }: { error: unknown }) {
+  if (!error) return null
+  return <p role="alert" className="text-[13px] text-ink-2">{error instanceof Error ? error.message : String(error)}</p>
+}
+
+/** Element size in px, for layout and for deciding whether a label fits.
+ *  0 until measured. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, size.w, size.h] as const
+}

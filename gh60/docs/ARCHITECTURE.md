@@ -33,7 +33,7 @@ Three layers, one model.
 │    capability_match · p_transfer · arrival_min                        │
 │    expected_definitive_min · rank · baseline_choice · gh60_choice     │
 │                                                                       │
-│    pure functions, no framework, no I/O, 21 tests                     │
+│    pure functions, no framework, no I/O, 22 tests                     │
 └───────────────────────────────▲──────────────────────────────────────┘
                                 │ imports
                     tools/build_fixtures.py  →  data/*.json
