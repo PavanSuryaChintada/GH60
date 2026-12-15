@@ -94,12 +94,12 @@ time.** The database creates and seeds itself on first boot.
 ```bash
 # 1. backend
 pip install -r services/api/requirements.txt
-python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 46 passed
+python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 47 passed
 python3 -m uvicorn services.api.main:app --port 8000               # /docs for the API
 
 # 2. frontend, second terminal
 cd apps/console && npm install && npm run dev                      # localhost:5173
-npm test                                                           # 22 passed
+npm test                                                           # 23 passed
 ```
 
 Verify in one command:
@@ -209,6 +209,12 @@ in two stretches (km 34–54 and km 74–85), has no capability-complete facilit
 within 60 minutes under *any* routing policy. In clear weather that gap closes. GH60
 cannot solve those stretches — it can only show, precisely, where a trauma facility
 needs to exist.
+
+**One facility holds the middle of the corridor.** The two stretches are separate only
+because MIMS Nellimarla covers km 55–73. With its CT scanner out of service they merge
+into **one 52 km gap (km 34–85)**, and clear weather, fully covered today, opens a 40 km
+gap. Its neurosurgery, blood bank or ventilated ICU has the same effect in rain. The
+Corridor screen has the switch; detail in `docs/LIMITS.md` §3.
 
 **Triage error is absorbed, which we did not expect.** 20% of severe cases were
 mis-predicted from the phone description, yet the compliance rate did not move. Routing

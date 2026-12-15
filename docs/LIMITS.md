@@ -66,6 +66,24 @@ km 74–85), has no capability-complete facility reachable within 60 minutes und
 routing policy. In clear weather the
 corridor is fully covered; rain tips it into failure.
 
+**One facility holds the middle of the corridor.** The two stretches are separate
+because of Maharajah's Institute of Medical Sciences, Nellimarla (MIMS): between them,
+km 55–73 is within the golden hour of MIMS and of nothing else. Take any one of the four
+capabilities a head injury needs out of service there (CT, neurosurgery, blood bank or
+ventilated ICU) and the rain gaps merge into **52 km, one stretch, km 34–85**. Its CT or
+its neurosurgery alone also opens a **40 km gap in clear weather (km 40–79)** where there
+was none. Removing MIMS entirely gives the same 52 km in rain. RIMS Srikakulam plays the
+same role at the north end: with its CT out of service, 22 km are uncovered in clear
+weather (km 9–30) and 64 km in rain.
+
+Coverage for a head injury at night therefore rests on single facilities, and in the
+middle of the corridor on a single CT scanner and a single neurosurgery service. That is
+a resilience finding, not a routing one: it says where a second scanner or a standing
+backup arrangement buys the most. The Corridor screen shows it: switch the CT at MIMS to
+out of service and the two gaps merge. Every case here is reproducible without changing
+stored data: `GET /api/coverage?condition=rain&disable=mims-nlm:neurosurgery`, for any
+`facility_id:capability`. Figures are for a head injury at 02:00, the coverage default.
+
 GH60 cannot help that stretch. What it can do is say precisely where the gap is and how
 wide — which is a facility-planning input, not a dispatch one. Presenting routing as a
 substitute for a trauma centre would be dishonest, and the coverage screen exists to

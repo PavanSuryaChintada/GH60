@@ -18,14 +18,14 @@ No Docker required. No Postgres. No API keys. No network at run time.
 ```bash
 # 1. backend
 pip install -r services/api/requirements.txt
-python3 -m pytest packages/gh60_core/tests services/api/tests -q    # expect 46 passed
+python3 -m pytest packages/gh60_core/tests services/api/tests -q    # expect 47 passed
 python3 -m uvicorn services.api.main:app --port 8000
 
 # 2. frontend, in a second terminal
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 22 passed
+npm test                                                             # expect 23 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run
@@ -85,12 +85,14 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 
 The video is 2 minutes maximum. This is the running order.
 
-**0:00–0:20 — the problem, on a real road.**
+**0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85
 bracket. One sentence: on these 33 km of NH-16, in rain, no hospital that can treat a
-head injury is reachable inside the golden hour.
+head injury is reachable inside the golden hour. Then switch the CT at MIMS Nellimarla
+to *Out of service*: the two stretches merge into one 52 km gap. One sentence: one
+scanner holds the middle of this road. Switch it back.
 
-**0:20–1:30 — the solution working.**
+**0:30–1:30 — the solution working.**
 Dispatch screen, incident at km 48, 02:00, head injury.
 
 - Intake panel: what the caller described, and the capability it requires

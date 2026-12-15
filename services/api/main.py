@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
@@ -308,20 +309,38 @@ def reset_demo():
 # Analysis
 # ---------------------------------------------------------------------------
 
+# What "out of service" means for each capability in a what-if.
+OUT_OF_SERVICE = {"ct": False, "neurosurgery": False, "orthopaedics": False,
+                  "general_surgery": False, "blood_bank": False, "burns": False,
+                  "icu_ventilated": 0}
+
+
 @app.get("/api/coverage", tags=["analysis"])
 def coverage(condition: Literal["clear", "rain"] = "clear",
              profile: str = "head_injury_altered_consciousness",
              hour: int = Query(2, ge=0, le=23),
+             disable: Optional[str] = Query(
+                 None, description="What-if, not persisted: 'facility_id:capability' "
+                                   "treated as out of service, e.g. mims-nlm:ct"),
              conn=Depends(get_conn)):
     """Time to definitive care from every kilometre of the corridor.
 
     The honest output: in rain there is a stretch no routing policy can
-    rescue. Routing is not a substitute for a trauma facility.
+    rescue. Routing is not a substitute for a trauma facility. `disable`
+    shows what one failed capability costs without changing stored data.
     """
     if profile not in INJURY_PROFILES:
         raise HTTPException(400, f"unknown injury profile {profile!r}")
 
     facs = db.get_facility_models(conn)
+    if disable is not None:
+        fid, _, cap = disable.partition(":")
+        if cap not in OUT_OF_SERVICE:
+            raise HTTPException(400, f"unknown capability {cap!r}; one of {sorted(OUT_OF_SERVICE)}")
+        if fid not in {f.id for f in facs}:
+            raise HTTPException(404, f"no facility {fid!r}")
+        facs = [replace(f, capability=replace(f.capability, **{cap: OUT_OF_SERVICE[cap]}))
+                if f.id == fid else f for f in facs]
     length = int(conn.execute(
         "SELECT length_km FROM corridor WHERE id = 1").fetchone()["length_km"])
 
@@ -354,6 +373,7 @@ def coverage(condition: Literal["clear", "rain"] = "clear",
 
     return {
         "condition": condition, "profile": profile, "hour": hour,
+        "disabled": disable,
         "golden_hour_min": C.GOLDEN_HOUR_MIN,
         "uncovered_km": len(uncovered),
         "uncovered_span": [min(uncovered), max(uncovered)] if uncovered else None,

@@ -87,6 +87,7 @@
  },
  "GET /api/coverage?condition=clear": {
   "condition": "clear",
+  "disabled": null,
   "golden_hour_min": 60.0,
   "hour": 2,
   "profile": "head_injury_altered_consciousness",
@@ -762,8 +763,695 @@
   "uncovered_runs": [],
   "uncovered_span": null
  },
+ "GET /api/coverage?condition=clear&disable=mims-nlm:ct": {
+  "condition": "clear",
+  "disabled": "mims-nlm:ct",
+  "golden_hour_min": 60.0,
+  "hour": 2,
+  "profile": "head_injury_altered_consciousness",
+  "profile_rows": [
+   {
+    "facility_id": "rims-skl",
+    "km": 0,
+    "min_to_definitive": 26.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 1,
+    "min_to_definitive": 24.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 2,
+    "min_to_definitive": 22.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 3,
+    "min_to_definitive": 21.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 4,
+    "min_to_definitive": 22.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 5,
+    "min_to_definitive": 24.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 6,
+    "min_to_definitive": 26.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 7,
+    "min_to_definitive": 28.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 8,
+    "min_to_definitive": 29.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 9,
+    "min_to_definitive": 31.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 10,
+    "min_to_definitive": 33.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 11,
+    "min_to_definitive": 35.0,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 12,
+    "min_to_definitive": 36.7,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 13,
+    "min_to_definitive": 38.4,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 14,
+    "min_to_definitive": 40.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 15,
+    "min_to_definitive": 41.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 16,
+    "min_to_definitive": 43.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 17,
+    "min_to_definitive": 45.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 18,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 19,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 20,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 21,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 22,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 23,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 24,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 25,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 26,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 27,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 28,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 29,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 30,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 31,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 32,
+    "min_to_definitive": 46.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 33,
+    "min_to_definitive": 47.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 34,
+    "min_to_definitive": 49.7,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 35,
+    "min_to_definitive": 51.4,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 36,
+    "min_to_definitive": 53.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 37,
+    "min_to_definitive": 54.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 38,
+    "min_to_definitive": 56.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 39,
+    "min_to_definitive": 58.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 40,
+    "min_to_definitive": 60.0,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 41,
+    "min_to_definitive": 61.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 42,
+    "min_to_definitive": 63.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 43,
+    "min_to_definitive": 65.2,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 44,
+    "min_to_definitive": 66.9,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 45,
+    "min_to_definitive": 68.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 46,
+    "min_to_definitive": 70.4,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 47,
+    "min_to_definitive": 72.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 48,
+    "min_to_definitive": 73.9,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 49,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 50,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 51,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 52,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 53,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 54,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 55,
+    "min_to_definitive": 75.6,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 56,
+    "min_to_definitive": 74.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 57,
+    "min_to_definitive": 72.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 58,
+    "min_to_definitive": 69.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 59,
+    "min_to_definitive": 67.4,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 60,
+    "min_to_definitive": 65.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 61,
+    "min_to_definitive": 64.0,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 62,
+    "min_to_definitive": 62.2,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 63,
+    "min_to_definitive": 62.2,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 64,
+    "min_to_definitive": 62.2,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 65,
+    "min_to_definitive": 62.0,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 66,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 67,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 68,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 69,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 70,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 71,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 72,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 73,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 74,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 75,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 76,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 77,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 78,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 79,
+    "min_to_definitive": 60.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 80,
+    "min_to_definitive": 58.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 81,
+    "min_to_definitive": 56.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 82,
+    "min_to_definitive": 55.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 83,
+    "min_to_definitive": 53.4,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 84,
+    "min_to_definitive": 51.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 85,
+    "min_to_definitive": 49.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 86,
+    "min_to_definitive": 48.2,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 87,
+    "min_to_definitive": 46.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 88,
+    "min_to_definitive": 44.7,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 89,
+    "min_to_definitive": 43.0,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 90,
+    "min_to_definitive": 41.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 91,
+    "min_to_definitive": 39.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 92,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 93,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 94,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 95,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 96,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 97,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 98,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 99,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 100,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 101,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 102,
+    "min_to_definitive": 36.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 103,
+    "min_to_definitive": 34.4,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 104,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 105,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 106,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 107,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 108,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 109,
+    "min_to_definitive": 32.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "kgh-vsp",
+    "km": 110,
+    "min_to_definitive": 32.5,
+    "within_60": true
+   }
+  ],
+  "uncovered_km": 40,
+  "uncovered_runs": [
+   [
+    40,
+    79
+   ]
+  ],
+  "uncovered_span": [
+   40,
+   79
+  ]
+ },
  "GET /api/coverage?condition=rain": {
   "condition": "rain",
+  "disabled": null,
   "golden_hour_min": 60.0,
   "hour": 2,
   "profile": "head_injury_altered_consciousness",
@@ -1443,6 +2131,692 @@
    ],
    [
     74,
+    85
+   ]
+  ],
+  "uncovered_span": [
+   34,
+   85
+  ]
+ },
+ "GET /api/coverage?condition=rain&disable=mims-nlm:ct": {
+  "condition": "rain",
+  "disabled": "mims-nlm:ct",
+  "golden_hour_min": 60.0,
+  "hour": 2,
+  "profile": "head_injury_altered_consciousness",
+  "profile_rows": [
+   {
+    "facility_id": "rims-skl",
+    "km": 0,
+    "min_to_definitive": 29.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 1,
+    "min_to_definitive": 26.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 2,
+    "min_to_definitive": 24.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 3,
+    "min_to_definitive": 22.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 4,
+    "min_to_definitive": 24.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 5,
+    "min_to_definitive": 26.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 6,
+    "min_to_definitive": 29.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 7,
+    "min_to_definitive": 31.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 8,
+    "min_to_definitive": 33.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 9,
+    "min_to_definitive": 36.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 10,
+    "min_to_definitive": 38.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 11,
+    "min_to_definitive": 40.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 12,
+    "min_to_definitive": 43.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 13,
+    "min_to_definitive": 45.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 14,
+    "min_to_definitive": 47.9,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 15,
+    "min_to_definitive": 50.3,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 16,
+    "min_to_definitive": 52.6,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 17,
+    "min_to_definitive": 55.0,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 18,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 19,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 20,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 21,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 22,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 23,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 24,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 25,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 26,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 27,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 28,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 29,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 30,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 31,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 32,
+    "min_to_definitive": 56.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 33,
+    "min_to_definitive": 58.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 34,
+    "min_to_definitive": 60.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 35,
+    "min_to_definitive": 63.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 36,
+    "min_to_definitive": 65.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 37,
+    "min_to_definitive": 67.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 38,
+    "min_to_definitive": 70.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 39,
+    "min_to_definitive": 72.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 40,
+    "min_to_definitive": 74.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 41,
+    "min_to_definitive": 77.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 42,
+    "min_to_definitive": 79.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 43,
+    "min_to_definitive": 81.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 44,
+    "min_to_definitive": 84.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 45,
+    "min_to_definitive": 86.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 46,
+    "min_to_definitive": 88.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 47,
+    "min_to_definitive": 91.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 48,
+    "min_to_definitive": 93.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 49,
+    "min_to_definitive": 95.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 50,
+    "min_to_definitive": 95.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 51,
+    "min_to_definitive": 95.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 52,
+    "min_to_definitive": 95.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "rims-skl",
+    "km": 53,
+    "min_to_definitive": 95.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 54,
+    "min_to_definitive": 94.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 55,
+    "min_to_definitive": 92.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 56,
+    "min_to_definitive": 90.0,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 57,
+    "min_to_definitive": 87.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 58,
+    "min_to_definitive": 82.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 59,
+    "min_to_definitive": 80.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 60,
+    "min_to_definitive": 78.0,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 61,
+    "min_to_definitive": 75.7,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 62,
+    "min_to_definitive": 73.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 63,
+    "min_to_definitive": 73.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 64,
+    "min_to_definitive": 73.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 65,
+    "min_to_definitive": 73.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "mims-nlm",
+    "km": 66,
+    "min_to_definitive": 73.3,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 67,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 68,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 69,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 70,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 71,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 72,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 73,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 74,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 75,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 76,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 77,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 78,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 79,
+    "min_to_definitive": 75.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 80,
+    "min_to_definitive": 72.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 81,
+    "min_to_definitive": 70.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 82,
+    "min_to_definitive": 68.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 83,
+    "min_to_definitive": 65.8,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 84,
+    "min_to_definitive": 63.5,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 85,
+    "min_to_definitive": 61.1,
+    "within_60": false
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 86,
+    "min_to_definitive": 58.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 87,
+    "min_to_definitive": 56.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 88,
+    "min_to_definitive": 54.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 89,
+    "min_to_definitive": 51.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 90,
+    "min_to_definitive": 49.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 91,
+    "min_to_definitive": 47.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 92,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 93,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 94,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 95,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 96,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 97,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 98,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 99,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 100,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 101,
+    "min_to_definitive": 44.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 102,
+    "min_to_definitive": 42.5,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 103,
+    "min_to_definitive": 40.1,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 104,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 105,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 106,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 107,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 108,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "7h-vsp",
+    "km": 109,
+    "min_to_definitive": 37.8,
+    "within_60": true
+   },
+   {
+    "facility_id": "kgh-vsp",
+    "km": 110,
+    "min_to_definitive": 35.6,
+    "within_60": true
+   }
+  ],
+  "uncovered_km": 52,
+  "uncovered_runs": [
+   [
+    34,
     85
    ]
   ],

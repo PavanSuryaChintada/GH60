@@ -14,8 +14,8 @@ export const useProfiles = () => useQuery(get<InjuryProfiles>('/api/injury-profi
 export const useIncidents = () => useQuery(get<Incident[]>('/api/incidents'))
 export const useImpact = () => useQuery(get<Impact>('/api/impact'))
 export const useSensitivity = () => useQuery(get<Sensitivity>('/api/sensitivity'))
-export const useCoverage = (condition: 'clear' | 'rain') =>
-  useQuery(get<Coverage>(`/api/coverage?condition=${condition}`))
+export const useCoverage = (condition: 'clear' | 'rain', disable?: string) =>
+  useQuery(get<Coverage>(`/api/coverage?condition=${condition}${disable ? `&disable=${disable}` : ''}`))
 export const useFacility = (id: string | null) =>
   useQuery({ ...get<FacilityDetail>(`/api/facilities/${id}`), enabled: id !== null })
 export const usePrearrival = (id: string) => useQuery(get<Prearrival>(`/api/prearrival/${id}`))

@@ -239,6 +239,22 @@ def test_coverage_clear_is_complete_and_rain_is_not(client):
     assert clear["uncovered_runs"] == []
 
 
+def test_coverage_one_facility_holds_the_middle(client):
+    """With MIMS Nellimarla's CT out of service the two rain gaps merge into
+    one, and clear weather, fully covered as seeded, opens a 40 km gap.
+    A what-if: nothing is stored."""
+    rain = client.get("/api/coverage?condition=rain&disable=mims-nlm:ct").json()
+    clear = client.get("/api/coverage?condition=clear&disable=mims-nlm:ct").json()
+    assert rain["disabled"] == "mims-nlm:ct"
+    assert rain["uncovered_km"] == 52 and rain["uncovered_runs"] == [[34, 85]]
+    assert clear["uncovered_km"] == 40 and clear["uncovered_runs"] == [[40, 79]]
+    # the seeded state is untouched
+    assert client.get("/api/coverage?condition=rain").json()["uncovered_runs"] == [[34, 54], [74, 85]]
+    assert client.get("/api/facilities/mims-nlm").json()["capability"]["ct"] is True
+    assert client.get("/api/coverage?disable=nowhere:ct").status_code == 404
+    assert client.get("/api/coverage?disable=mims-nlm:wings").status_code == 400
+
+
 def test_sensitivity_never_shows_84_without_52(client):
     s = client.get("/api/sensitivity").json()
     at30 = next(r for r in s["sensitivity"] if r["capability_error_rate"] == 0.3)

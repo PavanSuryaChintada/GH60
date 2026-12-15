@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderAt } from './render'
 
@@ -39,6 +39,15 @@ describe('offline fallback', () => {
     } finally {
       vi.mocked(fetch).mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
     }
+  })
+
+  it('shows the two rain gaps merging when the CT at MIMS Nellimarla is out of service', async () => {
+    renderAt('/corridor?condition=rain')
+    expect(await screen.findByText(/in 2 stretches: km 34–54 and km 74–85/)).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: 'Out of service' }))
+    expect(await screen.findByText(/km 34–85, 52 km/)).toBeTruthy()
+    expect(screen.queryByText(/in 2 stretches/)).toBeNull()
+    expect(screen.getByText(/With the CT at/).textContent).toMatch(/52 km .* against 33 km .* clear weather, 40 km \(km 40–79\),\s*against 0/s)
   })
 
   it('says so, rather than inventing figures, for a call that is not in the fixtures', async () => {

@@ -196,6 +196,11 @@ facility from every kilometre of the corridor, in clear weather and in rain.
 - **Rain:** **33 km between km 34 and km 85**, in two stretches (km 34–54 and
   km 74–85), has no capability-complete facility reachable within 60 minutes, under
   any routing policy.
+- **One capability out of service:** `GET /api/coverage` takes a what-if,
+  `disable=facility_id:capability`, computed without storing anything. With the CT at
+  MIMS Nellimarla out of service, rain leaves **52 km uncovered in one stretch (km
+  34–85)** and clear weather **40 km (km 40–79)**. The other single points of failure
+  are in `LIMITS.md` §3.
 
 This is the most useful output of the whole model and it is one that makes GH60 look
 limited, which is precisely why it should be shown. Better routing cannot close that

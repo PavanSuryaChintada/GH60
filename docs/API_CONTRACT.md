@@ -185,15 +185,19 @@ description, a prediction not a diagnosis* — which must be rendered verbatim.
 
 ## Analysis
 
-### `GET /api/coverage?condition=clear|rain&profile=…&hour=2`
-Time to definitive care from every kilometre.
+### `GET /api/coverage?condition=clear|rain&profile=…&hour=2&disable=…`
+Time to definitive care from every kilometre. Optional `disable=facility_id:capability`
+is a what-if: that capability is treated as out of service for this response only and
+nothing is stored. `400` for an unknown capability, `404` for an unknown facility.
 ```json
-{ "condition": "rain", "uncovered_km": 33, "uncovered_span": [34, 85],
+{ "condition": "rain", "disabled": null, "uncovered_km": 33, "uncovered_span": [34, 85],
   "uncovered_runs": [[34, 54], [74, 85]],
   "golden_hour_min": 60.0,
   "profile_rows": [{ "km": 0, "min_to_definitive": 28.4,
                      "facility_id": "rims-skl", "within_60": true }] }
 ```
+With `disable=mims-nlm:ct` the same call returns `"uncovered_km": 52`,
+`"uncovered_runs": [[34, 85]]`.
 
 ### `GET /api/impact`
 Both policies over the whole seeded set, computed live.

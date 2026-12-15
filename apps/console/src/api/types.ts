@@ -180,6 +180,8 @@ export interface Coverage {
   condition: 'clear' | 'rain'
   profile: string
   hour: number
+  /** what-if 'facility_id:capability' treated as out of service, or null */
+  disabled: string | null
   golden_hour_min: number
   uncovered_km: number
   uncovered_span: [number, number] | null
