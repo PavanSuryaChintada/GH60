@@ -110,6 +110,16 @@
   .dispatch > .a-decision { min-height: 0; overflow: auto; }
 }
 
+/* Figure strip: 1px rules between cells, no outer border; 2×2 below 900px. */
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+.strip > * { padding-left: 24px; border-left: 1px solid rgb(var(--rule)); }
+.strip > :nth-child(odd) { padding-left: 0; border-left: 0; }
+@media (min-width: 900px) {
+  .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .strip > :nth-child(odd) { padding-left: 24px; border-left: 1px solid rgb(var(--rule)); }
+  .strip > :first-child { padding-left: 0; border-left: 0; }
+}
+
 /* Only motion permitted: 120ms linear fade on switching incident. */
 @keyframes gh60-fade { from { opacity: 0; } to { opacity: 1; } }
 .fade-in { animation: gh60-fade 120ms linear; }

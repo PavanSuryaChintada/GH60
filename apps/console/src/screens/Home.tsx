@@ -99,7 +99,7 @@ export function Home() {
         </div>
         {impact.data ? (
           <div className="grid gap-y-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-            <GhcrFigures impact={impact.data} sensitivity={sens.data} row />
+            <GhcrFigures impact={impact.data} sensitivity={sens.data} layout="row" />
             <div className="xl:border-l xl:border-rule xl:pl-6">
               <Label as="div" className="mb-2">Mean time to definitive care</Label>
               <div className="text-[13px] text-ink-2">GH60</div>

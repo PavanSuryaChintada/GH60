@@ -437,6 +437,8 @@ def impact(conn=Depends(get_conn)):
         "ghcr_gh60_pct": pct(severe, "gh60_within_60"),
         "mean_definitive_baseline_min": avg(severe, "baseline_min"),
         "mean_definitive_gh60_min": avg(severe, "gh60_min"),
+        # the two means as shown, subtracted: the same figure tools/build_fixtures.py puts in the deck
+        "mean_time_saved_min": round(avg(severe, "baseline_min") - avg(severe, "gh60_min"), 1),
         "agreement_pct": pct(severe, "agrees"),
         "agreement_n": sum(1 for r in severe if r["agrees"]),
         "severe_to_chc_baseline": to_chc_base,

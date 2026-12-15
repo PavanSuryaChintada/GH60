@@ -205,6 +205,7 @@ Both policies over the whole seeded set, computed live.
 { "n_incidents": 60, "n_severe": 50, "n_stable": 10,
   "ghcr_baseline_pct": 26.0, "ghcr_gh60_pct": 84.0,
   "mean_definitive_baseline_min": 91.9, "mean_definitive_gh60_min": 48.8,
+  "mean_time_saved_min": 43.1,
   "agreement_pct": 20.0, "agreement_n": 10, "severe_to_chc_baseline": 33,
   "load_baseline": { "CHC Kothavalasa": 15 },
   "load_gh60": { "RIMS Srikakulam": 22 },

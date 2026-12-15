@@ -81,6 +81,12 @@ describe('Home, answer panel, help and tour', () => {
     expect(document.activeElement).toBe(tour)
   })
 
+  it('starts the tour on arrival from the public page link', async () => {
+    renderAt('/?tour=1')
+    const dlg = await screen.findByRole('dialog', undefined, T)
+    expect(dlg.textContent).toContain(HELP.home.body)
+  })
+
   it('every tour target exists on its route', async () => {
     for (const s of STEPS) {
       renderAt(s.to ?? '/')

@@ -1,4 +1,5 @@
 import { useConstants, useFacilities, useImpact, useSensitivity } from '../api/hooks'
+import type { ReactNode } from 'react'
 import type { Facility, Impact, Sensitivity } from '../api/types'
 import { HelpTip } from '../components/HelpTip'
 import { Big, Label, Missing, Num, ScreenTitle, Section, useWidth } from '../components/ui'
@@ -62,8 +63,8 @@ export function ImpactScreen() {
  *  data. The GH60 figure is not rendered without the stale figure: 84% must
  *  never be screenshot without 52%. A test enforces this. `row` sets the three
  *  figures side by side (Home); the guarantee is the same. */
-export function GhcrFigures({ impact, sensitivity, help = false, row = false }:
-  { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean; row?: boolean }) {
+export function GhcrFigures({ impact, sensitivity, help = false, layout = 'stack', extra }:
+  { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean; layout?: 'stack' | 'row' | 'strip'; extra?: ReactNode }) {
   const stale = sensitivity?.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)
   // the honesty guarantee: no stale figure, no headline figure
   const base = percent(impact.ghcr_baseline_pct)
@@ -77,7 +78,27 @@ export function GhcrFigures({ impact, sensitivity, help = false, row = false }:
       Sensitivity is computed on the seeded capability values.
     </p>
   )
-  if (row) {
+  if (layout === 'strip') {
+    const fig = (value: string, unit: string, label: ReactNode) => (
+      <div className="flex flex-col-reverse">
+        <dt className="label mt-2">{label}</dt>
+        <dd className="whitespace-nowrap"><span className="num text-[40px] font-medium leading-none">{value}</span><span className="ml-1 text-[14px] text-ink-3">{unit}</span></dd>
+      </div>
+    )
+    return (
+      <div data-testid="ghcr">
+        <dl className="strip">
+          {fig(base, '%', 'Current practice')}
+          {fig(gh60, '%', 'With GH60')}
+          {fig(staleFig, '%', <>At <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% stale data</>)}
+          {extra}
+        </dl>
+        {claim}
+      </div>
+    )
+  }
+
+  if (layout === 'row') {
     const cell = 'md:border-l md:border-rule md:pl-6 md:first:border-l-0 md:first:pl-0'
     return (
       <div data-testid="ghcr">

@@ -41,22 +41,23 @@ never pretend the API is up. Build this now, not later.
 ### Shell
 
 Top bar, 48px: `GH60` wordmark, corridor name from `GET /api/corridor`, then the
-persistent provenance banner from `provenance_warning`, and a `Tour` button. Left nav
+persistent provenance banner from `provenance_warning`, and a `Tour` button; a `← GH60` link before the wordmark returns to the public page. Left nav
 rail, 180px, seven links, Home first. Nothing else chrome-like.
 
 ---
 
-## Home, help and tour
+## Public page, home, help and tour
 
-- **Home — `/`.** A product homepage, no cards. Hero: the question, one line on what GH60 is, *Open the dispatch console* and *Take the tour*, and beside it the demo call decided live (both policies, every figure from the API). Then the results strip (GHCR with its stale-data figure, mean time), how it works in four steps, about (problem, what it does, who uses it, architecture, where it fails), and an index of the six screens.
+- **Public page — `/`.** Outside the console. Sticky 64px header (wordmark, Problem · How it works · Results · Limits, *Open portal*), hero, the four-figure results strip (26.0 / 84.0 / 52.0 / mean time saved, all from `/api/impact` and `/api/sensitivity`), the problem beside the km 48 timeline, how it works, what is different, where it fails, deployment, team, and a footer with the provenance banner. *Open portal* goes to `/console`; *Take the tour* to `/console?tour=1`, which starts the tour. Old console paths (`/call`, `/corridor`, ...) redirect under `/console`.
+- **Home — `/console`.** The console's routes all sit under `/console`. A product homepage, no cards. Hero: the question, one line on what GH60 is, *Open the dispatch console* and *Take the tour*, and beside it the demo call decided live (both policies, every figure from the API). Then the results strip (GHCR with its stale-data figure, mean time), how it works in four steps, about (problem, what it does, who uses it, architecture, where it fails), and an index of the six screens.
 - **Help.** A `?` beside each panel heading opens a plain-language popover (texts in `src/lib/help.ts`, no figures); Escape, an outside click or a second click closes it.
-- **Tour.** The header `Tour` button walks every screen step by step with Back, Next and Close; it never starts by itself, and Escape returns focus to the button.
+- **Tour.** The header `Tour` button walks every screen step by step with Back, Next and Close; it starts by itself only from the public page's tour link, and Escape returns focus to the button.
 
 ---
 
 ## 1. Dispatch — `/call` and `/incident/:id`
 
-The console opens on Home (`/`); its primary button opens this screen on the demo call.
+The console opens on Home (`/console`); its primary button opens this screen on the demo call.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐

@@ -212,6 +212,7 @@ def test_impact_reproduces_the_headline(client):
     assert i["ghcr_gh60_pct"] == 84.0
     assert i["agreement_pct"] == 20.0
     assert i["severe_to_chc_baseline"] == 33
+    assert i["mean_time_saved_min"] == 43.1
 
 
 def test_impact_severe_load_and_agreement_count(client):

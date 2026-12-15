@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { useOffline } from '../api/client'
 import { useConstants, useCorridor } from '../api/hooks'
 import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
@@ -16,6 +16,13 @@ export function Shell() {
   rememberCase(pathname, search) // so Compare and Pre-arrival follow the case last opened
   const [tourStep, setTourStep] = useState<number | null>(null)
   const tourButton = useRef<HTMLButtonElement>(null)
+  const navigate = useNavigate()
+  // "Take the tour" on the public page links to /console?tour=1
+  useEffect(() => {
+    if (new URLSearchParams(search).get('tour') !== '1') return
+    navigate(pathname, { replace: true })
+    setTourStep(0)
+  }, []) // once, on arrival
 
   const links: { to: string; label: string; match: string[] }[] = [
     { to: '/', label: 'Home', match: [] },
@@ -31,6 +38,7 @@ export function Shell() {
     <div className="flex h-screen min-w-0 flex-col">
       <header className="flex shrink-0 flex-wrap items-stretch border-b border-rule-strong bg-paper md:h-12 md:flex-nowrap">
         <div className="flex min-w-0 items-center gap-4 px-6 py-2 md:py-0">
+          <a href="/" aria-label="Back to the GH60 site" className="screen-only text-[12px] text-ink-2 hover:text-ink"><span aria-hidden>← GH60</span></a>
           <Link to="/" className="font-cond text-[20px] font-semibold leading-none">GH60</Link>
           <span className="truncate text-[13px] text-ink-2">{corridor.data?.name}</span>
           <button ref={tourButton} type="button" aria-haspopup="dialog" onClick={() => setTourStep(0)}

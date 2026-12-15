@@ -48,7 +48,7 @@ export function TimelineStrip({ decision, large = false }: { decision: Decision;
     `${name}: ${dest}, ${minutes(side.path_min)} min along this path`).join('. ')
 
   return (
-    <div className={`grid w-full gap-x-3 ${large ? 'grid-cols-[minmax(0,240px)_minmax(0,1fr)_72px]' : 'grid-cols-[minmax(0,148px)_minmax(0,1fr)_72px] md:grid-cols-[292px_minmax(0,1fr)_72px]'}`}>
+    <div className={`grid w-full gap-x-3 ${large ? 'grid-cols-[minmax(0,min(240px,30%))_minmax(0,1fr)_72px]' : 'grid-cols-[minmax(0,148px)_minmax(0,1fr)_72px] md:grid-cols-[292px_minmax(0,1fr)_72px]'}`}>
       {/* 292px: on Dispatch the bars then start under the map's left edge, below the 320px intake */}
       <div className="relative" style={{ height }}>
         {rows.map(({ name, dest }, i) => (

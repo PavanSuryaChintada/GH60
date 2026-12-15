@@ -209,6 +209,7 @@ export interface Impact {
   ghcr_gh60_pct: number
   mean_definitive_baseline_min: number
   mean_definitive_gh60_min: number
+  mean_time_saved_min: number
   agreement_pct: number
   agreement_n: number
   severe_to_chc_baseline: number

@@ -4937,6 +4937,7 @@
   },
   "mean_definitive_baseline_min": 91.9,
   "mean_definitive_gh60_min": 48.8,
+  "mean_time_saved_min": 43.1,
   "n_incidents": 60,
   "n_severe": 50,
   "n_stable": 10,
