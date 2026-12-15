@@ -119,7 +119,8 @@ function mapLayers(d: Decision, anchors: Anchor[], facs: Facility[], c: Case): M
     crash,
     routes,
     labels: [
-      { text: `Crash, km ${km(crashKm)}`, at: crash },
+      // above-left: facility labels sit right, and the corridor runs NE to SW, so that quadrant is clear
+      { text: `Crash, km ${km(crashKm)}`, at: crash, place: 'above-left' as const },
       ...(rec ? [{ text: d.recommendation.facility_name, at: [rec.lon, rec.lat] as [number, number] }] : []),
       ...(base && !d.agrees_with_current_practice ? [{ text: d.baseline.facility_name, at: [base.lon, base.lat] as [number, number] }] : []),
     ],

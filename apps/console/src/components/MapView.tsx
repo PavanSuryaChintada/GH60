@@ -138,7 +138,8 @@ export function MapView({ layers }: { layers: MapLayers }) {
       const d = document.createElement('div')
       d.textContent = l.text
       d.style.cssText = `font:11px 'IBM Plex Sans',sans-serif;color:#57534E;white-space:nowrap;background:#FFFFFF;padding:0 2px`
-      markers.current.push(new ml.Marker({ element: d, anchor: 'left', offset: [8, 0] }).setLngLat(l.at).addTo(m))
+      const al = l.place === 'above-left'
+      markers.current.push(new ml.Marker({ element: d, anchor: al ? 'bottom-right' : 'left', offset: al ? [-6, -6] : [8, 0] }).setLngLat(l.at).addTo(m))
     }
   }
 

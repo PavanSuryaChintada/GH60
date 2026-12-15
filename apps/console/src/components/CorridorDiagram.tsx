@@ -10,7 +10,8 @@ export interface MapLayers {
   facilities: { id: string; name: string; lon: number; lat: number; fill: FacilityFill }[]
   crash: LonLat | null
   routes: { kind: 'chosen' | 'baseline' | 'transfer'; coords: LonLat[] }[]
-  labels?: { text: string; at: LonLat }[]
+  /** right of the point, or above-left of it */
+  labels?: { text: string; at: LonLat; place?: 'above-left' }[]
 }
 
 const ROUTE = {
@@ -77,7 +78,7 @@ export function CorridorDiagram({ layers, height }: { layers: MapLayers; height?
         })()}
         {layers.labels?.map((l) => {
           const [x, y] = px(l.at)
-          return <text key={l.text} x={x + 8} y={y + 4} className="fill-ink-2 text-[11px]">{l.text}</text>
+          return <text key={l.text} x={l.place ? x - 7 : x + 8} y={l.place ? y - 7 : y + 4} textAnchor={l.place ? 'end' : 'start'} className="fill-ink-2 text-[11px]">{l.text}</text>
         })}
       </svg>
     </div>
