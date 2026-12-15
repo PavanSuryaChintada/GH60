@@ -209,7 +209,9 @@ All hand-rolled SVG. Specifications:
 **Coverage profile** (corridor screen) — step area, x = km 0–110, y = minutes to
 definitive care. Two series: clear (`--ink-3` line) and rain (`--outside` line, fill at
 12% only above the 60-minute threshold). Horizontal 60-minute rule in `--outside`. The
-km 34–85 rain gap is bracketed below the axis with a label giving its length in km.
+rain gap is bracketed below the axis from its first to its last uncovered km (km 34–85)
+with a label giving its length in km. Inside the bracket it is two stretches, km 34–54
+and km 74–85; the band above draws each in `--outside` and names both.
 
 **Outcome distribution** (impact screen) — two stacked histogram rows, 10-minute bins,
 0–140. Bars `--baseline` and `--chosen`. The region beyond 60 min is overlaid with a

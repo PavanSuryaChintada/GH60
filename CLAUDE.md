@@ -19,19 +19,20 @@ of the marks and is scored on "works as claimed, tested in realistic conditions,
 
 ## What already exists — do not rewrite it
 
-**The backend is built, working and tested. 43 tests pass.** Your job is the frontend.
+**The backend is built, working and tested. 47 backend tests pass, and 23 console tests.**
 
 | Already done | Where |
 |---|---|
-| The routing model | `packages/gh60_core/` — 21 tests |
-| FastAPI decision service | `services/api/` — 22 tests |
+| The routing model | `packages/gh60_core/` — 22 tests |
+| FastAPI decision service | `services/api/` — 25 tests |
 | SQLite schema + seed | `services/api/schema.sql`, `db.py` |
 | Deterministic dataset | `data/*.json`, built by `tools/build_fixtures.py` |
 
 Verify before you start:
 
 ```bash
-python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 43 passed
+python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 47 passed
+cd apps/console && npm test                                          # 23 passed
 python3 -m uvicorn services.api.main:app --port 8000               # then /docs
 ```
 
@@ -179,10 +180,14 @@ rather than six unfinished.
   viewer switch off the CT scanner at Nellimarla and watch the corridor re-decide. This
   turns "capability is a parameter, not a constant" from a claim into something a judge
   can test with their own hands. Put it in the UI.
-- **The rain gap.** In rain a 33 km stretch between km 34 and km 85 has no
-  capability-complete facility reachable inside 60 minutes under *any* routing. Show it.
-  It says routing is not a substitute for a trauma centre and points at exactly where
-  one belongs.
+- **The rain gap.** In rain 33 km between km 34 and km 85, in two stretches (km 34–54
+  and km 74–85), have no capability-complete facility reachable inside 60 minutes under
+  *any* routing. Show it. It says routing is not a substitute for a trauma centre and
+  points at exactly where one belongs.
+- **The single point of failure.** The two stretches are separate only because MIMS
+  Nellimarla covers km 55–73. With its CT out of service they merge into one 52 km gap
+  (km 34–85), and clear weather opens a 40 km gap. The Corridor screen's what-if shows
+  it, from `GET /api/coverage?disable=mims-nlm:ct`. `docs/LIMITS.md` §3.
 - **Showing when GH60 agrees with current practice** — 20% of severe cases. A system
   that overrode every decision would be suspect.
 - **Staleness.** Each facility carries `verified_days_ago` and a `freshness` band. A
@@ -225,7 +230,8 @@ here so you can sanity-check your screens, **not so you can hardcode them**.
 | GH60 agrees with current practice | 10 of 50 severe (20%) |
 | Severe cases landing at a CHC under current practice | 33 of 50 |
 | Severe cases sent to KGH (91% occupancy) under GH60 | 1 of 50 |
-| Corridor km with no definitive care inside 60 min, rain | 33 km (km 34–85) |
+| Corridor km with no definitive care inside 60 min, rain | 33 km, two stretches (km 34–54, km 74–85) |
+| Same, with the CT at MIMS Nellimarla out of service | 52 km, one stretch (km 34–85); 40 km in clear |
 
 **26% → 84%, falling to 52% when capability data is 30% stale.** Those three figures
 travel together. Never show 84% without 52% anywhere in the interface.
