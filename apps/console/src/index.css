@@ -68,8 +68,9 @@
     font-size: 11px;
     color: rgb(var(--ink-3));
   }
+  /* Dispatch regions share 1px hairlines; the fill is the page, not --surface. */
   .panel {
-    background: rgb(var(--surface));
+    background: rgb(var(--paper));
   }
 
   /* Dispatch: answer over map | decision, intake on the left, timeline strip
@@ -140,7 +141,7 @@
     height: auto;
     background: none;
   }
-  .dispatch > * { margin-bottom: 8px; border: 1px solid rgb(var(--rule)); }
+  .dispatch > * { margin-bottom: 8px; border-top: 1px solid rgb(var(--rule)); }
   .dispatch > .a-map { height: auto; }
   main { overflow: visible !important; }
 }

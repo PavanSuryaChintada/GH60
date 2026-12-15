@@ -1,7 +1,7 @@
 import { useConstants, useFacilities, useImpact, useSensitivity } from '../api/hooks'
 import type { Facility, Impact, Sensitivity } from '../api/types'
 import { HelpTip } from '../components/HelpTip'
-import { Big, Label, Missing, Num, Panel, ScreenTitle, useWidth } from '../components/ui'
+import { Big, Label, Missing, Num, ScreenTitle, Section, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { count, minutes, percent, share } from '../lib/format'
 
@@ -20,47 +20,40 @@ export function ImpactScreen() {
         Impact
       </ScreenTitle>
 
-      <div className="grid gap-px bg-rule xl:grid-cols-2">
-        <Panel data-tour="ghcr">
-          <GhcrFigures impact={i} sensitivity={sens.data} help />
-        </Panel>
-        <Panel>
-          <div className="mb-3 flex items-center"><Label as="h2" className="!mb-0">Mean time to definitive care, severe</Label><HelpTip k="meanTime" /></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <div className="text-[13px] text-ink-2">Current practice</div>
-              <Big value={minutes(i.mean_definitive_baseline_min)} unit="min" />
-            </div>
-            <div>
-              <div className="text-[13px] text-ink-2">GH60</div>
-              <Big value={minutes(i.mean_definitive_gh60_min)} unit="min" />
-            </div>
-          </div>
-          <p className="mt-6 text-[15px]">
-            GH60 agrees with current practice in <Num value={count(i.agreement_n)} /> of <Num value={count(i.n_severe)} /> severe
-            cases (<Num value={percent(i.agreement_pct)} unit="%" />). It changes the destination in the rest.
-          </p>
-        </Panel>
-      </div>
+      <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
+        <GhcrFigures impact={i} sensitivity={sens.data} help />
+        <div>
+          <Section title="Mean time to definitive care, severe" help="meanTime">
+            <dl className="flex gap-x-12">
+              <div>
+                <dt className="text-[13px] text-ink-2">Current practice</dt>
+                <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[20px] font-medium" /></dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-ink-2">GH60</dt>
+                <dd><Num value={minutes(i.mean_definitive_gh60_min)} unit="min" className="text-[20px] font-medium" /></dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-[14px]">
+              GH60 agrees with current practice in <Num value={count(i.agreement_n)} /> of <Num value={count(i.n_severe)} /> severe
+              cases (<Num value={percent(i.agreement_pct)} unit="%" />). It changes the destination in the rest.
+            </p>
+          </Section>
+          <p className="mt-4 border-l-2 border-marginal bg-surface-2 px-3 py-2 text-[13px]">{i.caveat}</p>
+        </div>
 
-      <div className="mt-px grid gap-px bg-rule xl:grid-cols-2">
-        <Panel>
-          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Outcome distribution, severe</Label><HelpTip k="outcomes" /></div>
+        <Section title="Outcome distribution, severe" help="outcomes">
           {constants.data && <Histogram rows={severe} golden={constants.data.golden_hour_min} />}
-        </Panel>
-        <Panel>
-          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Sensitivity to stale capability data</Label><HelpTip k="sensitivity" /></div>
+        </Section>
+        <Section title="Sensitivity to stale capability data" help="sensitivity">
           {sens.data ? <SensitivityChart s={sens.data} n={i.n_severe} /> : <Missing error={sens.error} />}
           {sens.data && <p className="mt-2 text-[13px] text-ink-2">{sens.data.note}</p>}
-        </Panel>
+        </Section>
+
+        <Section title="Where the severe cases land" help="landing" className="xl:col-span-2">
+          <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
+        </Section>
       </div>
-
-      <Panel className="mt-px border border-rule">
-        <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Where the severe cases land</Label><HelpTip k="landing" /></div>
-        <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
-      </Panel>
-
-      <p className="mt-4 border-l-2 border-marginal bg-surface-2 px-3 py-2 text-[13px]">{i.caveat}</p>
     </div>
   )
 }
@@ -73,11 +66,11 @@ export function GhcrFigures({ impact, sensitivity, help = false }:
   const stale = sensitivity?.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)
   return (
     <div data-testid="ghcr">
-      <div className="mb-3 flex items-center">
-        <Label as="h2" className="!mb-0">Golden Hour Compliance Rate, severe</Label>
+      <div className="mb-2 flex items-center border-b border-rule pb-1">
+        <Label as="h2">Golden Hour Compliance Rate, severe</Label>
         {help && <HelpTip k="ghcr" />}
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="flex gap-x-12">
         <div>
           <div className="text-[13px] text-ink-2">Current practice</div>
           <Big value={percent(impact.ghcr_baseline_pct)} unit="%" />
@@ -88,12 +81,12 @@ export function GhcrFigures({ impact, sensitivity, help = false }:
           <Big value={stale ? percent(impact.ghcr_gh60_pct) : '—'} unit="%" />
         </div>
       </div>
-      <div className="mt-4 border-t border-rule-strong pt-3">
+      <div className="mt-3 border-t border-rule-strong pt-2">
         <div className="text-[13px] text-ink-2">
           GH60 when <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% of capability records are stale
         </div>
         <Big value={stale ? percent(stale.ghcr_pct) : '—'} unit="%" />
-        <p className="mt-2 text-[13px]">
+        <p className="mt-2 text-[13px] text-ink-2">
           The honest claim is <Num value={percent(impact.ghcr_baseline_pct)} unit="%" /> to somewhere between{' '}
           <Num value={stale ? percent(stale.ghcr_pct) : '—'} unit="%" /> and <Num value={stale ? percent(impact.ghcr_gh60_pct) : '—'} unit="%" />.
           Sensitivity is computed on the seeded capability values.
@@ -207,11 +200,11 @@ function LoadBars({ impact, facilities }: { impact: Impact; facilities: Facility
   const busiest = [...facilities].sort((p, q) => q.occupancy - p.occupancy)[0]
   return (
     <div>
-      <p className="mb-1 text-[15px]">
+      <p className="text-[14px]">
         <Num value={count(impact.severe_to_chc_baseline)} /> of <Num value={count(impact.n_severe)} /> severe cases go to a CHC under current practice.
       </p>
       {busiest && (
-        <p className="mb-3 text-[15px]">
+        <p className="mb-3 text-[14px]">
           <Num value={count(g[busiest.name] ?? 0)} /> of <Num value={count(impact.n_severe)} /> go to {busiest.name}
           {' '}(<Num value={share(busiest.occupancy)} unit="%" /> occupancy, the most congested on the corridor) under GH60.
         </p>
@@ -221,7 +214,7 @@ function LoadBars({ impact, facilities }: { impact: Impact; facilities: Facility
         <tbody>
           {names.map((n) => (
             <tr key={n} className="border-b border-rule">
-              <th scope="row" className="w-[42%] py-1 pr-3 text-left font-normal">{n}</th>
+              <th scope="row" className="w-[340px] py-1 pr-3 text-left font-normal">{n}</th>
               <td className="py-1">
                 {([['Current practice', b[n] ?? 0, 'bg-baseline'], ['GH60', g[n] ?? 0, 'bg-chosen']] as const).map(([who, v, cls]) => (
                   <div key={who} className="flex h-3.5 items-center gap-1" aria-label={`${who}: ${v}`}>

@@ -85,7 +85,7 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 
 The video is 2 minutes maximum. This is the running order.
 
-The console opens on Home. Choose *Open the dispatch console* for Dispatch; the nav reaches every screen. The *Tour* button in the header walks every screen.
+The console opens on Dispatch, deciding the demo call; the nav reaches every screen.
 
 **0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85

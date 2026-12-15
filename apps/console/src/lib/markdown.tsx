@@ -41,9 +41,9 @@ export function Markdown({ source, slots = {} }: { source: string; slots?: Recor
     if (h) {
       const text = h[2]
       pendingSlot = text in slots ? text : null
-      if (h[1].length === 1) out.push(<h2 key={k} className="title mb-3 mt-2">{inline(text)}</h2>)
-      else if (h[1].length === 2) out.push(<h3 key={k} className="mb-2 mt-6 border-t border-rule-strong pt-3 text-[16px] font-semibold">{inline(text)}</h3>)
-      else out.push(<h4 key={k} className="mb-1 mt-4 text-[14px] font-semibold">{inline(text)}</h4>)
+      if (h[1].length === 1) out.push(<h2 key={k} className="mb-2 font-cond text-[17px] font-semibold leading-snug">{inline(text)}</h2>)
+      else if (h[1].length === 2) out.push(<h3 key={k} className="mb-1 mt-6 border-b border-rule pb-1 text-[14px] font-semibold">{inline(text)}</h3>)
+      else out.push(<h4 key={k} className="mb-1 mt-3 text-[13px] font-semibold">{inline(text)}</h4>)
       i++
       continue
     }
@@ -95,5 +95,5 @@ export function Markdown({ source, slots = {} }: { source: string; slots?: Recor
     for (; i < lines.length && lines[i].trim() !== '' && !/^(#|```|\||>|\s*[-*]\s|-{3,})/.test(lines[i]); i++) para.push(lines[i].trim())
     out.push(<p key={k} className="my-2">{inline(para.join(' '))}</p>)
   }
-  return <div className="max-w-[78ch] text-[14px] leading-relaxed">{out}</div>
+  return <div className="max-w-[78ch] text-[14px] leading-normal">{out}</div>
 }

@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { STEPS } from '../components/Tour'
 import { DEMO_SEARCH } from '../lib/case'
 import { minutes, percent } from '../lib/format'
 import { HELP, type Help } from '../lib/help'
@@ -14,21 +13,26 @@ afterEach(cleanup)
 
 const T = { timeout: 3000 }
 
-describe('Home, answer panel, help and tour', () => {
-  it('Home opens first and leads to dispatch', async () => {
+describe('Dispatch first, answer panel and help', () => {
+  it('opens on Dispatch deciding the demo call, with no Home screen', async () => {
     renderAt('/')
-    expect(await screen.findByText(/Which hospital should this ambulance drive to/, undefined, T)).toBeTruthy()
+    expect(await screen.findByText(/slower to definitive care/, undefined, T)).toBeTruthy()
     expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES', undefined, T)).toBeTruthy()
     expect(screen.getAllByRole('note').length).toBe(1)
     expect(screen.getByRole('note').textContent).toMatch(/illustrative/i)
+    expect(screen.getByRole('link', { name: 'Dispatch' }).getAttribute('aria-current')).toBe('page')
+    expect(screen.queryByRole('link', { name: 'Home' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /tour/i })).toBeNull()
+  })
+
+  it('keeps GHCR with its stale-data figure on Impact', async () => {
+    renderAt('/impact')
     const row = sensitivity.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)!
     // impact and sensitivity arrive separately; wait for both, never hardcode the figures
     await waitFor(() => {
       const t = screen.getByTestId('ghcr').textContent
       for (const f of [percent(impact.ghcr_baseline_pct), percent(impact.ghcr_gh60_pct), percent(row.ghcr_pct)]) expect(t).toContain(f)
     }, T)
-    fireEvent.click(screen.getByRole('link', { name: 'Open the dispatch console' }))
-    expect(await screen.findByText(/slower to definitive care/, undefined, T)).toBeTruthy()
   })
 
   it('puts the answer first: destination, definitive care and the verdict, once', async () => {
@@ -58,32 +62,7 @@ describe('Home, answer panel, help and tour', () => {
 
   it('help texts carry no figures', () => {
     for (const h of Object.values(HELP) as Help[]) {
-      for (const t of [h.title, h.body, h.screen ?? '']) expect(t.replace(/GH60/g, '')).not.toMatch(/\d/)
+      for (const t of [h.title, h.body]) expect(t.replace(/GH60/g, '')).not.toMatch(/\d/)
     }
   })
-
-  it('runs the tour from the header button only, and Escape returns focus to it', async () => {
-    renderAt('/')
-    expect(screen.queryByRole('dialog')).toBeNull()
-    const tour = screen.getByRole('button', { name: 'Tour' })
-    fireEvent.click(tour)
-    const dlg = await screen.findByRole('dialog', undefined, T)
-    expect(dlg.textContent).toContain(`Step 1 of ${STEPS.length}`)
-    expect(dlg.textContent).toContain(HELP.home.body)
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Next' }))
-    await within(screen.getByRole('dialog')).findByText(HELP.newCall.body, undefined, T)
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('dialog').textContent).toContain(HELP.home.body)
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(tour)
-  })
-
-  it('every tour target exists on its route', async () => {
-    for (const s of STEPS) {
-      renderAt(s.to ?? '/')
-      await waitFor(() => expect(document.querySelector(`[data-tour="${s.target}"]`)).not.toBeNull(), { timeout: 3000 })
-      cleanup()
-    }
-  }, 30_000)
 })

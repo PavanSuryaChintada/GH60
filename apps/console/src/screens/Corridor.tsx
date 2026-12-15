@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, useOffline } from '../api/client'
 import { useCorridor, useCoverage, useFacilities, useFacility, useProfiles } from '../api/hooks'
 import type { Capability, CapabilityPatch, Coverage, Facility, PatchResult } from '../api/types'
 import { HelpTip } from '../components/HelpTip'
 import { Staleness } from '../components/Staleness'
-import { Label, Missing, Panel, ScreenTitle, useWidth } from '../components/ui'
+import { Label, Missing, ScreenTitle, Section, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { capabilityLabel, count, hour, km, minutes, share } from '../lib/format'
 
@@ -54,7 +54,7 @@ export function CorridorScreen() {
         Corridor coverage
       </ScreenTitle>
 
-      <div className="mb-4 flex flex-wrap items-center gap-4">
+      <div className="mb-6 flex flex-wrap items-center gap-4">
         <div className="flex items-center">
           <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
             {(['clear', 'rain'] as const).map((c) => (
@@ -68,7 +68,7 @@ export function CorridorScreen() {
           <HelpTip k="condition" />
         </div>
         <div className="flex items-center">
-          <div role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="inline-flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="What-if: CT out of service at" className="inline-flex flex-wrap items-center gap-2">
             <span className="text-[12px] text-ink-2">CT out of service at</span>
             <span className="inline-flex border border-rule-strong">
               {[undefined, ...WHAT_IFS].map((w) => (
@@ -82,37 +82,34 @@ export function CorridorScreen() {
           </div>
           <HelpTip k="whatIf" />
         </div>
-        <ResetButton />
       </div>
 
       <Missing error={clear.error ?? rain.error} />
 
       {sel && corridor.data && (
-        <Panel className="border border-rule" data-tour="corridor-band">
-          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">The corridor, {cond}{active ? ', what-if' : ''}</Label><HelpTip k="corridorBand" /></div>
+        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand">
           <Band coverage={sel} facilities={facs} length={length} />
           {active
             ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
             : <GapStatement coverage={sel} />}
-        </Panel>
+        </Section>
       )}
 
       {clear.data && rain.data && (
-        <Panel className="mt-px border border-rule">
-          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Coverage profile</Label><HelpTip k="coverageProfile" /></div>
+        <Section title="Coverage profile" help="coverageProfile" className="mt-8">
           <CoverageChart clear={clear.data} rain={rain.data} selected={cond} length={length} />
-        </Panel>
+        </Section>
       )}
 
-      <div className="mt-6 grid gap-px bg-rule xl:grid-cols-[minmax(0,1fr)_400px]" data-tour="capability">
-        <Panel>
-          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Facilities</Label><HelpTip k="facilities" /></div>
-          <FacilityTable facilities={facs} editing={editing} onEdit={setEditing} />
-        </Panel>
-        <Panel>
-          <CapabilityControl key={editing ?? 'none'} facility={facs.find((f) => f.id === editing) ?? null} facilities={facs} />
-        </Panel>
-      </div>
+      <Section title="Facilities" help="facilities" aside={<ResetButton />} className="mt-8">
+        <p className="mb-3 max-w-[96ch] text-[13px] text-ink-2">
+          <span className="font-medium text-ink">Capability is a parameter.</span><HelpTip k="capabilityControl" />{' '}
+          Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
+          corridor is re-decided against the new values, and the change is written to the audit trail.
+        </p>
+        <FacilityTable facilities={facs} editing={editing} onEdit={setEditing}
+          drawer={(f) => <CapabilityControl key={f.id} facility={f} facilities={facs} />} />
+      </Section>
     </div>
   )
 }
@@ -122,8 +119,8 @@ export function CorridorScreen() {
 function Band({ coverage, facilities, length }: { coverage: Coverage; facilities: Facility[]; length: number }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const W = w || 800
-  const pad = 16
-  const x = (k: number) => pad + (k / length) * (W - 2 * pad)
+  const m = CHART_X // same margins as the coverage chart below, so a km sits at the same x in both
+  const x = (k: number) => m.l + (k / length) * (W - m.l - m.r)
   const y = 28
   const span = coverage.uncovered_span
   return (
@@ -169,9 +166,9 @@ function Band({ coverage, facilities, length }: { coverage: Coverage; facilities
 
 function GapStatement({ coverage }: { coverage: Coverage }) {
   if (!coverage.uncovered_span) {
-    return <p className="mt-2 text-[13px]">Every kilometre is within the golden hour of definitive care in {coverage.condition} conditions.</p>
+    return <p className="mt-1 text-[13px]">Every kilometre is within the golden hour of definitive care in {coverage.condition} conditions.</p>
   }
-  return <p className="mt-2 text-[13px]">Routing cannot close this gap; a facility can.</p>
+  return <p className="mt-1 text-[13px]">Routing cannot close this gap; a facility can.</p>
 }
 
 type Pair = { clear?: Coverage; rain?: Coverage }
@@ -182,7 +179,7 @@ function WhatIfStatement({ whatIf, name, seeded, down }: { whatIf: string; name:
   const g = minutes(down.rain.golden_hour_min).replace(/\.0$/, '')
   const runs = (c: Coverage) => c.uncovered_runs.map(([a, b]) => `km ${a}–${b}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')
   return (
-    <div className="mt-2 max-w-[760px] text-[13px]">
+    <div className="mt-1 max-w-[96ch] text-[13px]">
       <p>
         With the {capabilityLabel(whatIf.split(':')[1])} at {name} out of service,{' '}
         <span className="num">{count(down.rain.uncovered_km)}</span> km of the corridor has no definitive care within {g} min
@@ -197,11 +194,13 @@ function WhatIfStatement({ whatIf, name, seeded, down }: { whatIf: string; name:
 
 // -------------------------------------------------------------------- chart
 
+const CHART_X = { l: 40, r: 48 }
+
 function CoverageChart({ clear, rain, selected, length }: { clear: Coverage; rain: Coverage; selected: Cond; length: number }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const W = w || 800
-  const H = 240
-  const m = { l: 40, r: 48, t: 12, b: 28 }
+  const H = 208
+  const m = { ...CHART_X, t: 12, b: 28 }
   const g = rain.golden_hour_min
   const all = [...clear.profile_rows, ...rain.profile_rows].map((r) => r.min_to_definitive)
   const ymax = Math.ceil(Math.max(g, ...all) / 20) * 20
@@ -247,7 +246,7 @@ function CoverageChart({ clear, rain, selected, length }: { clear: Coverage; rai
 
 // -------------------------------------------------------------------- facilities
 
-const CHIPS: { key: keyof Capability; abbr: string; name: string }[] = [
+const CAPS: { key: keyof Capability; abbr: string; name: string }[] = [
   { key: 'ct', abbr: 'CT', name: 'CT' },
   { key: 'neurosurgery', abbr: 'NS', name: 'Neurosurgery' },
   { key: 'general_surgery', abbr: 'GS', name: 'General surgery' },
@@ -256,58 +255,72 @@ const CHIPS: { key: keyof Capability; abbr: string; name: string }[] = [
   { key: 'burns', abbr: 'BU', name: 'Burns' },
 ]
 
-function CapabilityRow({ cap }: { cap: Capability }) {
+/** Filled square: present. Hollow: absent. Shape carries it in greyscale. */
+function Has({ cap, k, name }: { cap: Capability; k: keyof Capability; name: string }) {
+  const has = cap[k] === true
+  const hours = k === 'ct' && has && cap.ct_hours && cap.ct_hours !== '24x7' ? cap.ct_hours : ''
+  const text = `${name}: ${has ? 'yes' : 'no'}${hours ? ` ${hours}` : ''}`
   return (
-    <span className="inline-flex flex-wrap items-center gap-0.5">
-      {CHIPS.map(({ key, abbr, name }) => {
-        const has = cap[key] === true
-        const hours = key === 'ct' && has && cap.ct_hours && cap.ct_hours !== '24x7' ? ` ${cap.ct_hours}` : ''
-        return (
-          <span key={key} title={`${name}: ${has ? 'yes' : 'no'}${hours}`}
-            className={`border px-1 text-[10px] leading-4 ${has ? 'border-within text-within' : 'border-rule text-ink-3 line-through'}`}>
-            {abbr}<span className="num">{hours}</span>
-          </span>
-        )
-      })}
-      <span title="Ventilated ICU beds" className="num border border-rule-strong px-1 text-[10px] leading-4 text-ink-2">
-        ICU {count(cap.icu_ventilated)}
-      </span>
+    <span role="img" aria-label={text} title={text} className="inline-flex items-center gap-1">
+      <span className={`block h-2 w-2 border ${has ? 'border-within bg-within' : 'border-ink-3 bg-paper'}`} />
+      {hours && <span className="num text-[11px] text-ink-2">{hours}</span>}
     </span>
   )
 }
 
-function FacilityTable({ facilities, editing, onEdit }:
-  { facilities: Facility[]; editing: string | null; onEdit: (id: string) => void }) {
+const TH = 'label px-2 py-1'
+const TD = 'px-2 py-1'
+
+function FacilityTable({ facilities, editing, onEdit, drawer }:
+  { facilities: Facility[]; editing: string | null; onEdit: (id: string | null) => void; drawer: (f: Facility) => ReactNode }) {
+  const cols = 7 + CAPS.length
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
+      <table className="w-full min-w-[960px] border-collapse text-[13px]">
         <thead>
           <tr className="bg-surface-2 text-left">
-            <th scope="col" className="label px-2 py-1 text-right">km</th>
-            <th scope="col" className="label px-2 py-1">Facility</th>
-            <th scope="col" className="label px-2 py-1">Capability</th>
-            <th scope="col" className="label px-2 py-1 text-right">Occupancy</th>
-            <th scope="col" className="label px-2 py-1">Verified</th>
-            <th scope="col"><span className="sr-only">Edit</span></th>
+            <th scope="col" className={`${TH} text-right`}>km</th>
+            <th scope="col" className={TH}>Facility</th>
+            <th scope="col" className={TH}>Tier</th>
+            {CAPS.map((c) => (
+              <th key={c.key} scope="col" title={c.name} className={`${TH} w-9`}>
+                <span aria-hidden>{c.abbr}</span><span className="sr-only">{c.name}</span>
+              </th>
+            ))}
+            <th scope="col" title="Ventilated ICU beds" className={`${TH} text-right`}>
+              <span aria-hidden>ICU</span><span className="sr-only">Ventilated ICU beds</span>
+            </th>
+            <th scope="col" className={`${TH} text-right`}>Occupancy</th>
+            <th scope="col" className={TH}>Verified</th>
+            <th scope="col"><span className="sr-only">Change</span></th>
           </tr>
         </thead>
         <tbody>
-          {facilities.map((f) => (
-            <tr key={f.id} className={`border-b border-rule ${editing === f.id ? 'bg-surface-2' : ''}`}>
-              <td className="num px-2 py-1.5 text-right">{km(f.corridor_km)}</td>
-              <td className="px-2 py-1.5">
-                <div>{f.name}</div>
-                <div className="text-[11px] text-ink-3">{TIER[f.tier] ?? f.tier}</div>
-              </td>
-              <td className="px-2 py-1.5"><CapabilityRow cap={f.capability} /></td>
-              <td className="num px-2 py-1.5 text-right">{share(f.occupancy)}<span className="unit">%</span></td>
-              <td className="px-2 py-1.5"><Staleness days={f.provenance.verified_days_ago} freshness={f.freshness} /></td>
-              <td className="px-2 py-1.5 text-right">
-                <button type="button" onClick={() => onEdit(f.id)} aria-pressed={editing === f.id}
-                  className="screen-only whitespace-nowrap text-[12px] underline underline-offset-2">Change</button>
-              </td>
-            </tr>
-          ))}
+          {facilities.map((f) => {
+            const open = editing === f.id
+            return (
+              <Fragment key={f.id}>
+                <tr className={`border-b border-rule ${open ? 'bg-surface-2' : ''}`}>
+                  <td className={`num ${TD} text-right`}>{km(f.corridor_km)}</td>
+                  <td className={TD}>{f.name}</td>
+                  <td className={`${TD} text-[12px] text-ink-2`}>{TIER[f.tier] ?? f.tier}</td>
+                  {CAPS.map((c) => <td key={c.key} className={TD}><Has cap={f.capability} k={c.key} name={c.name} /></td>)}
+                  <td className={`num ${TD} text-right`}>{count(f.capability.icu_ventilated)}</td>
+                  <td className={`num ${TD} text-right`}>{share(f.occupancy)}<span className="unit">%</span></td>
+                  <td className={TD}><Staleness days={f.provenance.verified_days_ago} freshness={f.freshness} /></td>
+                  <td className={`${TD} text-right`}>
+                    <button type="button" onClick={() => onEdit(open ? null : f.id)} aria-pressed={open} aria-expanded={open}
+                      className="screen-only whitespace-nowrap text-[12px] underline underline-offset-2">Change</button>
+                  </td>
+                </tr>
+                {open && (
+                  <tr className="border-b border-rule-strong bg-surface-2">
+                    <td colSpan={cols} className="px-2 pb-4 pt-2">{drawer(f)}</td>
+                  </tr>
+                )}
+              </Fragment>
+            )
+          })}
         </tbody>
       </table>
     </div>
@@ -323,7 +336,7 @@ function ResetButton() {
   return (
     <span className="screen-only inline-flex items-center gap-3">
       <button type="button" disabled={offline || reset.isPending} onClick={() => reset.mutate()}
-        className="label border border-ink bg-paper px-3 py-1.5 !text-ink rounded hover:bg-surface-2 disabled:opacity-50">
+        className="label border border-ink bg-paper px-2 py-0.5 !text-ink rounded hover:bg-surface-2 disabled:opacity-50">
         Restore seeded values
       </button>
       {reset.isSuccess && <span className="text-[12px] text-ink-2">Seeded capability values restored.</span>}
@@ -335,31 +348,18 @@ function ResetButton() {
 const BOOLS: (keyof Capability)[] = ['ct', 'neurosurgery', 'general_surgery', 'orthopaedics', 'blood_bank', 'burns']
 const NAMES: Record<string, string> = { ct: 'CT scanner', neurosurgery: 'Neurosurgery', general_surgery: 'General surgery', orthopaedics: 'Orthopaedics', blood_bank: 'Blood bank', burns: 'Burns unit' }
 
-function CapabilityControl({ facility, facilities }: { facility: Facility | null; facilities: Facility[] }) {
+function CapabilityControl({ facility, facilities }: { facility: Facility; facilities: Facility[] }) {
   const qc = useQueryClient()
   const offline = useOffline()
-  const detail = useFacility(facility?.id ?? null)
-  const [draft, setDraft] = useState<Capability & { occupancy: number } | null>(
-    facility ? { ...facility.capability, occupancy: facility.occupancy } : null)
+  const detail = useFacility(facility.id)
+  const [draft, setDraft] = useState<Capability & { occupancy: number }>({ ...facility.capability, occupancy: facility.occupancy })
   const [reason, setReason] = useState('')
   const [result, setResult] = useState<PatchResult | null>(null)
   const patch = useMutation({
-    mutationFn: (p: CapabilityPatch) => api.patchCapability(facility!.id, p),
+    mutationFn: (p: CapabilityPatch) => api.patchCapability(facility.id, p),
     onSuccess: (r) => { setResult(r); qc.invalidateQueries() },
   })
   const nameOf = (id: string) => facilities.find((f) => f.id === id)?.name ?? id
-
-  if (!facility || !draft) {
-    return (
-      <>
-        <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Capability is a parameter</Label><HelpTip k="capabilityControl" /></div>
-        <p className="text-[13px] text-ink-2">
-          Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
-          corridor is re-decided against the new values, and the change is written to the audit trail.
-        </p>
-      </>
-    )
-  }
 
   const changes: CapabilityPatch = {}
   for (const k of BOOLS) if (draft[k] !== facility.capability[k]) (changes as Record<string, unknown>)[k] = draft[k]
@@ -376,10 +376,9 @@ function CapabilityControl({ facility, facilities }: { facility: Facility | null
 
   return (
     <form onSubmit={submit} aria-label={`Capability of ${facility.name}`}>
-      <Label as="h2">Change capability</Label>
-      <p className="mb-3 text-[13px] font-medium">{facility.name}</p>
-      <fieldset disabled={offline || patch.isPending} className="space-y-2 text-[13px]">
-        <div className="grid grid-cols-2 gap-1">
+      <Label as="h3">Change capability</Label>
+      <fieldset disabled={offline || patch.isPending} className="mt-2 space-y-2 text-[13px]">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
           {BOOLS.map((k) => (
             <label key={k} className="flex items-center gap-2">
               <input type="checkbox" checked={draft[k] as boolean} onChange={(e) => setDraft({ ...draft, [k]: e.target.checked })} />
@@ -387,36 +386,40 @@ function CapabilityControl({ facility, facilities }: { facility: Facility | null
             </label>
           ))}
         </div>
-        <label className="flex items-center justify-between gap-2">CT hours (24x7 or HH:MM-HH:MM)
-          <input className={`num w-32 ${input}`} value={draft.ct_hours ?? ''} onChange={(e) => setDraft({ ...draft, ct_hours: e.target.value })} />
-        </label>
-        <label className="flex items-center justify-between gap-2">Ventilated ICU beds
-          <input className={`num w-20 ${input}`} type="number" min={0} max={500} value={draft.icu_ventilated}
-            onChange={(e) => setDraft({ ...draft, icu_ventilated: Number(e.target.value) })} />
-        </label>
-        <label className="flex items-center justify-between gap-2">Occupancy (0 to 1)
-          <input className={`num w-20 ${input}`} type="number" min={0} max={1} step={0.01} value={draft.occupancy}
-            onChange={(e) => setDraft({ ...draft, occupancy: Number(e.target.value) })} />
-        </label>
-        <label className="flex flex-col gap-0.5">Reason, for the audit trail
-          <input className={input} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="scanner awaiting a part" />
-        </label>
-        <button type="submit" disabled={!dirty}
-          className="label w-full border border-ink bg-paper py-1.5 !text-ink rounded hover:bg-surface-2 disabled:opacity-50">
-          Apply and re-decide the corridor
-        </button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <label className="flex items-center gap-2">CT hours (24x7 or HH:MM-HH:MM)
+            <input className={`num w-32 ${input}`} value={draft.ct_hours ?? ''} onChange={(e) => setDraft({ ...draft, ct_hours: e.target.value })} />
+          </label>
+          <label className="flex items-center gap-2">Ventilated ICU beds
+            <input className={`num w-20 ${input}`} type="number" min={0} max={500} value={draft.icu_ventilated}
+              onChange={(e) => setDraft({ ...draft, icu_ventilated: Number(e.target.value) })} />
+          </label>
+          <label className="flex items-center gap-2">Occupancy (0 to 1)
+            <input className={`num w-20 ${input}`} type="number" min={0} max={1} step={0.01} value={draft.occupancy}
+              onChange={(e) => setDraft({ ...draft, occupancy: Number(e.target.value) })} />
+          </label>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className="flex min-w-[320px] flex-1 items-center gap-2">Reason, for the audit trail
+            <input className={`${input} flex-1`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="scanner awaiting a part" />
+          </label>
+          <button type="submit" disabled={!dirty}
+            className="label border border-ink bg-paper px-3 py-1.5 !text-ink rounded hover:bg-surface disabled:opacity-50">
+            Apply and re-decide the corridor
+          </button>
+        </div>
       </fieldset>
 
       {offline && <p className="mt-2 text-[12px] text-ink-2">Capability changes need the live API. Offline, the console serves committed fixtures.</p>}
       {patch.error && <p role="alert" className="mt-2 text-[12px] text-outside">{patch.error.message}</p>}
 
       {result && (
-        <div role="status" className="mt-4 border-t border-rule pt-3">
+        <div role="status" className="mt-3 border-t border-rule pt-2">
           <p className="text-[15px]"><span className="num text-[20px] font-medium">{count(result.incidents_rerouted)}</span> incidents rerouted</p>
           {result.moved.length > 0 && (
-            <ul className="mt-1 max-h-48 overflow-auto text-[12px]">
+            <ul className="mt-1 max-h-48 columns-1 overflow-auto text-[12px] md:columns-2">
               {result.moved.map((mv) => (
-                <li key={mv.incident_id} className="border-b border-rule py-0.5">
+                <li key={mv.incident_id} className="break-inside-avoid border-b border-rule py-0.5">
                   <span className="num">{mv.incident_id}</span> {nameOf(mv.from)} <span aria-label="to">→</span> {nameOf(mv.to)}
                 </li>
               ))}
@@ -426,7 +429,7 @@ function CapabilityControl({ facility, facilities }: { facility: Facility | null
       )}
 
       {detail.data && detail.data.changes.length > 0 && (
-        <div className="mt-4 border-t border-rule pt-3">
+        <div className="mt-3 border-t border-rule pt-2">
           <Label as="h3" className="mb-1">Audit trail</Label>
           <ul className="text-[12px] text-ink-2">
             {detail.data.changes.map((ch, i) => (

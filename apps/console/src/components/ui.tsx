@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
+import type { HelpKey } from '../lib/help'
+import { HelpTip } from './HelpTip'
 
 export function Label({ children, as: As = 'h2', className = '' }:
   { children: ReactNode; as?: 'h2' | 'h3' | 'div' | 'span'; className?: string }) {
@@ -27,16 +29,28 @@ export function Big({ value, unit, className = '' }:
   )
 }
 
-export function Panel({ children, className = '', ...rest }:
-  { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
-  return <section className={`panel p-4 ${className}`} {...rest}>{children}</section>
+/** A section label over a 1px hairline, content straight on the page. Not a box:
+ *  no border around the group, no fill. */
+export function Section({ title, help, aside, as = 'h2', children, className = '', ...rest }:
+  { title: ReactNode; help?: HelpKey; aside?: ReactNode; as?: 'h2' | 'h3'; children: ReactNode; className?: string }
+  & Omit<React.HTMLAttributes<HTMLElement>, 'title'>) {
+  return (
+    <section className={className} {...rest}>
+      <div className="mb-2 flex items-center border-b border-rule pb-1">
+        <Label as={as}>{title}</Label>
+        {help && <HelpTip k={help} />}
+        {aside && <span className="ml-auto">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  )
 }
 
 export function ScreenTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="mb-4">
+    <div className="mb-6">
       <h1 className="title">{children}</h1>
-      {sub && <p className="text-[13px] text-ink-2">{sub}</p>}
+      {sub && <p className="mt-0.5 max-w-[96ch] text-[13px] text-ink-2">{sub}</p>}
     </div>
   )
 }

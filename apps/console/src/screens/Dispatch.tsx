@@ -6,7 +6,7 @@ import { CandidateTable } from '../components/CandidateTable'
 import type { FacilityFill, MapLayers } from '../components/CorridorDiagram'
 import { HelpTip } from '../components/HelpTip'
 import { MapView } from '../components/MapView'
-import { RequiredChips } from '../components/SegmentBar'
+import { RequiredList } from '../components/SegmentBar'
 import { TimelineStrip } from '../components/TimelineStrip'
 import { Big, Label, Missing, Num } from '../components/ui'
 import { callToSearch, searchToCall } from '../lib/case'
@@ -39,40 +39,40 @@ export function Dispatch() {
   return (
     <div className="dispatch print-page">
       {/* the answer comes first in the DOM too, for keyboard and screen-reader users */}
-      <section aria-label="Answer" data-tour="answer" className="a-answer panel p-4">
+      <section aria-label="Answer" className="a-answer panel px-6 pb-3 pt-4">
         {d && r ? (
-          <div key={caseKey(c)} className="fade-in xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-8">
-            <div>
-              <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Send the ambulance to</Label><HelpTip k="answer" /></div>
-              <p className="text-[24px] font-medium leading-tight text-ink">{r.facility_name}</p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-x-8 gap-y-1">
+          <div key={caseKey(c)} className="fade-in">
+            <div className="flex items-center"><Label as="h2">Send the ambulance to</Label><HelpTip k="answer" /></div>
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+              <p className="font-cond text-[24px] font-semibold leading-tight">{r.facility_name}</p>
+              <dl className="flex items-end gap-x-6">
                 <div>
-                  <div className={caption}>Definitive care</div>
-                  <span data-figure="definitive">
+                  <dt className={caption}>Definitive care</dt>
+                  <dd data-figure="definitive">
                     <Big value={minutes(r.expected_definitive_min)} unit="min" className={TONE_TEXT[definitiveTone(r.expected_definitive_min, d.golden_hour_min)]} />
-                  </span>
+                  </dd>
                 </div>
                 <div>
-                  <div className={caption}>Arrives</div>
-                  <Num value={minutes(r.arrival_min)} unit="min" />
+                  <dt className={caption}>Arrives</dt>
+                  <dd><Num value={minutes(r.arrival_min)} unit="min" className="text-[15px]" /></dd>
                 </div>
                 <div>
-                  <div className={caption}>Capability match</div>
-                  <Num value={probability(r.capability_match)} />
+                  <dt className={caption}>Capability match</dt>
+                  <dd><Num value={probability(r.capability_match)} className="text-[15px]" /></dd>
                 </div>
-              </div>
+              </dl>
             </div>
-            <div className="xl:pt-6">
-              <div className="xl:-mt-4"><VerdictLine d={d} large={false} /></div>
-              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-rule pt-2">
+              <VerdictLine d={d} />
+              <span className="flex gap-x-4 text-[13px]">
                 <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
                   Compare the two timelines
                 </Link>
                 {c.kind === 'incident' && (
                   <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
                 )}
-              </div>
-              <p className="mt-2 text-[11px] text-ink-3">GH60 ranks and explains. The dispatcher decides.</p>
+              </span>
+              <span className="text-[11px] text-ink-3 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
             </div>
           </div>
         ) : <Missing error={decision.error} />}
@@ -81,22 +81,22 @@ export function Dispatch() {
       <section aria-label="Intake" className="a-intake panel flex flex-col">
         <CallForm key={caseKey(c)} current={c} />
         <IncidentList current={c} />
-        <div key={caseKey(c)} className="fade-in shrink-0 border-t border-rule p-4">
+        <div key={caseKey(c)} className="fade-in shrink-0 px-4 pb-4 pt-3">
           {d ? <CaseDetail d={d} c={c} /> : <Missing error={decision.error} />}
         </div>
       </section>
 
-      <section aria-label="Map" data-tour="map" className="a-map relative bg-paper">
-        <div className="screen-only absolute left-2 top-2 z-10 border border-rule bg-paper px-1 py-0.5"><span className="label">Map</span><HelpTip k="map" /></div>
-        <MapView layers={layers} />
+      <section aria-label="Map" className="a-map panel flex flex-col">
+        <div className="screen-only flex shrink-0 items-center border-b border-rule px-4 py-1"><Label as="h2">Map</Label><HelpTip k="map" /></div>
+        <div className="relative min-h-0 flex-1"><MapView layers={layers} /></div>
       </section>
 
-      <section aria-label="Decision" data-tour="destinations" className="a-decision panel p-4">
+      <section aria-label="Decision" className="a-decision panel px-4 pb-4 pt-3">
         {d ? (
           <div key={caseKey(c)} className="fade-in">
-            <div className="mb-2 flex items-baseline justify-between">
-              <div className="flex items-center"><Label>All destinations</Label><HelpTip k="destinations" /></div>
-              <span className="num text-[10px] text-ink-3">n = {count(d.candidates.length)}</span>
+            <div className="mb-2 flex items-center border-b border-rule pb-1">
+              <Label>All destinations</Label><HelpTip k="destinations" />
+              <span className="num ml-auto text-[10px] text-ink-3">n = {count(d.candidates.length)}</span>
             </div>
             <CandidateTable decision={d} />
             <p className="mt-2 text-[11px] text-ink-3">
@@ -106,7 +106,7 @@ export function Dispatch() {
         ) : <Missing error={decision.error} />}
       </section>
 
-      <section aria-label="Timeline" data-tour="timeline" className="a-timeline panel flex items-center px-4 py-2">
+      <section aria-label="Timeline" className="a-timeline panel flex items-center px-4 py-2">
         {d && <div key={caseKey(c)} className="fade-in min-w-0 flex-1"><TimelineStrip decision={d} /></div>}
         <HelpTip k="timeline" />
       </section>
@@ -118,7 +118,7 @@ const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'te
 
 export function VerdictLine({ d, large = false }: { d: Decision; large?: boolean }) {
   const v = verdict(d)
-  const cls = large ? 'text-[20px] leading-snug' : 'mt-4 text-[15px] leading-snug'
+  const cls = large ? 'text-[20px] leading-snug' : 'text-[15px] leading-snug'
   if (v.kind === 'agrees') {
     return <p className={cls}>GH60 agrees with current practice for this case.</p>
   }
@@ -181,34 +181,36 @@ function CallForm({ current }: { current: Case }) {
 
   const input = 'w-full border border-rule-strong bg-paper px-2 py-1 text-[13px] rounded'
   return (
-    <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 border-b border-rule p-4">
-      <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">New call</Label><HelpTip k="newCall" /></div>
-      <div className="grid grid-cols-2 gap-2 text-[12px] text-ink-2">
-          <label className="flex flex-col gap-0.5">Corridor km
-            <input className={`num ${input}`} type="number" min={0} max={110} step={0.1} required
-              value={f.corridor_km} onChange={(e) => set({ corridor_km: Number(e.target.value) })} />
-          </label>
-          <label className="flex flex-col gap-0.5">Hour of call
-            <select className={`num ${input}`} value={f.hour} onChange={(e) => set({ hour: Number(e.target.value) })}>
-              {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hour(h)}</option>)}
-            </select>
-          </label>
-          <label className="col-span-2 flex flex-col gap-0.5">Caller describes
-            <select className={input} value={f.profile} onChange={(e) => set({ profile: e.target.value })}>
-              {Object.entries(profiles.data ?? { [f.profile]: { label: f.profile } }).map(([k, p]) => (
-                <option key={k} value={k}>{p.label}</option>
-              ))}
-            </select>
-          </label>
+    <form onSubmit={submit} aria-label="New call" className="screen-only shrink-0 px-4 pb-4 pt-3">
+      <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h2">New call</Label><HelpTip k="newCall" /></div>
+      <div className="grid grid-cols-[76px_92px_minmax(0,1fr)] gap-2 text-[12px] text-ink-2">
+        <label className="flex flex-col gap-0.5">Corridor km
+          <input className={`num ${input}`} type="number" min={0} max={110} step={0.1} required
+            value={f.corridor_km} onChange={(e) => set({ corridor_km: Number(e.target.value) })} />
+        </label>
+        <label className="flex flex-col gap-0.5">Hour of call
+          <select className={`num ${input}`} value={f.hour} onChange={(e) => set({ hour: Number(e.target.value) })}>
+            {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hour(h)}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-col justify-end gap-0.5 pb-0.5">
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={f.rain} onChange={(e) => set({ rain: e.target.checked })} /> Rain
           </label>
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={f.entrapment} onChange={(e) => set({ entrapment: e.target.checked })} /> Entrapment
           </label>
-          <button type="submit" className="label col-span-2 border border-ink bg-paper py-1 !text-ink rounded hover:bg-surface-2">
-            Rank destinations
-          </button>
+        </div>
+        <label className="col-span-3 flex flex-col gap-0.5">Caller describes
+          <select className={input} value={f.profile} onChange={(e) => set({ profile: e.target.value })}>
+            {Object.entries(profiles.data ?? { [f.profile]: { label: f.profile } }).map(([k, p]) => (
+              <option key={k} value={k}>{p.label}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="label col-span-3 border border-ink bg-paper py-1 !text-ink rounded hover:bg-surface-2">
+          Rank destinations
+        </button>
       </div>
     </form>
   )
@@ -239,11 +241,11 @@ function IncidentList({ current }: { current: Case }) {
 
   return (
     <div className="screen-only flex flex-1 flex-col">
-      <div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-        <div className="flex items-center"><Label as="h2" className="!m-0">Seeded incidents</Label><HelpTip k="incidents" /></div>
-        <span className="num text-[10px] text-ink-3">n = {count(list.length)}</span>
+      <div className="mx-4 flex items-center border-b border-rule pb-1">
+        <Label as="h2">Seeded incidents</Label><HelpTip k="incidents" />
+        <span className="num ml-auto text-[10px] text-ink-3">n = {count(list.length)}</span>
       </div>
-      <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 border-b border-rule px-4 pb-1" aria-hidden>
+      <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 bg-surface-2 px-4 py-0.5" aria-hidden>
         <span className="label">ID</span><span className="label text-right">km</span>
         <span className="label text-right">Hour</span><span /><span className="label">Injury</span>
       </div>
@@ -284,8 +286,8 @@ function CaseDetail({ d, c }: { d: Decision; c: Case }) {
   const night = inc?.night ?? (h !== undefined && (h >= 19 || h < 6))
   return (
     <>
-      <Label as="h2" className="mb-1">{inc ? inc.id : 'Call'}</Label>
-      <dl className="grid grid-cols-[112px_1fr] gap-y-0.5 text-[13px]">
+      <div className="mb-1 border-b border-rule pb-1"><Label as="h2">{inc ? inc.id : 'Call'}</Label></div>
+      <dl className="grid grid-cols-[112px_1fr] text-[13px] leading-5">
         <dt className="text-ink-2">Location</dt><dd>NH-16 km <span className="num">{km(kmv)}</span></dd>
         <dt className="text-ink-2">Time</dt><dd><span className="num">{hour(h)}</span>{night ? ', night' : ''}</dd>
         <dt className="text-ink-2">Conditions</dt><dd>{rain ? 'Rain' : 'Dry'}</dd>
@@ -294,15 +296,16 @@ function CaseDetail({ d, c }: { d: Decision; c: Case }) {
         <dt className="text-ink-2">Caller describes</dt><dd>{d.profile_label}</dd>
       </dl>
 
-      <div className="mt-3 border-t border-rule pt-3">
-        <div className="mb-1.5 flex items-center"><Label as="h3" className="!mb-0">Required capability</Label><HelpTip k="caseDetail" /></div>
-        <RequiredChips required={d.required_capability} />
-        <p className="mt-2 text-[13px]">
-          <span className="label mr-2">Confidence</span>
-          <span className="num">{probability(d.confidence)}</span>
-        </p>
-        <p className="text-[12px] text-ink-2">Derived from the call, not a diagnosis.</p>
+      <div className="mb-1 mt-4 flex items-center border-b border-rule pb-1">
+        <Label as="h3">Required capability</Label><HelpTip k="caseDetail" />
+        <span className="label ml-auto">Weight</span>
       </div>
+      <RequiredList required={d.required_capability} />
+      <p className="mt-1 flex justify-between border-t border-rule pt-1 text-[13px]">
+        <span className="label self-center">Confidence</span>
+        <span className="num">{probability(d.confidence)}</span>
+      </p>
+      <p className="text-[12px] text-ink-2">Derived from the call, not a diagnosis.</p>
     </>
   )
 }

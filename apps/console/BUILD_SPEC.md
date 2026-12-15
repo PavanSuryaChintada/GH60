@@ -41,22 +41,24 @@ never pretend the API is up. Build this now, not later.
 ### Shell
 
 Top bar, 48px: `GH60` wordmark, corridor name from `GET /api/corridor`, then the
-persistent provenance banner from `provenance_warning`, and a `Tour` button. Left nav
-rail, 180px, seven links, Home first. Nothing else chrome-like.
+persistent provenance banner from `provenance_warning`. Left nav rail, 180px, six
+links, Dispatch first. Nothing else chrome-like.
 
 ---
 
-## Home, help and tour
+## Help
 
-- **Home — `/`.** About the project, the problem, how it works, the architecture, the GHCR figures with their stale-data figure, and where it fails; its primary button opens Dispatch on the demo call.
-- **Help.** A `?` beside each panel heading opens a plain-language popover (texts in `src/lib/help.ts`, no figures); Escape, an outside click or a second click closes it.
-- **Tour.** The header `Tour` button walks every screen step by step with Back, Next and Close; it never starts by itself, and Escape returns focus to the button.
+A `?` beside each section label opens a plain-language popover (texts in `src/lib/help.ts`, no figures); Escape, an outside click or a second click closes it.
+
+There is no Home screen and no tour. A judge has two minutes; the first thing they see is
+the product deciding a real call. What GH60 is and how it is built sits at the top of
+Method and limits.
 
 ---
 
-## 1. Dispatch — `/call` and `/incident/:id`
+## 1. Dispatch — `/`, `/call` and `/incident/:id`
 
-The console opens on Home (`/`); its primary button opens this screen on the demo call.
+The console opens here (`/`) on the demo call.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -167,8 +169,9 @@ Every chart carries `n = …`.
 
 ## 5. Method and limits — `/method`
 
-Two sections on one screen. Content is `docs/METHOD.md` and `docs/LIMITS.md` — do not
-paraphrase them into something softer.
+Two sections on one screen, under a short account of what GH60 is (the problem, what it
+does, who uses it, how it works, the architecture). Content is `docs/METHOD.md` and
+`docs/LIMITS.md` — do not paraphrase them into something softer.
 
 - Every constant from `GET /api/constants` in a table, with its justification
 - The capability-match and transfer-probability formulas

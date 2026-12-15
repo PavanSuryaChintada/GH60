@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { RequiredCapability } from '../api/types'
 import { byWeight, capabilityLabel, weight } from '../lib/format'
 
@@ -28,22 +29,16 @@ export function SegmentBar({ required, missing }:
   )
 }
 
-/** Required capability set as chips with their weights. */
-export function RequiredChips({ required, missing = [] }:
-  { required: RequiredCapability; missing?: string[] }) {
+/** Required capability set, heaviest first, weights aligned in a column. */
+export function RequiredList({ required }: { required: RequiredCapability }) {
   return (
-    <ul className="flex flex-wrap gap-1">
+    <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 text-[13px] leading-5">
       {byWeight(required).map(([k, w]) => (
-        <li
-          key={k}
-          className={`flex items-center gap-1.5 border px-1.5 py-0.5 text-[12px] ${
-            missing.includes(k) ? 'border-outside text-outside' : 'border-rule-strong bg-paper text-ink'}`}
-        >
-          {capabilityLabel(k)}
-          <span className="num text-[11px] text-ink-2">{weight(w)}</span>
-          {missing.includes(k) && <span className="sr-only">(missing)</span>}
-        </li>
+        <Fragment key={k}>
+          <dt>{capabilityLabel(k)}</dt>
+          <dd className="num text-right">{weight(w)}</dd>
+        </Fragment>
       ))}
-    </ul>
+    </dl>
   )
 }

@@ -32,7 +32,7 @@ export function Prearrival() {
   const caps = byWeight(d.required_capability)
 
   return (
-    <div data-tour="prearrival" className="print-page mx-auto max-w-[1100px] p-8">
+    <div className="print-page mx-auto max-w-[1100px] p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
           <div className="flex items-center"><Label as="div">Pre-arrival notification · {d.incident_id}</Label><HelpTip k="prearrival" /></div>
@@ -47,7 +47,7 @@ export function Prearrival() {
 
       <div className="mt-6 grid gap-8 md:grid-cols-2">
         <section>
-          <Label as="h2" className="mb-2">Patient</Label>
+          <div className="mb-3 border-b border-rule pb-1"><Label as="h2">Patient</Label></div>
           <p className="text-[24px] leading-snug">{d.profile_label}</p>
           <dl className="mt-3 grid grid-cols-[160px_1fr] gap-y-1 text-[18px]">
             <dt className="text-ink-2">Mechanism</dt><dd>{vehicleLabel(d.mechanism)}</dd>
@@ -57,7 +57,7 @@ export function Prearrival() {
           </dl>
         </section>
         <section>
-          <Label as="h2" className="mb-2">Have ready</Label>
+          <div className="mb-3 border-b border-rule pb-1"><Label as="h2">Have ready</Label></div>
           <ul className="space-y-1 text-[20px]">
             {caps.map(([k, w]) => (
               <li key={k} className="flex items-baseline justify-between gap-4 border-b border-rule pb-1">

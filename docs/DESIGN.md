@@ -106,7 +106,13 @@ inside dense table cells.
 - Panel padding: 16px
 - Gap between panels: 1px, filled with `--rule` — panels share hairlines rather than
   floating apart. This is what makes it read as an instrument rather than a dashboard.
-- Panels sit on `--surface` with a 1px `--rule` border, `border-radius: 2px`
+- **No cards.** A group is a section label (Plex Sans Condensed, 11px, uppercase,
+  `--ink-3`), a 1px `--rule` line under it, and the content directly on `--paper`. No
+  border around the group, no nesting. `--surface` / `--surface-2` fill only a table
+  header or an inset. `border-radius: 2px`, and only where a border genuinely exists
+  (inputs, buttons).
+- No grid that places short text and stretches the cells. Set it in a single measured
+  column or a real table.
 - Maximum content width: none. This fills the viewport. It is a console.
 
 ### Dispatch screen grid

@@ -1,13 +1,9 @@
-// Plain-language help for every panel and the tour. No figures here: every
+// Plain-language help for every panel. No figures here: every
 // number on screen comes from the API (a test checks there are no digits).
 
-export type Help = { title: string; body: string; screen?: string }
+export type Help = { title: string; body: string }
 
 export const HELP = {
-  home: {
-    title: 'GH60',
-    body: 'GH60 answers one question for the emergency dispatcher: which hospital should this ambulance drive to. This tour walks through every screen.',
-  },
   newCall: {
     title: 'New call',
     body: 'Enter what the caller reports: where on the corridor, the hour, what they describe, rain and entrapment. Rank destinations asks the decision service to rank every facility for this call.',
@@ -23,7 +19,6 @@ export const HELP = {
   answer: {
     title: 'Send the ambulance to',
     body: "The facility GH60 ranks first. For a severe case, the shortest expected time to definitive care, counting the chance of a secondary transfer; for a stable case, the nearest facility adequate for it. The verdict line compares it with current practice: the nearest facility that will admit, excluding primary health centres. GH60 ranks and explains. The dispatcher decides.",
-    screen: 'Rank destinations for a call and send the ambulance',
   },
   map: {
     title: 'Map',
@@ -40,7 +35,6 @@ export const HELP = {
   compare: {
     title: 'Compare',
     body: 'The same case under current practice and under GH60, minute by minute: the drive, any stabilise and transfer, and the time definitive care begins.',
-    screen: 'The two timelines for one case',
   },
   capabilityGap: {
     title: 'Capability gap',
@@ -53,7 +47,6 @@ export const HELP = {
   corridorBand: {
     title: 'The corridor',
     body: 'Grey where some facility gives definitive care inside the golden hour, red and thicker where none does, under any routing.',
-    screen: 'Where the corridor has no definitive care inside the golden hour',
   },
   condition: {
     title: 'Clear or rain',
@@ -78,7 +71,6 @@ export const HELP = {
   ghcr: {
     title: 'Golden Hour Compliance Rate',
     body: 'The share of severe cases reaching definitive care within the golden hour. It is always shown with the figure for stale capability data, because an out-of-date record sends an ambulance to the wrong place.',
-    screen: 'Both policies over the seeded incidents',
   },
   meanTime: {
     title: 'Mean time to definitive care',
@@ -103,12 +95,10 @@ export const HELP = {
   limits: {
     title: 'Where this fails',
     body: 'Night, rain, rural roads, stale capability data: where GH60 is wrong or cannot help. Rendered unedited from the limits document.',
-    screen: 'The model and where it fails',
   },
   prearrival: {
     title: 'Pre-arrival notification',
     body: 'What the receiving trauma team sees before the ambulance arrives: the patient profile, the ETA and what to have ready. Not a diagnosis.',
-    screen: 'What the receiving hospital sees',
   },
   provenance: {
     title: 'Provenance',
