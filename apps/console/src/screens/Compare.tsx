@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useDecision } from '../api/hooks'
 import type { Decision, Side } from '../api/types'
+import { HelpTip } from '../components/HelpTip'
 import { RequiredChips } from '../components/SegmentBar'
 import { TimelineStrip } from '../components/TimelineStrip'
 import { Label, Missing, Num, Panel, ScreenTitle } from '../components/ui'
@@ -29,10 +30,10 @@ export function Compare() {
         {d.incident ? `${d.incident.id} · ` : ''}{d.profile_label} · NH-16 km <span className="num">{km(kmv)}</span> ·{' '}
         <span className="num">{hour(h)}</span> · {rain ? 'rain' : 'dry'} · <Link to={back} className="underline underline-offset-2">back to dispatch</Link>
       </>}>
-        Current practice and GH60, minute by minute
+        Current practice and GH60, minute by minute<HelpTip k="compare" />
       </ScreenTitle>
 
-      <Panel className="border border-rule">
+      <Panel className="border border-rule" data-tour="compare">
         <TimelineStrip decision={d} large />
       </Panel>
 
@@ -45,7 +46,7 @@ export function Compare() {
 
       <div className="mt-px grid gap-px bg-rule md:grid-cols-2">
         <Panel>
-          <Label as="h2" className="mb-2">Capability gap at {d.baseline.facility_name}</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Capability gap at {d.baseline.facility_name}</Label><HelpTip k="capabilityGap" /></div>
           {d.baseline.missing.length === 0
             ? <p className="text-[13px]">Covers the required capability set.</p>
             : <>
@@ -57,7 +58,7 @@ export function Compare() {
               </>}
         </Panel>
         <Panel>
-          <Label as="h2" className="mb-2">P(secondary transfer)</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">P(secondary transfer)</Label><HelpTip k="pTransfer" /></div>
           <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-[13px]">
             <dt>Current practice, {d.baseline.facility_name}</dt>
             <dd className="num text-right text-[20px]">{probability(d.baseline.p_transfer)}</dd>

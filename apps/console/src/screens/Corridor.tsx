@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api, useOffline } from '../api/client'
 import { useCorridor, useCoverage, useFacilities, useFacility, useProfiles } from '../api/hooks'
 import type { Capability, CapabilityPatch, Coverage, Facility, PatchResult } from '../api/types'
+import { HelpTip } from '../components/HelpTip'
 import { Staleness } from '../components/Staleness'
 import { Label, Missing, Panel, ScreenTitle, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
@@ -54,26 +55,32 @@ export function CorridorScreen() {
       </ScreenTitle>
 
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
-          {(['clear', 'rain'] as const).map((c) => (
-            <button key={c} type="button" aria-pressed={cond === c}
-              onClick={() => setView(c, active)}
-              className={`label px-4 py-1.5 ${cond === c ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="What-if: CT out of service at" className="inline-flex flex-wrap items-center gap-2">
-          <span className="text-[12px] text-ink-2">CT out of service at</span>
-          <span className="inline-flex border border-rule-strong">
-            {[undefined, ...WHAT_IFS].map((w) => (
-              <button key={w ?? 'none'} type="button" aria-pressed={active === w}
-                onClick={() => setView(cond, w)}
-                className={`px-3 py-1.5 text-[12px] ${active === w ? 'bg-ink text-paper' : 'bg-paper text-ink-2 hover:bg-surface-2'}`}>
-                {w ? nameOf(w) : 'None'}
+        <div className="flex items-center">
+          <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
+            {(['clear', 'rain'] as const).map((c) => (
+              <button key={c} type="button" aria-pressed={cond === c}
+                onClick={() => setView(c, active)}
+                className={`label px-4 py-1.5 ${cond === c ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
+                {c}
               </button>
             ))}
-          </span>
+          </div>
+          <HelpTip k="condition" />
+        </div>
+        <div className="flex items-center">
+          <div role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="inline-flex flex-wrap items-center gap-2">
+            <span className="text-[12px] text-ink-2">CT out of service at</span>
+            <span className="inline-flex border border-rule-strong">
+              {[undefined, ...WHAT_IFS].map((w) => (
+                <button key={w ?? 'none'} type="button" aria-pressed={active === w}
+                  onClick={() => setView(cond, w)}
+                  className={`px-3 py-1.5 text-[12px] ${active === w ? 'bg-ink text-paper' : 'bg-paper text-ink-2 hover:bg-surface-2'}`}>
+                  {w ? nameOf(w) : 'None'}
+                </button>
+              ))}
+            </span>
+          </div>
+          <HelpTip k="whatIf" />
         </div>
         <ResetButton />
       </div>
@@ -81,8 +88,8 @@ export function CorridorScreen() {
       <Missing error={clear.error ?? rain.error} />
 
       {sel && corridor.data && (
-        <Panel className="border border-rule">
-          <Label as="h2" className="mb-2">The corridor, {cond}{active ? ', what-if' : ''}</Label>
+        <Panel className="border border-rule" data-tour="corridor-band">
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">The corridor, {cond}{active ? ', what-if' : ''}</Label><HelpTip k="corridorBand" /></div>
           <Band coverage={sel} facilities={facs} length={length} />
           {active
             ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
@@ -92,14 +99,14 @@ export function CorridorScreen() {
 
       {clear.data && rain.data && (
         <Panel className="mt-px border border-rule">
-          <Label as="h2" className="mb-2">Coverage profile</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Coverage profile</Label><HelpTip k="coverageProfile" /></div>
           <CoverageChart clear={clear.data} rain={rain.data} selected={cond} length={length} />
         </Panel>
       )}
 
-      <div className="mt-6 grid gap-px bg-rule xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="mt-6 grid gap-px bg-rule xl:grid-cols-[minmax(0,1fr)_400px]" data-tour="capability">
         <Panel>
-          <Label as="h2" className="mb-2">Facilities</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Facilities</Label><HelpTip k="facilities" /></div>
           <FacilityTable facilities={facs} editing={editing} onEdit={setEditing} />
         </Panel>
         <Panel>
@@ -345,7 +352,7 @@ function CapabilityControl({ facility, facilities }: { facility: Facility | null
   if (!facility || !draft) {
     return (
       <>
-        <Label as="h2" className="mb-2">Capability is a parameter</Label>
+        <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Capability is a parameter</Label><HelpTip k="capabilityControl" /></div>
         <p className="text-[13px] text-ink-2">
           Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
           corridor is re-decided against the new values, and the change is written to the audit trail.

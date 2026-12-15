@@ -41,21 +41,32 @@ never pretend the API is up. Build this now, not later.
 ### Shell
 
 Top bar, 48px: `GH60` wordmark, corridor name from `GET /api/corridor`, then the
-persistent provenance banner from `provenance_warning`. Left nav rail, 180px, six
-links. Nothing else chrome-like.
+persistent provenance banner from `provenance_warning`, and a `Tour` button. Left nav
+rail, 180px, seven links, Home first. Nothing else chrome-like.
 
 ---
 
-## 1. Dispatch — `/` and `/incident/:id`
+## Home, help and tour
 
-The screen the demo video opens on.
+- **Home — `/`.** About the project, the problem, how it works, the architecture, the GHCR figures with their stale-data figure, and where it fails; its primary button opens Dispatch on the demo call.
+- **Help.** A `?` beside each panel heading opens a plain-language popover (texts in `src/lib/help.ts`, no figures); Escape, an outside click or a second click closes it.
+- **Tour.** The header `Tour` button walks every screen step by step with Back, Next and Close; it never starts by itself, and Escape returns focus to the button.
+
+---
+
+## 1. Dispatch — `/call` and `/incident/:id`
+
+The console opens on Home (`/`); its primary button opens this screen on the demo call.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ header 48px                                                          │
-├────────────┬────────────────────────────────────┬────────────────────┤
-│ INTAKE     │ MAP                                │ DECISION           │
-│ 320px      │ flex                               │ 380px              │
+├────────────┬─────────────────────────────────────────────────────────┤
+│ INTAKE     │ ANSWER — send the ambulance to · definitive care ·      │
+│ 320px      │ verdict                                                 │
+│            ├────────────────────────────────────┬────────────────────┤
+│            │ MAP                                │ DECISION           │
+│            │ flex                               │ 380px              │
 ├────────────┴────────────────────────────────────┴────────────────────┤
 │ TIMELINE STRIP 104px                                                 │
 └──────────────────────────────────────────────────────────────────────┘
@@ -87,7 +98,7 @@ border.
 filled or hollow — **not a percentage**. A dispatcher needs to see *which* capability is
 missing. Use the `missing` array for the hollow ones and as the tooltip.
 
-Under the table, the verdict line, which is the whole argument in one sentence:
+In the answer panel above the map, the verdict line, which is the whole argument in one sentence:
 
 > `CHC Cheepurupalli is 17.1 min closer and 56.4 min slower to definitive care.`
 

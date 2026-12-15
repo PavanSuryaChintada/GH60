@@ -11,5 +11,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     css: false,
+    // jsdom renders of whole screens can pass 5s on a loaded 4-core laptop
+    testTimeout: 20000,
+    // the on-disk module cache goes stale on Windows after source edits ("failed to find the runner")
+    fsModuleCache: false,
   },
 })

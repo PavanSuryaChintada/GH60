@@ -1,5 +1,6 @@
 import { useConstants, useFacilities, useImpact, useSensitivity } from '../api/hooks'
 import type { Facility, Impact, Sensitivity } from '../api/types'
+import { HelpTip } from '../components/HelpTip'
 import { Big, Label, Missing, Num, Panel, ScreenTitle, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { count, minutes, percent, share } from '../lib/format'
@@ -20,11 +21,11 @@ export function ImpactScreen() {
       </ScreenTitle>
 
       <div className="grid gap-px bg-rule xl:grid-cols-2">
-        <Panel>
-          <GhcrFigures impact={i} sensitivity={sens.data} />
+        <Panel data-tour="ghcr">
+          <GhcrFigures impact={i} sensitivity={sens.data} help />
         </Panel>
         <Panel>
-          <Label as="h2" className="mb-3">Mean time to definitive care, severe</Label>
+          <div className="mb-3 flex items-center"><Label as="h2" className="!mb-0">Mean time to definitive care, severe</Label><HelpTip k="meanTime" /></div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <div className="text-[13px] text-ink-2">Current practice</div>
@@ -44,18 +45,18 @@ export function ImpactScreen() {
 
       <div className="mt-px grid gap-px bg-rule xl:grid-cols-2">
         <Panel>
-          <Label as="h2" className="mb-2">Outcome distribution, severe</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Outcome distribution, severe</Label><HelpTip k="outcomes" /></div>
           {constants.data && <Histogram rows={severe} golden={constants.data.golden_hour_min} />}
         </Panel>
         <Panel>
-          <Label as="h2" className="mb-2">Sensitivity to stale capability data</Label>
+          <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Sensitivity to stale capability data</Label><HelpTip k="sensitivity" /></div>
           {sens.data ? <SensitivityChart s={sens.data} n={i.n_severe} /> : <Missing error={sens.error} />}
           {sens.data && <p className="mt-2 text-[13px] text-ink-2">{sens.data.note}</p>}
         </Panel>
       </div>
 
       <Panel className="mt-px border border-rule">
-        <Label as="h2" className="mb-2">Where the severe cases land</Label>
+        <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Where the severe cases land</Label><HelpTip k="landing" /></div>
         <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
       </Panel>
 
@@ -67,11 +68,15 @@ export function ImpactScreen() {
 /** GHCR for both policies, and directly beneath, GH60 at 30% stale capability
  *  data. The GH60 figure is not rendered without the stale figure: 84% must
  *  never be screenshot without 52%. A test enforces this. */
-export function GhcrFigures({ impact, sensitivity }: { impact: Impact; sensitivity: Sensitivity | undefined }) {
+export function GhcrFigures({ impact, sensitivity, help = false }:
+  { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean }) {
   const stale = sensitivity?.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)
   return (
     <div data-testid="ghcr">
-      <Label as="h2" className="mb-3">Golden Hour Compliance Rate, severe</Label>
+      <div className="mb-3 flex items-center">
+        <Label as="h2" className="!mb-0">Golden Hour Compliance Rate, severe</Label>
+        {help && <HelpTip k="ghcr" />}
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div className="text-[13px] text-ink-2">Current practice</div>

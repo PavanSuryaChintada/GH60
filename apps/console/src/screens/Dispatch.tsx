@@ -4,12 +4,14 @@ import { useCorridor, useDecision, useFacilities, useIncidents, useProfiles, typ
 import type { Anchor, Call, Decision, Facility, Incident } from '../api/types'
 import { CandidateTable } from '../components/CandidateTable'
 import type { FacilityFill, MapLayers } from '../components/CorridorDiagram'
+import { HelpTip } from '../components/HelpTip'
 import { MapView } from '../components/MapView'
 import { RequiredChips } from '../components/SegmentBar'
 import { TimelineStrip } from '../components/TimelineStrip'
-import { Label, Missing, Num } from '../components/ui'
+import { Big, Label, Missing, Num } from '../components/ui'
 import { callToSearch, searchToCall } from '../lib/case'
-import { count, hour, km, probability, vehicleLabel } from '../lib/format'
+import { definitiveTone } from '../lib/colors'
+import { count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
 import { verdict } from '../lib/verdict'
 
@@ -31,8 +33,51 @@ export function Dispatch() {
     ? mapLayers(d, corridor.data.anchors, facilities.data.facilities, c)
     : { anchors: corridor.data?.anchors ?? [], facilities: [], crash: null, routes: [] }
 
+  const r = d?.recommendation
+  const caption = 'text-[12px] text-ink-2'
+
   return (
     <div className="dispatch print-page">
+      {/* the answer comes first in the DOM too, for keyboard and screen-reader users */}
+      <section aria-label="Answer" data-tour="answer" className="a-answer panel p-4">
+        {d && r ? (
+          <div key={caseKey(c)} className="fade-in xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-8">
+            <div>
+              <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">Send the ambulance to</Label><HelpTip k="answer" /></div>
+              <p className="text-[24px] font-medium leading-tight text-ink">{r.facility_name}</p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-8 gap-y-1">
+                <div>
+                  <div className={caption}>Definitive care</div>
+                  <span data-figure="definitive">
+                    <Big value={minutes(r.expected_definitive_min)} unit="min" className={TONE_TEXT[definitiveTone(r.expected_definitive_min, d.golden_hour_min)]} />
+                  </span>
+                </div>
+                <div>
+                  <div className={caption}>Arrives</div>
+                  <Num value={minutes(r.arrival_min)} unit="min" />
+                </div>
+                <div>
+                  <div className={caption}>Capability match</div>
+                  <Num value={probability(r.capability_match)} />
+                </div>
+              </div>
+            </div>
+            <div className="xl:pt-6">
+              <div className="xl:-mt-4"><VerdictLine d={d} large={false} /></div>
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
+                  Compare the two timelines
+                </Link>
+                {c.kind === 'incident' && (
+                  <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
+                )}
+              </div>
+              <p className="mt-2 text-[11px] text-ink-3">GH60 ranks and explains. The dispatcher decides.</p>
+            </div>
+          </div>
+        ) : <Missing error={decision.error} />}
+      </section>
+
       <section aria-label="Intake" className="a-intake panel flex flex-col">
         <CallForm key={caseKey(c)} current={c} />
         <IncidentList current={c} />
@@ -41,41 +86,35 @@ export function Dispatch() {
         </div>
       </section>
 
-      <section aria-label="Map" className="a-map bg-paper">
+      <section aria-label="Map" data-tour="map" className="a-map relative bg-paper">
+        <div className="screen-only absolute left-2 top-2 z-10 border border-rule bg-paper px-1 py-0.5"><span className="label">Map</span><HelpTip k="map" /></div>
         <MapView layers={layers} />
       </section>
 
-      <section aria-label="Decision" className="a-decision panel p-4">
+      <section aria-label="Decision" data-tour="destinations" className="a-decision panel p-4">
         {d ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="mb-2 flex items-baseline justify-between">
-              <Label>Destinations</Label>
+              <div className="flex items-center"><Label>All destinations</Label><HelpTip k="destinations" /></div>
               <span className="num text-[10px] text-ink-3">n = {count(d.candidates.length)}</span>
             </div>
             <CandidateTable decision={d} />
             <p className="mt-2 text-[11px] text-ink-3">
               Top row: GH60 recommendation. <span aria-hidden>—</span> marks current practice.
             </p>
-            <VerdictLine d={d} />
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-              <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
-                Compare the two timelines
-              </Link>
-              {c.kind === 'incident' && (
-                <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
-              )}
-            </div>
-            <p className="mt-4 text-[11px] text-ink-3">GH60 ranks and explains. The dispatcher decides.</p>
           </div>
         ) : <Missing error={decision.error} />}
       </section>
 
-      <section aria-label="Timeline" className="a-timeline panel flex items-center px-4 py-2">
-        {d && <div key={caseKey(c)} className="fade-in w-full"><TimelineStrip decision={d} /></div>}
+      <section aria-label="Timeline" data-tour="timeline" className="a-timeline panel flex items-center px-4 py-2">
+        {d && <div key={caseKey(c)} className="fade-in min-w-0 flex-1"><TimelineStrip decision={d} /></div>}
+        <HelpTip k="timeline" />
       </section>
     </div>
   )
 }
+
+const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' }
 
 export function VerdictLine({ d, large = false }: { d: Decision; large?: boolean }) {
   const v = verdict(d)
@@ -142,8 +181,8 @@ function CallForm({ current }: { current: Case }) {
 
   const input = 'w-full border border-rule-strong bg-paper px-2 py-1 text-[13px] rounded'
   return (
-    <form onSubmit={submit} aria-label="New call" className="screen-only shrink-0 border-b border-rule p-4">
-      <Label as="h2" className="mb-2">New call</Label>
+    <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 border-b border-rule p-4">
+      <div className="mb-2 flex items-center"><Label as="h2" className="!mb-0">New call</Label><HelpTip k="newCall" /></div>
       <div className="grid grid-cols-2 gap-2 text-[12px] text-ink-2">
           <label className="flex flex-col gap-0.5">Corridor km
             <input className={`num ${input}`} type="number" min={0} max={110} step={0.1} required
@@ -199,9 +238,9 @@ function IncidentList({ current }: { current: Case }) {
   }
 
   return (
-    <div className="screen-only flex min-h-0 flex-1 flex-col">
+    <div className="screen-only flex flex-1 flex-col">
       <div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-        <Label as="h2" className="!m-0" >Seeded incidents</Label>
+        <div className="flex items-center"><Label as="h2" className="!m-0">Seeded incidents</Label><HelpTip k="incidents" /></div>
         <span className="num text-[10px] text-ink-3">n = {count(list.length)}</span>
       </div>
       <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 border-b border-rule px-4 pb-1" aria-hidden>
@@ -256,7 +295,7 @@ function CaseDetail({ d, c }: { d: Decision; c: Case }) {
       </dl>
 
       <div className="mt-3 border-t border-rule pt-3">
-        <Label as="h3" className="mb-1.5">Required capability</Label>
+        <div className="mb-1.5 flex items-center"><Label as="h3" className="!mb-0">Required capability</Label><HelpTip k="caseDetail" /></div>
         <RequiredChips required={d.required_capability} />
         <p className="mt-2 text-[13px]">
           <span className="label mr-2">Confidence</span>

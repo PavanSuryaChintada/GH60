@@ -25,7 +25,7 @@ python3 -m uvicorn services.api.main:app --port 8000
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 23 passed
+npm test                                                             # expect 30 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run
@@ -84,6 +84,8 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 ## Demo script — two minutes
 
 The video is 2 minutes maximum. This is the running order.
+
+The console opens on Home. Choose *Open the dispatch console* for Dispatch; the nav reaches every screen. The *Tour* button in the header walks every screen.
 
 **0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85

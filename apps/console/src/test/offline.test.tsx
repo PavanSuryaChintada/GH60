@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { DEMO_SEARCH } from '../lib/case'
 import { renderAt } from './render'
 
 // The API is down: every fetch fails at the network.
@@ -9,7 +10,7 @@ afterEach(cleanup)
 
 describe('offline fallback', () => {
   it('opens on the demo call from committed fixtures, with the honest banner', async () => {
-    renderAt('/')
+    renderAt(`/call?${DEMO_SEARCH}`)
     expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeTruthy()
     expect((await screen.findAllByText(/CHC Cheepurupalli/)).length).toBeGreaterThan(0)
     expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
@@ -23,6 +24,7 @@ describe('offline fallback', () => {
     ['/impact', /Golden Hour Compliance Rate/],
     ['/method', /where this fails/],
     ['/prearrival/INC-015', /not a diagnosis/],
+    ['/', /Which hospital should this ambulance drive to/],
   ])('renders %s from fixtures', async (path, text) => {
     renderAt(path)
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)
@@ -33,7 +35,7 @@ describe('offline fallback', () => {
     const stalled = { ok: true, status: 200, json: () => Promise.reject(new DOMException('signal timed out', 'TimeoutError')) }
     vi.mocked(fetch).mockImplementation(() => Promise.resolve(stalled as unknown as Response))
     try {
-      renderAt('/')
+      renderAt(`/call?${DEMO_SEARCH}`)
       expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
       expect(screen.queryByText(/signal timed out/)).toBeNull()
     } finally {

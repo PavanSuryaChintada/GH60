@@ -1,7 +1,12 @@
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { useOffline } from '../api/client'
 import { useConstants, useCorridor } from '../api/hooks'
-import { lastCase, rememberCase } from '../lib/case'
+import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
+import { Tour } from './Tour'
+
+export type ShellContext = { startTour: () => void }
+export const useShell = () => useOutletContext<ShellContext>()
 
 export function Shell() {
   const offline = useOffline()
@@ -9,9 +14,12 @@ export function Shell() {
   const corridor = useCorridor()
   const { pathname, search } = useLocation()
   rememberCase(pathname, search) // so Compare and Pre-arrival follow the case last opened
+  const [tourStep, setTourStep] = useState<number | null>(null)
+  const tourButton = useRef<HTMLButtonElement>(null)
 
-  const links = [
-    { to: '/', label: 'Dispatch', match: ['/call', '/incident'] },
+  const links: { to: string; label: string; match: string[]; exact?: boolean }[] = [
+    { to: '/', label: 'Home', match: ['/'], exact: true },
+    { to: `/call?${DEMO_SEARCH}`, label: 'Dispatch', match: ['/call', '/incident'] },
     { to: lastCase.compare, label: 'Compare', match: ['/compare'] },
     { to: '/corridor', label: 'Corridor coverage', match: ['/corridor'] },
     { to: '/impact', label: 'Impact', match: ['/impact'] },
@@ -23,8 +31,12 @@ export function Shell() {
     <div className="flex h-screen min-w-0 flex-col">
       <header className="flex shrink-0 flex-wrap items-stretch border-b border-rule-strong bg-paper md:h-12 md:flex-nowrap">
         <div className="flex min-w-0 items-center gap-4 px-6 py-2 md:py-0">
-          <span className="font-cond text-[20px] font-semibold leading-none">GH60</span>
+          <Link to="/" className="font-cond text-[20px] font-semibold leading-none">GH60</Link>
           <span className="truncate text-[13px] text-ink-2">{corridor.data?.name}</span>
+          <button ref={tourButton} type="button" aria-haspopup="dialog" onClick={() => setTourStep(0)}
+            className="screen-only label border border-rule-strong bg-paper px-2 py-0.5 !text-ink rounded hover:bg-surface-2">
+            Tour
+          </button>
         </div>
         {offline && (
           <div role="status" className="label flex items-center border-l-2 border-ink bg-surface-2 px-4 py-2 !text-ink md:py-0">
@@ -32,7 +44,7 @@ export function Shell() {
           </div>
         )}
         {/* Persistent, never dismissible. Capability values are illustrative. */}
-        <div role="note" className="label flex w-full items-center border-t border-rule-strong bg-surface-2 px-4 py-2 !text-marginal md:ml-auto md:w-auto md:border-l md:border-t-0 md:py-0">
+        <div role="note" data-tour="provenance" className="label flex w-full items-center border-t border-rule-strong bg-surface-2 px-4 py-2 !text-marginal md:ml-auto md:w-auto md:border-l md:border-t-0 md:py-0">
           {constants.data?.provenance_warning ?? 'Capability values are illustrative.'}
         </div>
       </header>
@@ -43,7 +55,7 @@ export function Shell() {
             {links.map((l) => (
               <li key={l.label}>
                 {(() => {
-                  const here = l.match.some((m) => pathname.startsWith(m))
+                  const here = l.exact ? pathname === l.to : l.match.some((m) => pathname.startsWith(m))
                   return (
                     <Link
                       to={l.to}
@@ -59,9 +71,10 @@ export function Shell() {
           </ul>
         </nav>
         <main className="min-h-0 min-w-0 flex-1 overflow-auto">
-          <Outlet />
+          <Outlet context={{ startTour: () => setTourStep(0) } satisfies ShellContext} />
         </main>
       </div>
+      <Tour step={tourStep} onStep={setTourStep} onClose={() => { setTourStep(null); tourButton.current?.focus() }} />
     </div>
   )
 }

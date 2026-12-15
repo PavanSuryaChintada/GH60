@@ -114,18 +114,21 @@ inside dense table cells.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ header 48px — GH60 · corridor · provenance banner                    │
-├────────────┬────────────────────────────────────┬────────────────────┤
-│ intake     │ map                                │ decision           │
-│ 320px      │ flex                               │ 380px              │
+├────────────┬─────────────────────────────────────────────────────────┤
+│ intake     │ answer — send the ambulance to · definitive care ·      │
+│ 320px      │ verdict                                                 │
+│            ├────────────────────────────────────┬────────────────────┤
+│            │ map                                │ decision           │
+│            │ flex                               │ 380px              │
 │            │                                    │                    │
 ├────────────┴────────────────────────────────────┴────────────────────┤
 │ timeline strip 104px — both policies, 60-min line                    │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-Below 1280px the decision panel moves under the map. Below 900px everything stacks and
-the map takes a fixed 320px height. It must not break — judges may open this on a
-laptop at an odd resolution.
+Below 1280px the answer sits above the map and the decision panel moves under the map.
+Below 900px everything stacks, answer first, and the map takes a fixed 320px height. It
+must not break — judges may open this on a laptop at an odd resolution.
 
 ---
 

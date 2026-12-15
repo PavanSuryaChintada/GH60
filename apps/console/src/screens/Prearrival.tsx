@@ -1,5 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { useIncidents, usePrearrival } from '../api/hooks'
+import { HelpTip } from '../components/HelpTip'
 import { Label, Missing } from '../components/ui'
 import { byWeight, capabilityLabel, hour, minutes, probability, vehicleLabel, weight } from '../lib/format'
 
@@ -31,10 +32,10 @@ export function Prearrival() {
   const caps = byWeight(d.required_capability)
 
   return (
-    <div className="print-page mx-auto max-w-[1100px] p-8">
+    <div data-tour="prearrival" className="print-page mx-auto max-w-[1100px] p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <div>
-          <Label as="div">Pre-arrival notification · {d.incident_id}</Label>
+          <div className="flex items-center"><Label as="div">Pre-arrival notification · {d.incident_id}</Label><HelpTip k="prearrival" /></div>
           <h1 className="font-cond text-[32px] font-semibold leading-tight">{d.facility.name}</h1>
         </div>
         <div className="text-right">

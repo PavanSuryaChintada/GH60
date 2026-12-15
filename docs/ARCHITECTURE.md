@@ -14,7 +14,7 @@ Three layers, one model.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │  apps/console/              React + Vite + TS + Tailwind + MapLibre   │
-│  Dispatch · Compare · Corridor · Impact · Method · Pre-arrival        │
+│  Home · Dispatch · Compare · Corridor · Impact · Method · Pre-arrival │
 │  No routing arithmetic. Falls back to data/*.json when the API is down│
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │ HTTP, JSON

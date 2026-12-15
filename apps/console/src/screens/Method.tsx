@@ -1,5 +1,6 @@
 import { useConstants } from '../api/hooks'
 import type { Constants } from '../api/types'
+import { HelpTip } from '../components/HelpTip'
 import { Missing, ScreenTitle } from '../components/ui'
 import { count, minutes, probability } from '../lib/format'
 import { inline, Markdown } from '../lib/markdown'
@@ -79,10 +80,12 @@ export function MethodScreen() {
       </ScreenTitle>
       <div className="grid gap-px bg-rule xl:grid-cols-2">
         <section aria-label="Method" className="panel p-6">
+          <div className="mb-2 flex justify-end"><HelpTip k="method" /></div>
           <Missing error={constants.error} />
           <Markdown source={methodDoc} slots={constants.data ? { Constants: <ConstantsTable c={constants.data} /> } : {}} />
         </section>
-        <section aria-label="Limits" className="panel p-6">
+        <section aria-label="Limits" data-tour="limits" className="panel p-6">
+          <div className="mb-2 flex justify-end"><HelpTip k="limits" /></div>
           <Markdown source={limitsDoc} />
         </section>
       </div>
