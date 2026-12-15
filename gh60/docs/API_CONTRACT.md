@@ -189,6 +189,7 @@ description, a prediction not a diagnosis* — which must be rendered verbatim.
 Time to definitive care from every kilometre.
 ```json
 { "condition": "rain", "uncovered_km": 33, "uncovered_span": [34, 85],
+  "uncovered_runs": [[34, 54], [74, 85]],
   "golden_hour_min": 60.0,
   "profile_rows": [{ "km": 0, "min_to_definitive": 28.4,
                      "facility_id": "rims-skl", "within_60": true }] }

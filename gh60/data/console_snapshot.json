@@ -759,6 +759,7 @@
    }
   ],
   "uncovered_km": 0,
+  "uncovered_runs": [],
   "uncovered_span": null
  },
  "GET /api/coverage?condition=rain": {
@@ -1435,6 +1436,16 @@
    }
   ],
   "uncovered_km": 33,
+  "uncovered_runs": [
+   [
+    34,
+    54
+   ],
+   [
+    74,
+    85
+   ]
+  ],
   "uncovered_span": [
    34,
    85

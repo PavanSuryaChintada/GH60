@@ -233,6 +233,10 @@ def test_coverage_clear_is_complete_and_rain_is_not(client):
     assert clear["uncovered_km"] == 0
     assert rain["uncovered_km"] == 33
     assert rain["uncovered_span"] == [34, 85]
+    # 33 km in two stretches, not one: km 55-73 is covered even in rain
+    assert rain["uncovered_runs"] == [[34, 54], [74, 85]]
+    assert sum(b - a + 1 for a, b in rain["uncovered_runs"]) == rain["uncovered_km"]
+    assert clear["uncovered_runs"] == []
 
 
 def test_sensitivity_never_shows_84_without_52(client):

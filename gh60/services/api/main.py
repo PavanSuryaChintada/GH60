@@ -54,9 +54,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    # 5173 is `npm run dev`, 4173 is `npm run preview` of the built console
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",
-                   "http://localhost:4173", "http://127.0.0.1:4173"],
+    # the console on any local port (dev 5173, preview 4173, or wherever is free)
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -345,11 +344,20 @@ def coverage(condition: Literal["clear", "rain"] = "clear",
             "within_60": within,
         })
 
+    # contiguous uncovered stretches: the span alone hides covered km inside it
+    runs: List[List[int]] = []
+    for km in uncovered:
+        if runs and runs[-1][1] == km - 1:
+            runs[-1][1] = km
+        else:
+            runs.append([km, km])
+
     return {
         "condition": condition, "profile": profile, "hour": hour,
         "golden_hour_min": C.GOLDEN_HOUR_MIN,
         "uncovered_km": len(uncovered),
         "uncovered_span": [min(uncovered), max(uncovered)] if uncovered else None,
+        "uncovered_runs": runs,
         "profile_rows": rows,
     }
 

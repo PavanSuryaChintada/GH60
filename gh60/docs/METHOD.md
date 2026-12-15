@@ -193,8 +193,9 @@ facility from every kilometre of the corridor, in clear weather and in rain.
 
 - **Clear:** every kilometre is within 60 minutes of definitive care. The corridor is
   adequately covered.
-- **Rain:** a **33 km stretch between km 34 and km 85** has no capability-complete
-  facility reachable within 60 minutes, under any routing policy.
+- **Rain:** **33 km between km 34 and km 85**, in two stretches (km 34–54 and
+  km 74–85), has no capability-complete facility reachable within 60 minutes, under
+  any routing policy.
 
 This is the most useful output of the whole model and it is one that makes GH60 look
 limited, which is precisely why it should be shown. Better routing cannot close that

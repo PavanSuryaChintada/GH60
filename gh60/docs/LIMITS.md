@@ -61,8 +61,9 @@ this number is asking exactly the right question.
 
 ## 3. Routing cannot fix geography
 
-In rain, a **33 km stretch of NH-16 between km 34 and km 85** has no capability-complete
-facility reachable within 60 minutes under *any* routing policy. In clear weather the
+In rain, **33 km of NH-16 between km 34 and km 85**, in two stretches (km 34–54 and
+km 74–85), has no capability-complete facility reachable within 60 minutes under *any*
+routing policy. In clear weather the
 corridor is fully covered; rain tips it into failure.
 
 GH60 cannot help that stretch. What it can do is say precisely where the gap is and how
