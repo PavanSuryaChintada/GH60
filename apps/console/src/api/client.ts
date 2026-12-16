@@ -3,7 +3,7 @@ import type { Call, CapabilityPatch, PatchResult } from './types'
 
 export const BASE: string = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
-// The console's default call: the demo case from CLAUDE.md. These are INPUTS,
+// The console's default call: the demo case in README section 3. These are INPUTS,
 // not figures. tools/build_console_snapshot.py posts the same call, so the
 // demo renders offline.
 export const DEMO_CALL: Call = {
