@@ -1,120 +1,122 @@
-// Plain-language help for every panel and the tour. No figures here: every
-// number on screen comes from the API (a test checks there are no digits).
+// Plain-language help for every panel and the tour, written for someone new: a
+// dispatcher on day one, an ambulance crew, a judge. Short sentences; each official
+// term is explained where it first appears. No figures here: every number on screen
+// comes from the API (a test checks there are no digits).
 
 export type Help = { title: string; body: string }
 
 export const HELP = {
   home: {
-    title: 'GH60',
-    body: 'GH60 answers one question for the emergency dispatcher: which hospital should this ambulance drive to. This tour walks through every screen.',
+    title: 'Welcome to GH60',
+    body: 'After a road crash, GH60 helps the emergency dispatcher pick the hospital that can actually treat the patient, not just the closest one. This tour shows each part of the screen. The highlighted part is what each step explains.',
   },
   newCall: {
-    title: 'New call',
-    body: 'Enter what the caller reports: where on the corridor, the hour, what they describe, rain and entrapment. Rank destinations asks the decision service to rank every facility for this call.',
+    title: 'Start a new call',
+    body: 'Fill in what the caller tells you: how far along the highway the crash is, the time, what they can see of the injury, and whether it is raining or someone is trapped. Then press Rank destinations to see which hospitals can help.',
   },
   incidents: {
-    title: 'Seeded incidents',
-    body: 'The modelled incident set. Choose one to see its ranking. The arrow keys move through the list.',
+    title: 'Example calls',
+    body: 'A set of example crashes along the highway. Pick one to see where GH60 would send it. The arrow keys move through the list.',
   },
   caseDetail: {
-    title: 'Required capability',
-    body: 'The required capability set: what the injury the caller describes needs, such as CT, neurosurgery, blood bank or a ventilated ICU bed, with a confidence. It is derived from the call. GH60 does not diagnose.',
+    title: 'What the injury needs',
+    body: 'From what the caller describes, GH60 works out what the patient will need, such as a CT scanner, a brain surgeon, a blood bank or an intensive care bed with a ventilator, and how sure it is. This is the required capability set. GH60 does not diagnose.',
   },
   demoCall: {
-    title: 'The demo call',
-    body: 'A real call on this corridor, decided live by the decision service: where current practice sends the ambulance, where GH60 sends it, and when each reaches definitive care.',
+    title: 'One example call',
+    body: 'One example crash, worked out live. It shows where the ambulance usually goes today, where GH60 would send it, and how long until the patient gets full treatment in each case.',
   },
   answer: {
-    title: 'Send the ambulance to',
-    body: "The facility GH60 ranks first. For a severe case, the shortest expected time to definitive care, counting the chance of a secondary transfer; for a stable case, the nearest facility adequate for it. The verdict line compares it with current practice: the nearest facility that will admit, excluding primary health centres. GH60 ranks and explains. The dispatcher decides.",
+    title: 'Where to send the ambulance',
+    body: "GH60's pick: for a serious injury, the hospital where full treatment can start soonest. We call full treatment definitive care. For a minor injury, the nearest hospital that is good enough. The line underneath compares it with today's usual choice: the nearest hospital that will take the patient. GH60 only advises. The dispatcher decides.",
   },
   map: {
-    title: 'Map',
-    body: "The corridor, the crash point and every facility. Solid blue: the route to GH60's choice. Dashed grey: the route under current practice, when it differs. Dashed red: the onward secondary transfer, when one is likely. Squares are filled green if a facility covers the required capability set, amber if it covers part, and left hollow if none. If map tiles fail, a plain corridor diagram takes its place.",
+    title: 'The map',
+    body: "The highway, the crash and every hospital. Solid blue line: GH60's route. Dashed grey line: today's usual route, when it is different. Dashed red line: the extra trip if the patient has to be moved again. Green square: can fully treat this injury. Amber: can treat part of it. Empty: cannot.",
   },
   destinations: {
-    title: 'All destinations',
-    body: "Top row: GH60's choice; the rest are ranked by expected time to definitive care. Arrive is minutes from the call to handover at that facility. Match shows each capability in the required capability set, filled if the facility has it, hollow if not. P(xfer) is the chance the patient must be moved on. Definitive is the expected time to definitive care.",
+    title: 'Every hospital, best first',
+    body: "Arrive: minutes until the ambulance hands the patient over there. Match: one box for each thing the injury needs, filled if the hospital has it. P(xfer): the chance the patient will have to be moved again to another hospital. Definitive: expected minutes until full treatment starts. The top row is GH60's pick.",
   },
   timeline: {
-    title: 'Timeline',
-    body: 'Minutes from the call to definitive care, current practice above and GH60 below, against the golden hour line.',
+    title: 'Where the minutes go',
+    body: "Each bar is the patient's journey, from the call until full treatment starts. Top: today's usual choice. Bottom: GH60. The red line is the golden hour, the first hour after the crash, when treatment saves the most lives.",
   },
   compare: {
-    title: 'Compare',
-    body: 'The same case under current practice and under GH60, minute by minute: the drive, any stabilise and transfer, and the time definitive care begins.',
+    title: 'The two choices, side by side',
+    body: 'The same crash, minute by minute: the drive, any wait to be stabilised and moved again, and when full treatment finally begins. The closer hospital is often the slower way to get treated.',
   },
   capabilityGap: {
-    title: 'Capability gap',
-    body: 'What the facility chosen by current practice lacks from the required capability set.',
+    title: 'What is missing',
+    body: "What today's usual hospital does not have, out of everything this injury needs.",
   },
   pTransfer: {
-    title: 'P(secondary transfer)',
-    body: 'The chance the patient is stabilised and moved on from each destination. A secondary transfer costs a second journey and the wait before it.',
+    title: 'Chance of being moved again',
+    body: 'How likely it is that the patient is stabilised at this hospital and then has to go on to another. That is a secondary transfer: a second trip, and a wait before it.',
   },
   corridorBand: {
-    title: 'The corridor',
-    body: 'Grey where some facility gives definitive care inside the golden hour, red and thicker where none does, under any routing.',
+    title: 'The whole highway',
+    body: 'Grey: from here, a hospital that can fully treat the patient is reachable within the golden hour. Thick red: none is, whichever hospital the ambulance picks. Better routing cannot fix red stretches. Only a new trauma centre can.',
   },
   condition: {
     title: 'Clear or rain',
-    body: 'Rain slows every drive, so gaps open and widen.',
+    body: 'Rain slows every drive, so stretches with no hospital in reach appear and grow.',
   },
   whatIf: {
-    title: 'CT out of service',
-    body: "A what-if: the decision service recomputes coverage with that facility's CT switched off. Nothing is stored. It shows that single facilities hold whole stretches of this road.",
+    title: 'What if a scanner breaks?',
+    body: "Pretend one hospital's CT scanner is out of action and see how much of the highway loses cover. Nothing is saved. It shows how much rests on a single hospital.",
   },
   coverageProfile: {
-    title: 'Coverage profile',
-    body: 'Minutes to definitive care from every kilometre, in clear weather and in rain, against the golden hour.',
+    title: 'Minutes to treatment, all along the highway',
+    body: 'From every point on the highway, the minutes until full treatment can start, in clear weather and in rain, against the golden hour.',
   },
   facilities: {
-    title: 'Facilities',
-    body: 'Every facility on the corridor, its capability and how long since it was last verified. Older checks look less trustworthy on purpose. Capability values are illustrative.',
+    title: 'Hospitals',
+    body: 'Every hospital on the highway, what it has, and how long since someone checked. Older checks look less trustworthy on purpose. The equipment details here are examples.',
   },
   capabilityControl: {
-    title: 'Capability is a parameter',
-    body: 'Choose Change on a facility, switch a capability off and apply. The decision service re-decides every seeded incident and lists the ones that reroute. Restore seeded values puts them back. Changes need the live API.',
+    title: 'Switch equipment off',
+    body: 'Press Change on a hospital, switch something off, such as its CT scanner, and apply. GH60 works out every example call again and lists the ones that would now go somewhere else. Restore seeded values puts everything back. This needs the live server.',
   },
   ghcr: {
-    title: 'Golden Hour Compliance Rate',
-    body: 'The share of severe cases reaching definitive care within the golden hour. It is always shown with the figure for stale capability data, because an out-of-date record sends an ambulance to the wrong place.',
+    title: 'How often patients make it in time',
+    body: 'Out of the serious cases, the share that reach full treatment within the golden hour: the Golden Hour Compliance Rate. It always sits next to the figure for out-of-date hospital records, because a wrong record sends the ambulance to the wrong place.',
   },
   meanTime: {
-    title: 'Mean time to definitive care',
-    body: 'The average minutes from the call to definitive care over the severe cases, for both policies.',
+    title: 'Average time to treatment',
+    body: 'For the serious cases, the average minutes from the call until full treatment starts, today and with GH60.',
   },
   outcomes: {
-    title: 'Outcome distribution',
-    body: 'How the severe cases spread across minutes to definitive care, for both policies.',
+    title: 'How the cases spread',
+    body: 'How the serious cases spread out by minutes until full treatment, today and with GH60.',
   },
   sensitivity: {
-    title: 'Stale capability data',
-    body: 'What happens to GHCR as a growing share of capability records is wrong. The honest claim is a range, not a single figure.',
+    title: 'Out-of-date records',
+    body: 'What happens as more and more hospital records are wrong. That is why the honest result is a range, not one number.',
   },
   landing: {
-    title: 'Where the severe cases land',
-    body: 'Which facility receives the severe cases under each policy.',
+    title: 'Where the serious cases go',
+    body: 'Which hospital receives the serious cases, today and with GH60.',
   },
   method: {
-    title: 'Method',
-    body: 'The model, every constant and why it was chosen, rendered unedited from the method document.',
+    title: 'How it works',
+    body: 'The model and every assumption behind it, with the reasons, shown exactly as written in the method document.',
   },
   limits: {
-    title: 'Where this fails',
-    body: 'Night, rain, rural roads, stale capability data: where GH60 is wrong or cannot help. Rendered unedited from the limits document.',
+    title: 'Where GH60 falls short',
+    body: 'Night, rain, rural roads and out-of-date hospital records. This page says plainly where GH60 gets it wrong or cannot help.',
   },
   prearrival: {
-    title: 'Pre-arrival notification',
-    body: 'What the receiving trauma team sees before the ambulance arrives: the patient profile, the ETA and what to have ready. Not a diagnosis.',
+    title: 'Warning the hospital',
+    body: 'What the receiving hospital team sees before the ambulance arrives: what is coming, when, and what to have ready. It is not a diagnosis.',
   },
   provenance: {
-    title: 'Provenance',
-    body: 'Facility capability values in this proof of concept are illustrative. This notice stays on every screen.',
+    title: 'About the data',
+    body: 'The hospital equipment details in this demo are examples. They have not been checked against the official state list. This notice stays on every screen.',
   },
   architecture: {
-    title: 'Architecture',
-    body: 'One model in Python, a decision service around it, and this console on top. The console does no routing arithmetic of its own.',
+    title: 'How it is built',
+    body: 'One model in Python, a decision service around it, and this console on top. The console does no routing maths of its own.',
   },
 } satisfies Record<string, Help>
 

@@ -27,7 +27,10 @@ export const STEPS: Step[] = [
   { to: null, target: 'provenance', help: 'provenance' },
 ]
 
-const W = 320
+const W = 360
+const PAD = 6
+// the grey that pauses everything but the part being explained
+const dim = 'screen-only fixed z-40 bg-ink/60'
 const btn = 'label border px-3 py-1 rounded disabled:!text-ink-3'
 
 export function Tour({ step, onStep, onClose }:
@@ -106,12 +109,9 @@ export function Tour({ step, onStep, onClose }:
 
   return createPortal(
     <>
-      {rect && (
-        <div aria-hidden className="screen-only pointer-events-none fixed z-40 border-2 border-ink"
-          style={{ top: rect.top - 4, left: rect.left - 4, width: rect.width + 8, height: rect.height + 8 }} />
-      )}
+      {rect ? <Spotlight r={rect} /> : <div aria-hidden className={`${dim} inset-0`} />}
       <div ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} style={style}
-        className="screen-only fixed z-50 w-[320px] max-w-[calc(100vw-16px)] border border-ink bg-paper p-4 text-[13px]">
+        className="screen-only fixed z-50 w-[360px] max-w-[calc(100vw-16px)] border border-ink bg-paper p-4 text-[14px]">
         <div className="flex items-center justify-between border-b border-rule pb-1.5">
           <span className="label">Step <span className="num">{step + 1}</span> of <span className="num">{STEPS.length}</span></span>
           {/* one segment per step, filled up to here */}
@@ -119,8 +119,8 @@ export function Tour({ step, onStep, onClose }:
             {STEPS.map((_, i) => <span key={i} className={`block h-1.5 w-2 border ${i <= step ? 'border-ink bg-ink' : 'border-rule-strong bg-paper'}`} />)}
           </span>
         </div>
-        <h2 id={titleId} className="mt-2 font-cond text-[17px] font-semibold leading-snug">{help.title}</h2>
-        <p className="mt-1 leading-normal text-ink-2">{help.body}</p>
+        <h2 id={titleId} className="mt-2 font-cond text-[19px] font-semibold leading-snug">{help.title}</h2>
+        <p className="mt-1.5 leading-relaxed text-ink">{help.body}</p>
         {lost && <p className="mt-1 text-[12px] text-ink-3">This part is not on screen right now.</p>}
         <div className="mt-4 flex items-center gap-2">
           <button type="button" className={`${btn} border-rule-strong bg-paper !text-ink hover:bg-surface-2`} disabled={step === 0} onClick={() => onStep(step - 1)}>Back</button>
@@ -132,5 +132,20 @@ export function Tour({ step, onStep, onClose }:
       </div>
     </>,
     document.body,
+  )
+}
+
+/** Four grey panels around the target, so only it stays lit, and a blue outline on it.
+ *  The panels take the clicks; the lit part still works. */
+function Spotlight({ r }: { r: DOMRect }) {
+  const top = r.top - PAD, left = r.left - PAD, w = r.width + 2 * PAD, h = r.height + 2 * PAD
+  return (
+    <>
+      <div aria-hidden className={dim} style={{ top: 0, left: 0, right: 0, height: Math.max(top, 0) }} />
+      <div aria-hidden className={dim} style={{ top: top + h, left: 0, right: 0, bottom: 0 }} />
+      <div aria-hidden className={dim} style={{ top, left: 0, width: Math.max(left, 0), height: h }} />
+      <div aria-hidden className={dim} style={{ top, left: left + w, right: 0, height: h }} />
+      <div aria-hidden className="screen-only pointer-events-none fixed z-40 outline outline-2 outline-chosen" style={{ top, left, width: w, height: h }} />
+    </>
   )
 }

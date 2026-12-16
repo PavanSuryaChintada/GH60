@@ -44,7 +44,7 @@ describe('Home, answer panel, help and tour', () => {
 
   it('opens a help popover and closes it with Escape or an outside click', async () => {
     renderAt(`/call?${DEMO_SEARCH}`)
-    const btn = await screen.findByRole('button', { name: 'What is this: Send the ambulance to' }, T)
+    const btn = await screen.findByRole('button', { name: `What is this: ${HELP.answer.title}` }, T)
     fireEvent.click(btn)
     expect(btn.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByText(HELP.answer.body)).toBeTruthy()
