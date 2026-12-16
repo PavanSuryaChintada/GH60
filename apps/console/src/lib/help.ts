@@ -64,7 +64,7 @@ export const HELP = {
   },
   whatIf: {
     title: 'What if a scanner breaks?',
-    body: "Pretend one hospital's CT scanner is out of action and see how much of the highway loses cover. Nothing is saved. It shows how much rests on a single hospital.",
+    body: "Flip a hospital's switch to pretend its CT scanner is out of action, and see how much of the highway loses cover. Flip it back to undo. Nothing is saved. It shows how much rests on a single hospital.",
   },
   coverageProfile: {
     title: 'Minutes to treatment, all along the highway',
@@ -108,7 +108,7 @@ export const HELP = {
   },
   prearrival: {
     title: 'Warning the hospital',
-    body: 'What the receiving hospital team sees before the ambulance arrives: what is coming, when, and what to have ready. It is not a diagnosis.',
+    body: 'What the receiving hospital team sees before the ambulance arrives: what is coming, when, and what to have ready. A tick means the hospital record lists it; a cross means it does not. It is not a diagnosis.',
   },
   provenance: {
     title: 'About the data',

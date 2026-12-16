@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-
 import { useOffline } from '../api/client'
 import { useConstants, useCorridor } from '../api/hooks'
 import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
+import { Icon, type IconName } from './Icons'
 import { Tour } from './Tour'
 
 export type ShellContext = { startTour: () => void }
@@ -24,14 +25,14 @@ export function Shell() {
     setTourStep(0)
   }, []) // once, on arrival
 
-  const links: { to: string; label: string; match: string[] }[] = [
-    { to: '/', label: 'Home', match: [] },
-    { to: `/call?${DEMO_SEARCH}`, label: 'Dispatch', match: ['/call', '/incident'] },
-    { to: lastCase.compare, label: 'Compare', match: ['/compare'] },
-    { to: '/corridor', label: 'Corridor coverage', match: ['/corridor'] },
-    { to: '/impact', label: 'Impact', match: ['/impact'] },
-    { to: '/method', label: 'Method and limits', match: ['/method'] },
-    { to: lastCase.prearrival ?? '/prearrival', label: 'Pre-arrival', match: ['/prearrival'] },
+  const links: { to: string; label: string; icon: IconName; match: string[] }[] = [
+    { to: '/', label: 'Home', icon: 'home', match: [] },
+    { to: `/call?${DEMO_SEARCH}`, label: 'Dispatch', icon: 'ambulance', match: ['/call', '/incident'] },
+    { to: lastCase.compare, label: 'Compare', icon: 'timelines', match: ['/compare'] },
+    { to: '/corridor', label: 'Corridor coverage', icon: 'road', match: ['/corridor'] },
+    { to: '/impact', label: 'Impact', icon: 'bars', match: ['/impact'] },
+    { to: '/method', label: 'Method and limits', icon: 'book', match: ['/method'] },
+    { to: lastCase.prearrival ?? '/prearrival', label: 'Pre-arrival', icon: 'bell', match: ['/prearrival'] },
   ]
 
   return (
@@ -62,7 +63,8 @@ export function Shell() {
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <nav aria-label="Screens" className="screen-only shrink-0 bg-ink md:w-[188px]">
           <div className="label hidden border-t border-paper/10 px-4 pb-1 pt-4 !text-rule-strong md:block">Screens</div>
-          <ul className="flex flex-wrap md:block md:pb-2">
+          {/* phones: one row that scrolls sideways, not a wrapped block of links */}
+          <ul className="flex overflow-x-auto md:block md:overflow-visible md:pb-2">
             {links.map((l) => {
               const here = (l.to === '/' && pathname === '/') || l.match.some((m) => pathname.startsWith(m))
               return (
@@ -70,9 +72,9 @@ export function Shell() {
                   <Link
                     to={l.to}
                     aria-current={here ? 'page' : undefined}
-                    className={`block border-l-[3px] px-4 py-2 text-[13px] ${here ? 'border-paper bg-paper/10 font-semibold text-paper' : 'border-transparent text-rule-strong hover:bg-paper/5 hover:text-paper'}`}
+                    className={`flex items-center gap-2.5 whitespace-nowrap border-b-[3px] px-4 py-2.5 text-[13px] md:border-b-0 md:border-l-[3px] md:py-2 ${here ? 'border-paper bg-paper/10 font-semibold text-paper' : 'border-transparent text-rule-strong hover:bg-paper/5 hover:text-paper'}`}
                   >
-                    {l.label}
+                    <Icon name={l.icon} size={16} />{l.label}
                   </Link>
                 </li>
               )

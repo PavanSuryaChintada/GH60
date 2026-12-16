@@ -6,7 +6,8 @@ import { useCorridor, useCoverage, useFacilities, useFacility, useProfiles } fro
 import type { Capability, CapabilityPatch, Coverage, Facility, PatchResult } from '../api/types'
 import { HelpTip } from '../components/HelpTip'
 import { Staleness } from '../components/Staleness'
-import { Label, Missing, ScreenTitle, Section, useWidth } from '../components/ui'
+import { Icon } from '../components/Icons'
+import { Badge, Label, Missing, Num, ScreenTitle, Section, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { capabilityLabel, count, hour, km, minutes, share } from '../lib/format'
 
@@ -46,7 +47,7 @@ export function CorridorScreen() {
   const nameOf = (w: string) => facs.find((f) => f.id === w.split(':')[0])?.name ?? w.split(':')[0]
 
   return (
-    <div className="print-page p-6">
+    <div className="print-page p-4 md:p-6">
       <ScreenTitle sub={sel && <>
         Time to definitive care from every kilometre of {corridor.data?.name ?? 'the corridor'}, best facility under any routing.
         Injury: {profiles.data?.[sel.profile]?.label ?? sel.profile}, call at <span className="num">{hour(sel.hour)}</span>.
@@ -54,33 +55,42 @@ export function CorridorScreen() {
         Corridor coverage
       </ScreenTitle>
 
-      <div className="mb-6 flex flex-wrap items-center gap-4">
-        <div className="flex items-center">
-          <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
-            {(['clear', 'rain'] as const).map((c) => (
-              <button key={c} type="button" aria-pressed={cond === c}
-                onClick={() => setView(c, active)}
-                className={`label px-4 py-1.5 ${cond === c ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
-                {c}
-              </button>
-            ))}
-          </div>
-          <HelpTip k="condition" />
-        </div>
-        <div className="flex items-center">
-          <div role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="inline-flex flex-wrap items-center gap-2">
-            <span className="text-[12px] text-ink-2">CT out of service at</span>
-            <span className="inline-flex border border-rule-strong">
-              {[undefined, ...WHAT_IFS].map((w) => (
-                <button key={w ?? 'none'} type="button" aria-pressed={active === w}
-                  onClick={() => setView(cond, w)}
-                  className={`px-3 py-1.5 text-[12px] ${active === w ? 'bg-ink text-paper' : 'bg-paper text-ink-2 hover:bg-surface-2'}`}>
-                  {w ? nameOf(w) : 'None'}
+      <div className="mb-6 flex flex-wrap items-start gap-x-10 gap-y-5">
+        <div>
+          <div className="label mb-1.5">Weather</div>
+          <div className="flex items-center">
+            <div role="group" aria-label="Condition" className="inline-flex border border-rule-strong">
+              {(['clear', 'rain'] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={cond === c}
+                  onClick={() => setView(c, active)}
+                  className={`label inline-flex items-center gap-1.5 px-4 py-2 ${cond === c ? 'bg-ink !text-paper' : 'bg-paper !text-ink-2 hover:bg-surface-2'}`}>
+                  {c === 'rain' && <Icon name="drop" size={14} />}{c}
                 </button>
               ))}
-            </span>
+            </div>
+            <HelpTip k="condition" />
           </div>
-          <HelpTip k="whatIf" />
+        </div>
+        <div>
+          <div className="label mb-1.5 flex items-center">What if a CT scanner breaks<HelpTip k="whatIf" /></div>
+          {/* one at a time: the claim is about single points of failure */}
+          <ul role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="space-y-1.5">
+            {WHAT_IFS.map((w) => {
+              const out = active === w
+              return (
+                <li key={w} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button type="button" aria-pressed={out} onClick={() => setView(cond, out ? undefined : w)}
+                    className="group inline-flex items-center gap-2.5 py-1 text-left text-[14px]">
+                    <span aria-hidden className={`relative inline-block h-5 w-9 shrink-0 border ${out ? 'border-outside bg-outside' : 'border-within bg-within'}`}>
+                      <span className={`absolute top-[2px] h-3.5 w-3.5 bg-paper ${out ? 'left-[2px]' : 'right-[2px]'}`} />
+                    </span>
+                    <span className="group-hover:underline group-hover:underline-offset-2">{nameOf(w)}</span>
+                  </button>
+                  <Badge tone={out ? 'outside' : 'within'}>CT {out ? 'out of service' : 'in service'}</Badge>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </div>
 
@@ -88,7 +98,9 @@ export function CorridorScreen() {
 
       {sel && corridor.data && (
         <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand" data-tour="corridor-band">
+          <GapFigure coverage={sel} />
           <Band coverage={sel} facilities={facs} length={length} />
+          <Legend />
           {active
             ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
             : <GapStatement coverage={sel} />}
@@ -161,6 +173,31 @@ function Band({ coverage, facilities, length }: { coverage: Coverage; facilities
         )}
       </svg>
     </div>
+  )
+}
+
+/** The uncovered kilometres, large, so the gap reads before the chart does. */
+function GapFigure({ coverage }: { coverage: Coverage }) {
+  const none = coverage.uncovered_km === 0
+  return (
+    <p className="mb-2 mt-3 flex flex-wrap items-baseline gap-x-3">
+      <Num value={count(coverage.uncovered_km)} unit="km" className={`text-[44px] font-medium leading-none ${none ? 'text-within' : 'text-outside'}`} />
+      <span className="text-[15px]">
+        of the corridor with no definitive care inside {minutes(coverage.golden_hour_min).replace(/\.0$/, '')} min, {coverage.condition === 'rain' ? 'in rain' : 'in clear weather'}
+      </span>
+    </p>
+  )
+}
+
+function Legend() {
+  const item = 'flex items-center gap-2'
+  return (
+    <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-[12px] text-ink-2">
+      <li className={item}><span aria-hidden className="h-[5px] w-6 bg-outside" />No definitive care inside the golden hour</li>
+      <li className={item}><span aria-hidden className="h-[3px] w-6 bg-ink-3" />Covered</li>
+      <li className={item}><span aria-hidden className="h-2 w-2 border border-ink bg-paper" />Facility</li>
+      <li className={item}><span aria-hidden className="h-2 w-2 border-2 border-outside bg-paper" />Capability switched off</li>
+    </ul>
   )
 }
 

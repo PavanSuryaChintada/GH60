@@ -19,7 +19,7 @@ of the marks and is scored on "works as claimed, tested in realistic conditions,
 
 ## What already exists — do not rewrite it
 
-**The backend is built, working and tested. 47 backend tests pass, and 36 console tests.**
+**The backend is built, working and tested. 47 backend tests pass, and 38 console tests.**
 
 | Already done | Where |
 |---|---|
@@ -32,7 +32,7 @@ Verify before you start:
 
 ```bash
 python3 -m pytest packages/gh60_core/tests services/api/tests -q   # 47 passed
-cd apps/console && npm test                                          # 36 passed
+cd apps/console && npm test                                          # 38 passed
 python3 -m uvicorn services.api.main:app --port 8000               # then /docs
 ```
 

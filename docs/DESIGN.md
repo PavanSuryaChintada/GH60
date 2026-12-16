@@ -249,8 +249,38 @@ y = GHCR. Line `--chosen`, 1.5px. Points marked with 4px squares. The 30% point 
 annotated with a leader line and the label `realistic — 52.0%`. Y axis starts at 0;
 never truncate the axis to exaggerate the slope.
 
+**Agreement grid** (impact screen) — one square per severe case, ten to a row, from
+the API's rows. `--chosen` where GH60 changes the destination, `--baseline` at 60%
+where it agrees with current practice. A two-item legend and the sentence with
+`agreement_n` of `n_severe` sit beneath it.
+
+**Policy columns** (compare screen) — one column per policy, header filled
+`--baseline` (current practice) or `--chosen` (GH60) with white text. Each segment of
+the path is a bar on one minute scale shared by both columns: transport legs in the
+column's colour, stabilise in `--outside`, other segments `--ink-3`.
+
 Every chart carries `n = …` in 10px mono, `--ink-2`, bottom right. No legends where
 direct labelling will do. No gridlines except the 60-minute threshold.
+
+### Icons
+
+About a dozen line icons, drawn in `src/components/Icons.tsx`: 24-unit grid, 1.75
+stroke, square caps and mitred joins, `currentColor`. No icon library. An icon never
+carries meaning alone: the word beside it does, so icons are `aria-hidden`. Used in the
+navigation, next to facility names, and for tick and cross in capability lists.
+
+### Status switch
+
+The corridor what-if is a switch per facility: a 36 × 20 track, `--within` with the
+knob right when the CT is in service, `--outside` with the knob left when it is out. A
+badge beside it says the state in words. One switch at a time.
+
+### Pre-arrival alert
+
+A 2px `--ink` frame with an `--ink` header bar. The ETA is the largest figure on any
+screen. Each required capability gets a tick (`--within`) or cross (`--outside`) from
+the receiving facility's `missing` list in the decision, and the words "listed here" or
+"not listed here": the record says so, not a verification.
 
 ---
 

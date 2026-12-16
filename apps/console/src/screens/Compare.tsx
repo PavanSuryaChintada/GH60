@@ -1,22 +1,17 @@
 import { Link } from 'react-router-dom'
 import { useDecision } from '../api/hooks'
-import type { Side } from '../api/types'
+import type { Decision, Side } from '../api/types'
+import { PlainAnswer, VerdictLine } from '../components/Answer'
 import { HelpTip } from '../components/HelpTip'
+import { Icon } from '../components/Icons'
 import { TimelineStrip } from '../components/TimelineStrip'
-import { Label, Missing, Num, ScreenTitle } from '../components/ui'
+import { Badge, Label, Missing, Num, ScreenTitle } from '../components/ui'
 import { callToSearch } from '../lib/case'
 import { definitiveTone } from '../lib/colors'
 import { byWeight, capabilityLabel, hour, km, minutes, probability, weight } from '../lib/format'
-import { useCase, VerdictLine } from './Dispatch'
+import { useCase } from './Dispatch'
 
 const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' }
-
-// One column set for both tables below, so their figures align.
-const th = 'px-2 py-1 text-left font-normal'
-const td = 'px-2 py-1 text-right'
-function Cols() {
-  return <colgroup><col /><col className="w-[30%]" /><col className="w-[30%]" /></colgroup>
-}
 
 export function Compare() {
   const c = useCase()
@@ -29,17 +24,15 @@ export function Compare() {
   const h = d.incident?.hour ?? (c.kind === 'call' ? c.call.hour : null)
   const rain = d.incident?.rain ?? (c.kind === 'call' ? c.call.rain : false)
   const nameOf = (id: string | null) => d.candidates.find((x) => x.facility_id === id)?.facility_name ?? '—'
-  const sides: { title: string; side: Side }[] = [
-    { title: 'Current practice', side: d.baseline },
-    { title: 'GH60', side: d.recommendation },
+  const sides = [
+    { title: 'Current practice', side: d.baseline, fill: 'bg-baseline' },
+    { title: 'GH60', side: d.recommendation, fill: 'bg-chosen' },
   ]
-  const dest = (s: Side) => s.timeline.some((t) => t.key === 'leg2') ? `${s.facility_name}, then ${nameOf(s.onward_to)}` : s.facility_name
-  // every segment either path has, in path order; keys are unique (handover2 for the second handover)
-  const segments = [...new Map([...d.baseline.timeline, ...d.recommendation.timeline].map((t) => [t.key, t.label]))]
-  const tone = (s: Side) => TONE_TEXT[definitiveTone(s.expected_definitive_min, d.golden_hour_min)]
+  // one minute scale for both columns, so equal minutes are equal lengths
+  const scale = Math.max(d.baseline.path_min, d.recommendation.path_min, d.golden_hour_min)
 
   return (
-    <div className="print-page p-6">
+    <div className="print-page p-4 md:p-6">
       <ScreenTitle sub={<>
         {d.incident ? `${d.incident.id} · ` : ''}{d.profile_label} · NH-16 km <span className="num">{km(kmv)}</span> ·{' '}
         <span className="num">{hour(h)}</span> · {rain ? 'rain' : 'dry'} · <Link to={back} className="underline underline-offset-2">back to dispatch</Link>
@@ -47,78 +40,45 @@ export function Compare() {
         Current practice and GH60, minute by minute<HelpTip k="compare" />
       </ScreenTitle>
 
+      <PlainAnswer d={d} className="mb-5 !text-[17px]" />
+
       <div data-tour="compare" className="border-y border-rule py-4">
         <TimelineStrip decision={d} large />
       </div>
 
       <div className="mt-4"><VerdictLine d={d} large /></div>
 
-      <div className="mt-8 max-w-[880px]">
-        <table className="w-full border-collapse text-[13px]">
-          <caption className="sr-only">Each policy's path to definitive care, segment by segment</caption>
-          <Cols />
-          <thead>
-            <tr className="bg-surface-2 align-bottom">
-              <th scope="col" className={`label ${th}`}>Segment</th>
-              {sides.map(({ title, side }) => (
-                <th key={title} scope="col" className={`${td} font-normal`}>
-                  <div className="label">{title}</div>
-                  <div className="text-[12px] text-ink-2">{dest(side)}</div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {segments.map(([key, label]) => (
-              <tr key={key} className="border-b border-rule">
-                <th scope="row" className={`${th} ${key === 'stabilise' ? 'text-outside' : ''}`}>{label}</th>
-                {sides.map(({ title, side }) => {
-                  const seg = side.timeline.find((t) => t.key === key)
-                  return <td key={title} className={`num ${td} ${seg ? '' : 'text-ink-2'}`}>{seg ? minutes(seg.min) : '—'}</td>
-                })}
-              </tr>
-            ))}
-            <tr className="border-b border-rule-strong">
-              <th scope="row" className={`${th} !font-medium`}>Along this path</th>
-              {sides.map(({ title, side }) => <td key={title} className={`num ${td} font-medium`}>{minutes(side.path_min)}</td>)}
-            </tr>
-            <tr className="border-b border-rule">
-              <th scope="row" className={`${th} text-ink-2`}>P(secondary transfer)<HelpTip k="pTransfer" /></th>
-              {sides.map(({ title, side }) => <td key={title} className={`num ${td}`}>{probability(side.p_transfer)}</td>)}
-            </tr>
-            <tr className="border-b border-rule">
-              <th scope="row" className={`${th} !font-medium`}>Expected time to definitive care</th>
-              {sides.map(({ title, side }) => (
-                <td key={title} className={`${td} font-medium ${tone(side)}`}><Num value={minutes(side.expected_definitive_min)} unit="min" /></td>
-              ))}
-            </tr>
-            <tr className="border-b border-rule">
-              <th scope="row" className={`${th} text-ink-2`}>Golden hour</th>
-              {sides.map(({ title, side }) => <td key={title} className={td}>{side.within_60 ? 'Within' : 'Outside'} the golden hour</td>)}
-            </tr>
-          </tbody>
-        </table>
-        <p className="mt-1 text-[11px] text-ink-2">Expected time weights the transfer path by P(secondary transfer).</p>
+      <div className="mt-8 grid max-w-[1100px] gap-6 md:grid-cols-2">
+        {sides.map((s) => (
+          <Column key={s.title} {...s} d={d} scale={scale} onward={nameOf(s.side.onward_to)} />
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] text-ink-2">Expected time weights the transfer path by P(secondary transfer).</p>
 
-        <div className="mb-1 mt-8 flex items-center border-b border-rule pb-1">
+      <div className="mt-10 max-w-[1100px]">
+        <div className="mb-1 flex items-center border-b border-rule pb-1">
           <Label as="h2">Capability gap at {d.baseline.facility_name}</Label><HelpTip k="capabilityGap" />
         </div>
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[14px]">
           <caption className="sr-only">Required capability set, covered or missing under each policy</caption>
-          <Cols />
+          <colgroup><col /><col className="w-[30%]" /><col className="w-[30%]" /></colgroup>
           <thead>
             <tr className="bg-surface-2">
-              <th scope="col" className={`label ${th}`}>Required capability <span className="ml-1">weight</span></th>
-              {sides.map(({ title }) => <th key={title} scope="col" className={`label ${td}`}>{title}</th>)}
+              <th scope="col" className="label px-2 py-1.5 text-left">Required capability <span className="ml-1">weight</span></th>
+              {sides.map(({ title }) => <th key={title} scope="col" className="label px-2 py-1.5 text-right">{title}</th>)}
             </tr>
           </thead>
           <tbody>
             {byWeight(d.required_capability).map(([k, w]) => (
               <tr key={k} className="border-b border-rule">
-                <th scope="row" className={th}>{capabilityLabel(k)} <span className="num ml-1 text-[12px] text-ink-2">{weight(w)}</span></th>
+                <th scope="row" className="px-2 py-1.5 text-left font-normal">{capabilityLabel(k)} <span className="num ml-1 text-[12px] text-ink-2">{weight(w)}</span></th>
                 {sides.map(({ title, side }) => {
                   const gone = side.missing.some((m) => m === k)
-                  return <td key={title} className={`${td} ${gone ? 'text-outside' : 'text-within'}`}>{gone ? 'missing' : 'covered'}</td>
+                  return (
+                    <td key={title} className={`px-2 py-1.5 text-right ${gone ? 'text-outside' : 'text-within'}`}>
+                      <span className="inline-flex items-center gap-1.5"><Icon name={gone ? 'cross' : 'check'} size={14} />{gone ? 'missing' : 'covered'}</span>
+                    </td>
+                  )
                 })}
               </tr>
             ))}
@@ -132,5 +92,48 @@ export function Compare() {
         </p>
       </div>
     </div>
+  )
+}
+
+/** One policy: where it goes, whether that is inside the golden hour, and each
+ *  segment of its path as a bar on the shared minute scale. */
+function Column({ title, side, fill, d, scale, onward }:
+  { title: string; side: Side; fill: string; d: Decision; scale: number; onward: string }) {
+  const transfers = side.timeline.some((t) => t.key === 'leg2')
+  return (
+    <section aria-label={title} className="border border-rule-strong bg-paper">
+      <h2 className={`label px-4 py-2 !text-paper ${fill}`}>{title}</h2>
+      <div className="px-4 pb-4 pt-3">
+        <p className="flex items-center gap-2 font-cond text-[20px] font-semibold leading-tight">
+          <Icon name="hospital" size={18} className="text-ink-2" />{side.facility_name}
+        </p>
+        {transfers && <p className="mt-0.5 text-[13px] text-ink-2">then on to {onward}</p>}
+        <p className="mt-2 flex flex-wrap gap-2">
+          <Badge tone={side.within_60 ? 'within' : 'outside'}>{side.within_60 ? 'Within' : 'Outside'} the golden hour</Badge>
+          <Badge tone={side.missing.length ? 'outside' : 'within'}>Capability match {probability(side.capability_match)}</Badge>
+        </p>
+
+        <div className="mt-4 text-[13px] text-ink-2">Expected time to definitive care</div>
+        <Num value={minutes(side.expected_definitive_min)} unit="min"
+          className={`text-[34px] font-medium leading-none ${TONE_TEXT[definitiveTone(side.expected_definitive_min, d.golden_hour_min)]}`} />
+
+        <ol className="mt-4 space-y-2">
+          {side.timeline.map((t) => (
+            <li key={t.key} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_3.5rem] items-center md:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3.5rem] gap-x-3 text-[13px]">
+              <span className={t.key === 'stabilise' ? 'text-outside' : ''}>{t.label}</span>
+              <span className="h-3 bg-surface-2">
+                <span className={`block h-3 ${t.key === 'stabilise' ? 'bg-outside/70' : t.key === 'transport' || t.key === 'leg2' ? fill : 'bg-ink-3'}`}
+                  style={{ width: `${(t.min / scale) * 100}%` }} />
+              </span>
+              <span className="num text-right">{minutes(t.min)}</span>
+            </li>
+          ))}
+        </ol>
+        <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-y-1 border-t border-rule pt-2 text-[13px]">
+          <dt className="font-medium">Along this path</dt><dd className="num text-right font-medium">{minutes(side.path_min)}</dd>
+          <dt className="text-ink-2">P(secondary transfer)<HelpTip k="pTransfer" /></dt><dd className="num text-right">{probability(side.p_transfer)}</dd>
+        </dl>
+      </div>
+    </section>
   )
 }

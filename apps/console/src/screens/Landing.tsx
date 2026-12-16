@@ -1,12 +1,12 @@
 import { DEMO_CALL } from '../api/client'
 import { useCoverage, useDecision, useFacilities, useImpact, useSensitivity } from '../api/hooks'
-import type { Coverage, Decision, Side } from '../api/types'
+import type { Coverage } from '../api/types'
+import { DemoBars } from '../components/Answer'
 import { Group, Section, SiteFooter, SiteHeader, StepNo, link, outline, solid, wrap } from '../components/Site'
 import { TimelineStrip } from '../components/TimelineStrip'
 import { Label, Missing, Num } from '../components/ui'
 import { count, hour, km, minutes, percent, share } from '../lib/format'
-import { VerdictLine } from './Dispatch'
-import { GhcrFigures } from './Impact'
+import { GhcrFigures, SavedFigure } from './Impact'
 
 // The public page. Every figure on it comes from the API (or the committed snapshot
 // when the API is down, said so in the banner); the prose is from the README and
@@ -95,41 +95,6 @@ function Hero() {
   )
 }
 
-/** The demo call in four seconds: expected time to definitive care under each policy,
- *  against the golden hour. Green inside it, red outside. */
-function DemoBars({ d }: { d: Decision }) {
-  const max = Math.max(d.baseline.expected_definitive_min, d.recommendation.expected_definitive_min, d.golden_hour_min) * 1.08
-  const at = (v: number) => `${(v / max) * 100}%`
-  const bar = (who: string, whoCls: string, s: Side) => (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-[14px]"><span className={`font-semibold ${whoCls}`}>{who}</span> <span className="text-ink-2">{s.facility_name}</span></span>
-        <Num value={minutes(s.expected_definitive_min)} unit="min" className={`text-[22px] font-medium ${s.within_60 ? 'text-within' : 'text-outside'}`} />
-      </div>
-      <div className="mt-2 h-4 bg-surface-2">
-        <div className={`h-4 ${s.within_60 ? 'bg-within' : 'bg-outside'}`} style={{ width: at(s.expected_definitive_min) }} />
-      </div>
-      <div className="mt-1 text-[12px] text-ink-2">
-        {s.within_60 ? 'Within' : 'Outside'} the golden hour · arrives in <Num value={minutes(s.arrival_min)} unit="min" />
-      </div>
-    </div>
-  )
-  return (
-    <div>
-      <div className="relative space-y-6">
-        {bar('Current practice', 'text-baseline', d.baseline)}
-        {bar('GH60', 'text-chosen', d.recommendation)}
-        {/* the golden hour, drawn across both bars */}
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-ink" style={{ left: at(d.golden_hour_min) }} />
-      </div>
-      <div className="mt-3 text-[12px] text-ink-2">
-        Line: the golden hour, <Num value={count(d.golden_hour_min)} unit="min" />. Bars: expected time to definitive care.
-      </div>
-      <div className="mt-5 border-t border-rule pt-4"><VerdictLine d={d} /></div>
-    </div>
-  )
-}
-
 function Results() {
   const impact = useImpact()
   const sens = useSensitivity()
@@ -142,16 +107,7 @@ function Results() {
         </Label>
         {i ? (
           <>
-            <GhcrFigures impact={i} sensitivity={sens.data} layout="strip" extra={
-              <div className="flex flex-col-reverse">
-                <dt className="label mt-2">Saved to definitive care, on average</dt>
-                <dd className="whitespace-nowrap">
-                  <span aria-hidden className="mb-3 block h-[3px] w-8 bg-chosen" />
-                  <span className="num text-[40px] font-medium leading-none text-chosen">{minutes(i.mean_time_saved_min)}</span>
-                  <span className="ml-1 text-[14px] text-ink-2">min</span>
-                </dd>
-              </div>
-            } />
+            <GhcrFigures impact={i} sensitivity={sens.data} layout="strip" extra={<SavedFigure impact={i} />} />
             <p className="mt-1 text-[13px] text-ink-2">
               GH60 agrees with current practice in <Num value={count(i.agreement_n)} /> of <Num value={count(i.n_severe)} /> severe cases.
               It changes the destination in the rest.

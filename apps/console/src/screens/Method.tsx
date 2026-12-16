@@ -2,7 +2,7 @@ import { useConstants } from '../api/hooks'
 import type { Constants } from '../api/types'
 import { Missing, ScreenTitle, Section } from '../components/ui'
 import { count, minutes, probability } from '../lib/format'
-import { inline, Markdown } from '../lib/markdown'
+import { headings, inline, Markdown, slug } from '../lib/markdown'
 import methodDoc from '../../../../docs/METHOD.md?raw'
 import limitsDoc from '../../../../docs/LIMITS.md?raw'
 
@@ -70,21 +70,48 @@ function ConstantsTable({ c }: { c: Constants }) {
   )
 }
 
+const toc = [
+  { id: 'method', title: 'Method', items: headings(methodDoc), limit: false },
+  { id: 'limits', title: 'Where it fails', items: headings(limitsDoc), limit: true },
+]
+
+/** A small red square: this section is a limit, a place where GH60 fails. */
+const failMark = <span aria-hidden className="h-2.5 w-2.5 shrink-0 bg-outside" />
+
 export function MethodScreen() {
   const constants = useConstants()
   return (
-    <div className="p-6">
+    <div className="p-4 md:p-6">
       <ScreenTitle sub="The model, every constant, and where it fails. Rendered from docs/METHOD.md and docs/LIMITS.md, unedited.">
         Method and limits
       </ScreenTitle>
-      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
-        <Section title="Method" help="method" aria-label="Method">
-          <Missing error={constants.error} />
-          <Markdown source={methodDoc} slots={constants.data ? { Constants: <ConstantsTable c={constants.data} /> } : {}} />
-        </Section>
-        <Section title="Limits" help="limits" aria-label="Limits" data-tour="limits">
-          <Markdown source={limitsDoc} />
-        </Section>
+      <div className="grid gap-x-10 gap-y-8 md:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
+        <nav aria-label="Contents" className="hidden self-start border-l-2 border-rule pl-4 md:sticky md:top-0 md:block">
+          {toc.map((g) => (
+            <div key={g.id} className="mb-5">
+              <a href={`#${g.id}-top`} className={`label hover:underline ${g.limit ? '!text-outside' : ''}`}>{g.title}</a>
+              <ol className="mt-1.5 space-y-1 text-[13px] leading-snug">
+                {g.items.map((t) => (
+                  <li key={t}>
+                    <a href={`#${g.id}-${slug(t)}`} className="flex items-start gap-2 text-ink-2 hover:text-ink hover:underline">
+                      {g.limit && <span aria-hidden className="mt-[5px] h-2 w-2 shrink-0 bg-outside" />}{t}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </nav>
+        <div className="max-w-[86ch] space-y-14">
+          <Section title="Method" help="method" aria-label="Method" id="method-top" className="scroll-mt-4">
+            <Missing error={constants.error} />
+            <Markdown source={methodDoc} idPrefix="method" slots={constants.data ? { Constants: <ConstantsTable c={constants.data} /> } : {}} />
+          </Section>
+          <Section title={<span className="!text-outside">Where it fails</span>} help="limits" aria-label="Limits" data-tour="limits" id="limits-top"
+            className="scroll-mt-4 border-l-4 border-outside pl-4 md:pl-6">
+            <Markdown source={limitsDoc} idPrefix="limits" marker={failMark} />
+          </Section>
+        </div>
       </div>
     </div>
   )

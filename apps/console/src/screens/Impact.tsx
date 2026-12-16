@@ -16,29 +16,31 @@ export function ImpactScreen() {
   const severe = i.rows.filter((r) => r.severe)
 
   return (
-    <div className="print-page p-6">
+    <div className="print-page p-4 md:p-6">
       <ScreenTitle sub={<>Both policies over the seeded incident set, computed live against current capability values. <span className="num">{count(i.n_incidents)}</span> incidents, <span className="num">{count(i.n_severe)}</span> severe, <span className="num">{count(i.n_stable)}</span> stable.</>}>
         Impact
       </ScreenTitle>
 
-      <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
-        <div data-tour="ghcr"><GhcrFigures impact={i} sensitivity={sens.data} help /></div>
+      <Section title="Golden Hour Compliance Rate, severe" help="ghcr" data-tour="ghcr" className="mb-10">
+        <div className="pt-3"><GhcrFigures impact={i} sensitivity={sens.data} layout="strip" extra={<SavedFigure impact={i} />} /></div>
+      </Section>
+
+      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
+        <Section title="Where GH60 changes the destination, severe">
+          <AgreementGrid impact={i} />
+        </Section>
         <div>
           <Section title="Mean time to definitive care, severe" help="meanTime">
-            <dl className="flex gap-x-12">
+            <dl className="flex flex-wrap gap-x-12 gap-y-3">
               <div>
                 <dt className="text-[13px] text-ink-2">Current practice</dt>
-                <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[20px] font-medium" /></dd>
+                <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[28px] font-medium text-baseline" /></dd>
               </div>
               <div>
                 <dt className="text-[13px] text-ink-2">GH60</dt>
-                <dd><Num value={minutes(i.mean_definitive_gh60_min)} unit="min" className="text-[20px] font-medium" /></dd>
+                <dd><Num value={minutes(i.mean_definitive_gh60_min)} unit="min" className="text-[28px] font-medium text-chosen" /></dd>
               </div>
             </dl>
-            <p className="mt-3 text-[14px]">
-              GH60 agrees with current practice in <Num value={count(i.agreement_n)} /> of <Num value={count(i.n_severe)} /> severe
-              cases (<Num value={percent(i.agreement_pct)} unit="%" />). It changes the destination in the rest.
-            </p>
           </Section>
           <p className="mt-4 border-l-2 border-marginal bg-surface-2 px-3 py-2 text-[13px]">{i.caveat}</p>
         </div>
@@ -63,6 +65,45 @@ export function ImpactScreen() {
  *  data. The GH60 figure is not rendered without the stale figure: 84% must
  *  never be screenshot without 52%. A test enforces this. `row` sets the three
  *  figures side by side (Home); the guarantee is the same. */
+/** Mean minutes saved to definitive care, as a fourth cell of the strip. */
+export function SavedFigure({ impact }: { impact: Impact }) {
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="label mt-2">Saved to definitive care, on average</dt>
+      <dd className="whitespace-nowrap">
+        <span aria-hidden className="mb-3 block h-[3px] w-8 bg-chosen" />
+        <span className="num text-[40px] font-medium leading-none text-chosen">{minutes(impact.mean_time_saved_min)}</span>
+        <span className="ml-1 text-[14px] text-ink-2">min</span>
+      </dd>
+    </div>
+  )
+}
+
+/** One square per severe case: blue where GH60 sends the ambulance somewhere else,
+ *  grey where it agrees with current practice. Squares come from the API's rows. */
+function AgreementGrid({ impact }: { impact: Impact }) {
+  const severe = impact.rows.filter((r) => r.severe).sort((a, b) => Number(a.agrees) - Number(b.agrees))
+  return (
+    <div>
+      <div role="img" className="grid max-w-[420px] grid-cols-10 gap-1"
+        aria-label={`${count(impact.n_severe)} severe cases. GH60 agrees with current practice in ${count(impact.agreement_n)} and changes the destination in the rest.`}>
+        {severe.map((r) => (
+          <span key={r.incident_id} title={`${r.incident_id}: ${r.agrees ? r.gh60_facility : `${r.baseline_facility} → ${r.gh60_facility}`}`}
+            className={`aspect-square ${r.agrees ? 'bg-baseline/60' : 'bg-chosen'}`} />
+        ))}
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
+        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-chosen" />GH60 changes the destination</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-baseline/60" />Same as current practice</li>
+      </ul>
+      <p className="mt-3 text-[14px]">
+        GH60 agrees with current practice in <Num value={count(impact.agreement_n)} /> of <Num value={count(impact.n_severe)} /> severe
+        cases (<Num value={percent(impact.agreement_pct)} unit="%" />). It changes the destination in the rest.
+      </p>
+    </div>
+  )
+}
+
 export function GhcrFigures({ impact, sensitivity, help = false, layout = 'stack', extra }:
   { impact: Impact; sensitivity: Sensitivity | undefined; help?: boolean; layout?: 'stack' | 'row' | 'strip'; extra?: ReactNode }) {
   const stale = sensitivity?.sensitivity.find((r) => Math.abs(r.capability_error_rate - 0.3) < 1e-9)
@@ -260,7 +301,7 @@ function LoadBars({ impact, facilities }: { impact: Impact; facilities: Facility
         <tbody>
           {names.map((n) => (
             <tr key={n} className="border-b border-rule">
-              <th scope="row" className="w-[340px] py-1 pr-3 text-left font-normal">{n}</th>
+              <th scope="row" className="w-[45%] py-1 pr-3 text-left font-normal md:w-[340px]">{n}</th>
               <td className="py-1">
                 {([['Current practice', b[n] ?? 0, 'bg-baseline'], ['GH60', g[n] ?? 0, 'bg-chosen']] as const).map(([who, v, cls]) => (
                   <div key={who} className="flex h-3.5 items-center gap-1" aria-label={`${who}: ${v}`}>

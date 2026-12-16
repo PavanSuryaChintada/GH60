@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Decision, Prearrival } from '../api/types'
 import { DEMO_SEARCH } from '../lib/case'
+import { snap } from './fixtures'
 import { renderAt } from './render'
 
 // The API is down: every fetch fails at the network.
@@ -59,5 +61,24 @@ describe('offline fallback', () => {
   it('says so, rather than inventing figures, for a call that is not in the fixtures', async () => {
     renderAt('/call?km=12&hour=9&profile=burns_major&rain=0&entrapment=0')
     expect((await screen.findAllByText(/Not in the offline fixtures/)).length).toBeGreaterThan(0)
+  })
+
+  it('pre-arrival ticks only what the receiving hospital lists, from the decision', async () => {
+    const id = 'INC-015'
+    const p = snap[`GET /api/prearrival/${id}`] as Prearrival
+    const d = snap[`GET /api/incidents/${id}/decision`] as Decision
+    const missing = d.candidates.find((c) => c.facility_id === p.facility.id)!.missing
+    const required = Object.keys(p.required_capability)
+    renderAt(`/prearrival/${id}`)
+    await screen.findAllByText(/listed here/)
+    expect(screen.queryAllByText('not listed here').length).toBe(required.filter((k) => missing.includes(k as never)).length)
+    expect(screen.queryAllByText('listed here').length).toBe(required.filter((k) => !missing.includes(k as never)).length)
+  })
+
+  it('method contents links land on the headings they name', async () => {
+    renderAt('/method')
+    const links = await screen.findAllByRole('link', { name: /Stale capability data/ })
+    const target = links[0].getAttribute('href')!.slice(1)
+    expect(document.getElementById(target)?.textContent).toMatch(/Stale capability data/)
   })
 })

@@ -2,9 +2,11 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useCorridor, useDecision, useFacilities, useIncidents, useProfiles, type Case } from '../api/hooks'
 import type { Anchor, Call, Decision, Facility, Incident } from '../api/types'
+import { PlainAnswer, VerdictLine } from '../components/Answer'
 import { CandidateTable } from '../components/CandidateTable'
 import type { FacilityFill, MapLayers } from '../components/CorridorDiagram'
 import { HelpTip } from '../components/HelpTip'
+import { Icon } from '../components/Icons'
 import { MapView } from '../components/MapView'
 import { RequiredList } from '../components/SegmentBar'
 import { TimelineStrip } from '../components/TimelineStrip'
@@ -13,7 +15,6 @@ import { callToSearch, searchToCall } from '../lib/case'
 import { definitiveTone } from '../lib/colors'
 import { count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
-import { verdict } from '../lib/verdict'
 
 export function useCase(): Case {
   const { id } = useParams()
@@ -47,7 +48,9 @@ export function Dispatch() {
             <div className="flex items-center"><Label as="h2">Send the ambulance to</Label><HelpTip k="answer" /></div>
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
               <div>
-                <p className="font-cond text-[26px] font-semibold leading-tight">{r.facility_name}</p>
+                <p className="flex items-center gap-2 font-cond text-[26px] font-semibold leading-tight">
+                  <Icon name="hospital" size={22} className="text-chosen" />{r.facility_name}
+                </p>
                 <p className="mt-1.5 flex flex-wrap gap-2">
                   <Badge tone="chosen">GH60 pick</Badge>
                   <Badge tone={r.within_60 ? 'within' : 'outside'}>{r.within_60 ? 'Within' : 'Outside'} the golden hour</Badge>
@@ -70,6 +73,7 @@ export function Dispatch() {
                 </div>
               </dl>
             </div>
+            <PlainAnswer d={d} className="mt-2" />
             <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-rule pt-2">
               <VerdictLine d={d} />
               <span className="flex gap-x-4 text-[13px]">
@@ -125,22 +129,6 @@ export function Dispatch() {
 
 const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' }
 
-export function VerdictLine({ d, large = false }: { d: Decision; large?: boolean }) {
-  const v = verdict(d)
-  const cls = large ? 'text-[20px] leading-snug' : 'text-[15px] leading-snug'
-  if (v.kind === 'agrees') {
-    return <p className={cls}>GH60 agrees with current practice for this case.</p>
-  }
-  return (
-    <p className={cls}>
-      <span className="font-medium">{v.baseline}</span> is{' '}
-      {v.closer && <><Num value={v.closer} unit="min" /> closer{v.slower ? ' and ' : ''}</>}
-      {v.slower && <><Num value={v.slower} unit="min" className="text-outside" /> slower to definitive care</>}
-      {!v.slower && ' not slower to definitive care, but GH60 recommends otherwise'}.
-    </p>
-  )
-}
-
 // -------------------------------------------------------------------- map
 
 function mapLayers(d: Decision, anchors: Anchor[], facs: Facility[], c: Case): MapLayers {
@@ -177,7 +165,7 @@ function mapLayers(d: Decision, anchors: Anchor[], facs: Facility[], c: Case): M
 
 // -------------------------------------------------------------------- intake
 
-function CallForm({ current }: { current: Case }) {
+export function CallForm({ current }: { current: Case }) {
   const navigate = useNavigate()
   const profiles = useProfiles()
   const [f, setF] = useState<Call>(current.kind === 'call' ? current.call : searchToCall(new URLSearchParams()))
