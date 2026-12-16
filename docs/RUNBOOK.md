@@ -25,7 +25,7 @@ python3 -m uvicorn services.api.main:app --port 8000
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 44 passed
+npm test                                                             # expect 45 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run
@@ -98,8 +98,8 @@ sentence: one scanner holds the middle of this road. Flip it back.
 Dispatch screen, incident at km 48, 02:00, head injury.
 
 - The answer: MIMS Nellimarla, treated at 58 min, in time, every capability chip ticked
-- The line under it: the nearest hospital, CHC Cheepurupalli, arrives 17 min sooner and
-  treats 56 min later; *Why?* shows it has none of what this injury needs
+- The line under it: the nearest hospital, CHC Cheepurupalli, is 17 min closer, but
+  treatment starts 56 min later; *Why this hospital?* shows it has none of what this injury needs
 - Compare screen: the two timelines, the 60-minute rule, the stabilise-and-transfer
   block that eats the hour
 

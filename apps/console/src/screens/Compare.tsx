@@ -37,9 +37,9 @@ export function Compare() {
     <div className="print-page p-4 md:p-6">
       <ScreenTitle sub={<>
         {d.incident ? `${d.incident.id} · ` : ''}{d.profile_label} · NH-16 km <span className="num">{km(kmv)}</span> ·{' '}
-        <span className="num">{hour(h)}</span> · {rain ? 'rain' : 'dry'} · <Link to={back} className="underline underline-offset-2">back to dispatch</Link>
+        <span className="num">{hour(h)}</span> · {rain ? 'rain' : 'dry'} · <Link to={back} className="underline underline-offset-2">back</Link>
       </>}>
-        The nearest hospital and GH60, minute by minute<HelpTip k="compare" />
+        Two trips, side by side<HelpTip k="compare" />
       </ScreenTitle>
 
       <div data-tour="compare" className="border-y border-rule py-6">
@@ -48,7 +48,7 @@ export function Compare() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <NearestLine d={d} className="max-w-[64ch] text-[19px]" />
-        <WhyButton open={why} onClick={() => setWhy(!why)} controls="compare-why" />
+        <WhyButton open={why} onClick={() => setWhy(!why)} controls="compare-why" label="See details" />
       </div>
 
       {why && <div id="compare-why" className="mt-6 border-t border-rule pt-6">

@@ -22,12 +22,12 @@ export function Home() {
   const impact = useImpact()
   const sens = useSensitivity()
   const screens: { label: string; to: string; icon: IconName; line: string }[] = [
-    { label: 'Dispatch', to: `/call?${DEMO_SEARCH}`, icon: 'ambulance', line: 'Enter a call. GH60 names the hospital and shows every option, best first.' },
-    { label: 'Compare', to: lastCase.compare, icon: 'timelines', line: 'The nearest hospital and the GH60 pick, side by side, minute by minute.' },
-    { label: 'Corridor coverage', to: '/corridor', icon: 'road', line: 'Where on the highway no hospital can treat in time, and what one broken scanner does.' },
-    { label: 'Impact', to: '/impact', icon: 'bars', line: 'Every seeded crash under both policies, with the figure for stale hospital data.' },
-    { label: 'Method and limits', to: '/method', icon: 'book', line: 'How the model works, every constant, and where it fails.' },
-    { label: 'Pre-arrival', to: lastCase.prearrival ?? '/prearrival', icon: 'bell', line: 'The alert the receiving hospital sees before the ambulance arrives.' },
+    { label: 'Send ambulance', to: `/call?${DEMO_SEARCH}`, icon: 'ambulance', line: 'Enter the crash. GH60 says which hospital to drive to.' },
+    { label: 'Compare trips', to: lastCase.compare, icon: 'timelines', line: 'The trip to the nearest hospital and the trip to the GH60 pick, side by side.' },
+    { label: 'Highway gaps', to: '/corridor', icon: 'road', line: 'Where on the highway no hospital can treat in time, and what one broken scanner does.' },
+    { label: 'Results', to: '/impact', icon: 'bars', line: 'How many patients reach treatment in time, today and with GH60.' },
+    { label: 'How it works', to: '/method', icon: 'book', line: 'How GH60 decides, and where it fails.' },
+    { label: 'Hospital alert', to: lastCase.prearrival ?? '/prearrival', icon: 'bell', line: 'The message the hospital gets before the ambulance arrives.' },
   ]
 
   return (
@@ -70,7 +70,7 @@ export function Home() {
       {/* ---------------------------------------------------------------- results */}
       <section aria-label="Results" className="border-y border-rule py-8">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
-          <Label as="h2">Golden Hour Compliance Rate, severe incidents on the corridor</Label>
+          <Label as="h2">Golden Hour Compliance Rate, serious crashes on this highway</Label>
           <Link to="/impact" className={`text-[13px] text-ink-2 ${link}`}>See the impact screen</Link>
         </div>
         {impact.data
@@ -81,7 +81,7 @@ export function Home() {
       {/* ---------------------------------------------------------------- start */}
       <section className="grid gap-x-16 gap-y-10 py-10 xl:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         <div>
-          <h2 className="font-cond text-[20px] font-semibold">Try your own call</h2>
+          <h2 className="font-cond text-[20px] font-semibold">Try your own crash</h2>
           <p className="mt-1 text-[14px] text-ink-2">Where the crash is, the hour, and what the caller describes.</p>
           <div className="mt-4 border border-rule-strong bg-paper">
             <CallForm current={{ kind: 'call', call: DEMO_CALL }} />
@@ -90,7 +90,7 @@ export function Home() {
 
         <div>
           <h2 className="font-cond text-[20px] font-semibold">The six screens</h2>
-          <p className="mt-1 text-[14px] text-ink-2">The answer first, then the evidence behind it.</p>
+          <p className="mt-1 text-[14px] text-ink-2">Start with Send ambulance. The rest shows why.</p>
           <ol className="mt-4 border-t border-rule">
             {screens.map((s, n) => (
               <li key={s.label} className="border-b border-rule">

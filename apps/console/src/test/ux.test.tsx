@@ -22,6 +22,12 @@ describe('Home, answer panel, help and tour', () => {
     await within(answer).findByText(demoDecision.recommendation.facility_name, undefined, T)
   })
 
+  it('picking a sample crash fills the form with that crash, not the demo call', async () => {
+    renderAt('/incident/INC-001')
+    await screen.findByRole('region', { name: 'Answer' }, T)
+    await waitFor(() => expect((screen.getByLabelText('Where (km)') as HTMLInputElement).value).toBe('2.8'), T)
+  })
+
   it('Overview leads to dispatch', async () => {
     renderAt('/home')
     expect(await screen.findByText(/Which hospital should this ambulance drive to/, undefined, T)).toBeTruthy()
@@ -47,12 +53,12 @@ describe('Home, answer panel, help and tour', () => {
     // the operator reads whole minutes; the API's figure is one hover away
     expect(answer.querySelector('[data-figure="definitive"]')!.getAttribute('title')).toContain(minutes(demoDecision.recommendation.expected_definitive_min))
     const n = nearest(demoDecision)
-    const line = `arrives ${n.sooner} min sooner, treated ${n.later} min later`
+    const line = `${n.sooner} min closer, but treatment starts ${n.later} min later`
     expect(answer.textContent).toContain(line)
     expect(document.body.textContent!.split(line).length - 1).toBe(1)
     // the evidence waits behind Why?
     expect(document.getElementById('why-panel')).toBeNull()
-    fireEvent.click(within(answer).getByRole('button', { name: /Why\?/ }))
+    fireEvent.click(within(answer).getByRole('button', { name: /Why this hospital/ }))
     expect(document.getElementById('why-panel')!.textContent).toContain('Has none of what this injury needs')
   })
 

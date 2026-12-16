@@ -26,13 +26,13 @@ export function Shell() {
   }, []) // once, on arrival
 
   const links: { to: string; label: string; icon: IconName; match: string[] }[] = [
-    { to: `/call?${DEMO_SEARCH}`, label: 'Dispatch', icon: 'ambulance', match: ['/call', '/incident'] },
-    { to: lastCase.compare, label: 'Compare', icon: 'timelines', match: ['/compare'] },
-    { to: '/corridor', label: 'Corridor coverage', icon: 'road', match: ['/corridor'] },
-    { to: '/impact', label: 'Impact', icon: 'bars', match: ['/impact'] },
-    { to: '/method', label: 'Method and limits', icon: 'book', match: ['/method'] },
-    { to: lastCase.prearrival ?? '/prearrival', label: 'Pre-arrival', icon: 'bell', match: ['/prearrival'] },
-    { to: '/home', label: 'Overview', icon: 'home', match: ['/home'] },
+    { to: `/call?${DEMO_SEARCH}`, label: 'Send ambulance', icon: 'ambulance', match: ['/call', '/incident'] },
+    { to: lastCase.compare, label: 'Compare trips', icon: 'timelines', match: ['/compare'] },
+    { to: '/corridor', label: 'Highway gaps', icon: 'road', match: ['/corridor'] },
+    { to: '/impact', label: 'Results', icon: 'bars', match: ['/impact'] },
+    { to: '/method', label: 'How it works', icon: 'book', match: ['/method'] },
+    { to: lastCase.prearrival ?? '/prearrival', label: 'Hospital alert', icon: 'bell', match: ['/prearrival'] },
+    { to: '/home', label: 'About', icon: 'home', match: ['/home'] },
   ]
 
   return (
@@ -62,7 +62,7 @@ export function Shell() {
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <nav aria-label="Screens" className="screen-only shrink-0 bg-ink md:w-[188px]">
-          <div className="label hidden border-t border-paper/10 px-4 pb-1 pt-4 !text-rule-strong md:block">Screens</div>
+          <div className="label hidden border-t border-paper/10 px-4 pb-1 pt-4 !text-rule-strong md:block">Menu</div>
           {/* phones: one row that scrolls sideways, not a wrapped block of links */}
           <ul className="flex overflow-x-auto md:block md:overflow-visible md:pb-2">
             {links.map((l) => {

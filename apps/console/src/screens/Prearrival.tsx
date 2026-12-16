@@ -41,7 +41,7 @@ export function Prearrival() {
     <div data-tour="prearrival" className="print-page mx-auto max-w-[1200px] p-4 md:p-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-ink px-4 py-3 text-paper md:px-6">
         <Icon name="bell" size={20} />
-        <span className="font-cond text-[18px] font-semibold md:text-[20px]">Incoming trauma to {d.facility.name}</span>
+        <span className="font-cond text-[18px] font-semibold md:text-[20px]">Patient coming to {d.facility.name}</span>
         <span className="num text-[13px] text-rule-strong">{d.incident_id}</span>
         <HelpTip k="prearrival" />
       </div>

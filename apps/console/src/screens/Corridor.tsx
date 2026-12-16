@@ -56,17 +56,17 @@ export function CorridorScreen() {
   return (
     <div className="print-page p-4 md:p-6">
       <ScreenTitle sub={sel && <>
-        Time to definitive care from every kilometre of {corridor.data?.name ?? 'the corridor'}, best facility under any routing.
-        Injury: {profiles.data?.[sel.profile]?.label ?? sel.profile}, call at <span className="num">{hour(sel.hour)}</span>.
+        Where on {corridor.data?.name ?? 'the highway'} no hospital can treat this injury in time, whichever one the ambulance picks.
+        Injury: {profiles.data?.[sel.profile]?.label ?? sel.profile}. Call at <span className="num">{hour(sel.hour)}</span>.
       </>}>
-        Corridor coverage
+        Highway gaps
       </ScreenTitle>
 
       {sel && <Finding coverage={sel} what={active && nameOf(active)} />}
       <Missing error={clear.error ?? rain.error} />
 
       {sel && corridor.data && (
-        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand" data-tour="corridor-band" className="mt-6">
+        <Section title={<>The highway, {cond === 'rain' ? 'in rain' : 'clear weather'}{active ? ', CT broken' : ''}</>} help="corridorBand" data-tour="corridor-band" className="mt-6">
           <Band coverage={sel} facilities={facs} length={length} />
           <Legend />
           {active && <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />}
@@ -90,7 +90,7 @@ export function CorridorScreen() {
           </div>
         </div>
         <div>
-          <div className="label mb-1.5 flex items-center">What if a CT scanner breaks<HelpTip k="whatIf" /></div>
+          <div className="label mb-1.5 flex items-center">What if a CT scanner breaks?<HelpTip k="whatIf" /></div>
           {/* one at a time: the claim is about single points of failure */}
           <ul role="group" aria-label="What-if: CT out of service at" data-tour="what-if" className="space-y-1.5">
             {WHAT_IFS.map((w) => {
@@ -104,7 +104,7 @@ export function CorridorScreen() {
                     </span>
                     <span className="group-hover:underline group-hover:underline-offset-2">{nameOf(w)}</span>
                   </button>
-                  <Chip tone={out ? 'outside' : 'within'} solid={!out}>CT {out ? 'out of service' : 'in service'}</Chip>
+                  <Chip tone={out ? 'outside' : 'within'} solid={!out}>CT {out ? 'broken' : 'working'}</Chip>
                 </li>
               )
             })}
@@ -114,15 +114,15 @@ export function CorridorScreen() {
 
       <div className="mt-10">
         <Tabs id="corridor-tabs" label="Corridor detail" value={tab} onChange={(v) => set({ view: v === 'profile' ? v : undefined })}
-          tabs={[{ id: 'facilities', label: 'Hospitals and their capability' }, { id: 'profile', label: 'Minutes from every kilometre' }]} />
+          tabs={[{ id: 'facilities', label: 'Hospitals' }, { id: 'profile', label: 'Time from each km' }]} />
         <div role="tabpanel" id="corridor-tabs-panel" aria-labelledby={`corridor-tabs-${tab}`} className="pt-4">
           {tab === 'facilities' ? (
             <div data-tour="capability">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <p className="max-w-[96ch] text-[13px] text-ink-2">
-                  <span className="font-medium text-ink">Capability is a parameter.</span><HelpTip k="capabilityControl" />{' '}
-                  Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
-                  corridor is re-decided against the new values, and the change is written to the audit trail.
+                  <span className="font-medium text-ink">Try it:</span><HelpTip k="capabilityControl" />{' '}
+                  press <span className="text-ink">Edit</span> on a hospital, switch something off, and save. Every sample crash is
+                  checked again. Changes are logged.
                 </p>
                 <ResetButton />
               </div>
@@ -199,9 +199,9 @@ function Finding({ coverage, what }: { coverage: Coverage; what: string | undefi
       <Num value={count(coverage.uncovered_km)} unit="km" className={`text-[48px] font-medium leading-none ${none ? 'text-within' : 'text-outside'}`} />
       <p className="max-w-[64ch] text-[18px] leading-snug md:text-[20px]">
         {none
-          ? <>{weather}, every kilometre of the corridor has a hospital that can treat this injury in time{what ? `, even with the CT at ${what} out of service` : ''}.</>
-          : <>{weather}{what ? `, while the CT at ${what} is out of service` : ''}, this much of the corridor ({runs}) has no hospital that can treat this injury in time.{' '}
-              <span className="text-ink-2">Routing cannot close this gap; a facility can.</span></>}
+          ? <>{weather}, every part of the highway has a hospital that can treat this injury in time{what ? `, even with the CT at ${what} broken` : ''}.</>
+          : <>{weather}{what ? `, with the CT at ${what} broken` : ''}, this much of the highway ({runs}) is too far from any hospital that can treat this injury in time.{' '}
+              <span className="text-ink-2">A better route can't fix this. Only a new hospital can.</span></>}
       </p>
     </div>
   )
@@ -229,13 +229,13 @@ function WhatIfStatement({ whatIf, name, seeded, down }: { whatIf: string; name:
   return (
     <div className="mt-1 max-w-[96ch] text-[13px]">
       <p>
-        With the {capabilityLabel(whatIf.split(':')[1])} at {name} out of service,{' '}
-        <span className="num">{count(down.rain.uncovered_km)}</span> km of the corridor has no definitive care within {g} min
-        in rain ({runs(down.rain)}), against <span className="num">{count(seeded.rain.uncovered_km)}</span> km with it ({runs(seeded.rain)}).
-        In clear weather, <span className="num">{count(down.clear.uncovered_km)}</span> km{down.clear.uncovered_km ? ` (${runs(down.clear)})` : ''},
-        against <span className="num">{count(seeded.clear.uncovered_km)}</span>.
+        With the {capabilityLabel(whatIf.split(':')[1])} at {name} broken,{' '}
+        <span className="num">{count(down.rain.uncovered_km)}</span> km of the highway is out of reach of treatment within {g} min
+        in rain ({runs(down.rain)}), instead of <span className="num">{count(seeded.rain.uncovered_km)}</span> km ({runs(seeded.rain)}).
+        In clear weather: <span className="num">{count(down.clear.uncovered_km)}</span> km{down.clear.uncovered_km ? ` (${runs(down.clear)})` : ''},
+        instead of <span className="num">{count(seeded.clear.uncovered_km)}</span>.
       </p>
-      <p className="mt-1 text-ink-2">Coverage on this corridor rests on single facilities. A what-if: stored capability values are unchanged.</p>
+      <p className="mt-1 text-ink-2">One scanner holds up this much of the road. Nothing is saved: this is only a what-if.</p>
     </div>
   )
 }
@@ -296,11 +296,11 @@ function CoverageChart({ clear, rain, selected, length }: { clear: Coverage; rai
 
 const CAPS: { key: keyof Capability; abbr: string; name: string }[] = [
   { key: 'ct', abbr: 'CT', name: 'CT' },
-  { key: 'neurosurgery', abbr: 'NS', name: 'Neurosurgery' },
-  { key: 'general_surgery', abbr: 'GS', name: 'General surgery' },
-  { key: 'orthopaedics', abbr: 'OR', name: 'Orthopaedics' },
-  { key: 'blood_bank', abbr: 'BB', name: 'Blood bank' },
-  { key: 'burns', abbr: 'BU', name: 'Burns' },
+  { key: 'neurosurgery', abbr: 'Neuro', name: 'Neurosurgery' },
+  { key: 'general_surgery', abbr: 'Surgery', name: 'General surgery' },
+  { key: 'orthopaedics', abbr: 'Ortho', name: 'Orthopaedics' },
+  { key: 'blood_bank', abbr: 'Blood', name: 'Blood bank' },
+  { key: 'burns', abbr: 'Burns', name: 'Burns' },
 ]
 
 /** Filled square: present. Hollow: absent. Shape carries it in greyscale. */
@@ -328,8 +328,8 @@ function FacilityTable({ facilities, editing, onEdit, drawer }:
         <thead>
           <tr className="bg-surface-2 text-left">
             <th scope="col" className={`${TH} text-right`}>km</th>
-            <th scope="col" className={TH}>Facility</th>
-            <th scope="col" className={TH}>Tier</th>
+            <th scope="col" className={TH}>Hospital</th>
+            <th scope="col" className={TH}>Type</th>
             {CAPS.map((c) => (
               <th key={c.key} scope="col" title={c.name} className={`${TH} w-9`}>
                 <span aria-hidden>{c.abbr}</span><span className="sr-only">{c.name}</span>
@@ -338,8 +338,8 @@ function FacilityTable({ facilities, editing, onEdit, drawer }:
             <th scope="col" title="Ventilated ICU beds" className={`${TH} text-right`}>
               <span aria-hidden>ICU</span><span className="sr-only">Ventilated ICU beds</span>
             </th>
-            <th scope="col" className={`${TH} text-right`}>Occupancy</th>
-            <th scope="col" className={TH}>Verified</th>
+            <th scope="col" className={`${TH} text-right`}>Beds full</th>
+            <th scope="col" className={TH}>Info checked</th>
             <th scope="col"><span className="sr-only">Change</span></th>
           </tr>
         </thead>
@@ -358,7 +358,7 @@ function FacilityTable({ facilities, editing, onEdit, drawer }:
                   <td className={TD}><Staleness days={f.provenance.verified_days_ago} freshness={f.freshness} /></td>
                   <td className={`${TD} text-right`}>
                     <button type="button" onClick={() => onEdit(open ? null : f.id)} aria-pressed={open} aria-expanded={open}
-                      className="screen-only whitespace-nowrap text-[12px] underline underline-offset-2">Change</button>
+                      className="screen-only whitespace-nowrap text-[12px] underline underline-offset-2">Edit</button>
                   </td>
                 </tr>
                 {open && (
@@ -385,9 +385,9 @@ function ResetButton() {
     <span className="screen-only inline-flex items-center gap-3">
       <button type="button" disabled={offline || reset.isPending} onClick={() => reset.mutate()}
         className="label border border-ink bg-paper px-2 py-0.5 !text-ink rounded hover:bg-surface-2 disabled:opacity-50">
-        Restore seeded values
+        Undo all edits
       </button>
-      {reset.isSuccess && <span className="text-[12px] text-ink-2">Seeded capability values restored.</span>}
+      {reset.isSuccess && <span className="text-[12px] text-ink-2">All edits undone.</span>}
       {reset.error && <span role="alert" className="text-[12px] text-outside">{reset.error.message}</span>}
     </span>
   )
@@ -424,7 +424,7 @@ function CapabilityControl({ facility, facilities }: { facility: Facility; facil
 
   return (
     <form onSubmit={submit} aria-label={`Capability of ${facility.name}`}>
-      <Label as="h3">Change capability</Label>
+      <Label as="h3">Edit this hospital</Label>
       <fieldset disabled={offline || patch.isPending} className="mt-2 space-y-2 text-[13px]">
         <div className="flex flex-wrap gap-x-6 gap-y-1">
           {BOOLS.map((k) => (
@@ -435,35 +435,35 @@ function CapabilityControl({ facility, facilities }: { facility: Facility; facil
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <label className="flex items-center gap-2">CT hours (24x7 or HH:MM-HH:MM)
+          <label className="flex items-center gap-2">CT hours (24x7 or 08:00-20:00)
             <input className={`num w-32 ${input}`} value={draft.ct_hours ?? ''} onChange={(e) => setDraft({ ...draft, ct_hours: e.target.value })} />
           </label>
-          <label className="flex items-center gap-2">Ventilated ICU beds
+          <label className="flex items-center gap-2">ICU beds with ventilator
             <input className={`num w-20 ${input}`} type="number" min={0} max={500} value={draft.icu_ventilated}
               onChange={(e) => setDraft({ ...draft, icu_ventilated: Number(e.target.value) })} />
           </label>
-          <label className="flex items-center gap-2">Occupancy (0 to 1)
+          <label className="flex items-center gap-2">How full (0 to 1)
             <input className={`num w-20 ${input}`} type="number" min={0} max={1} step={0.01} value={draft.occupancy}
               onChange={(e) => setDraft({ ...draft, occupancy: Number(e.target.value) })} />
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <label className="flex min-w-[320px] flex-1 items-center gap-2">Reason, for the audit trail
+          <label className="flex min-w-[320px] flex-1 items-center gap-2">Reason (saved in the log)
             <input className={`${input} flex-1`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="scanner awaiting a part" />
           </label>
           <button type="submit" disabled={!dirty}
             className="label border border-ink bg-paper px-3 py-1.5 !text-ink rounded hover:bg-surface disabled:opacity-50">
-            Apply and re-decide the corridor
+            Save and re-check all crashes
           </button>
         </div>
       </fieldset>
 
-      {offline && <p className="mt-2 text-[12px] text-ink-2">Capability changes need the live API. Offline, the console serves committed fixtures.</p>}
+      {offline && <p className="mt-2 text-[12px] text-ink-2">Editing needs the live server. Offline, the console shows saved sample data.</p>}
       {patch.error && <p role="alert" className="mt-2 text-[12px] text-outside">{patch.error.message}</p>}
 
       {result && (
         <div role="status" className="mt-3 border-t border-rule pt-2">
-          <p className="text-[15px]"><span className="num text-[20px] font-medium">{count(result.incidents_rerouted)}</span> incidents rerouted</p>
+          <p className="text-[15px]"><span className="num text-[20px] font-medium">{count(result.incidents_rerouted)}</span> sample crashes now go to a different hospital</p>
           {result.moved.length > 0 && (
             <ul className="mt-1 max-h-48 columns-1 overflow-auto text-[12px] md:columns-2">
               {result.moved.map((mv) => (

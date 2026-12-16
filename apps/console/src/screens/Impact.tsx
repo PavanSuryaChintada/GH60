@@ -21,8 +21,8 @@ export function ImpactScreen() {
 
   return (
     <div className="print-page p-4 md:p-6">
-      <ScreenTitle sub={<>Both policies over the seeded incident set, computed live against current capability values. <span className="num">{count(i.n_incidents)}</span> incidents, <span className="num">{count(i.n_severe)}</span> severe, <span className="num">{count(i.n_stable)}</span> stable.</>}>
-        Impact
+      <ScreenTitle sub={<><span className="num">{count(i.n_incidents)}</span> sample crashes on this highway: <span className="num">{count(i.n_severe)}</span> serious, <span className="num">{count(i.n_stable)}</span> minor. Worked out live from the hospital data.</>}>
+        Results
       </ScreenTitle>
 
       <section aria-label="Reached care in time" data-tour="ghcr" className="mb-10">
@@ -39,10 +39,10 @@ export function ImpactScreen() {
         {chart === 'changes' && (
           <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
             <AgreementGrid impact={i} />
-            <Section title="Mean time to definitive care, severe" help="meanTime">
+            <Section title="Average time to treatment, serious cases" help="meanTime">
               <dl className="flex flex-wrap gap-x-12 gap-y-3">
                 <div>
-                  <dt className="text-[13px] text-ink-2">Current practice</dt>
+                  <dt className="text-[13px] text-ink-2">Nearest hospital, today</dt>
                   <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[28px] font-medium text-baseline" /></dd>
                 </div>
                 <div>
@@ -54,7 +54,7 @@ export function ImpactScreen() {
           </div>
         )}
         {chart === 'outcomes' && (
-          <Section title="Minutes to definitive care, every severe case" help="outcomes">
+          <Section title="Time to treatment, every serious case" help="outcomes">
             {constants.data && <Histogram rows={severe} golden={constants.data.golden_hour_min} />}
           </Section>
         )}
@@ -65,7 +65,7 @@ export function ImpactScreen() {
           </Section>
         )}
         {chart === 'load' && (
-          <Section title="Where the severe cases land" help="landing">
+          <Section title="Which hospitals get the serious cases" help="landing">
             <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
           </Section>
         )}
@@ -106,7 +106,7 @@ export function SavedFigure({ impact }: { impact: Impact }) {
 function AgreementGrid({ impact }: { impact: Impact }) {
   const severe = impact.rows.filter((r) => r.severe).sort((a, b) => Number(a.agrees) - Number(b.agrees))
   return (
-    <Section title="Where GH60 changes the destination, severe">
+    <Section title="Where GH60 picks a different hospital">
       <div role="img" className="grid max-w-[420px] grid-cols-10 gap-1"
         aria-label={`${count(impact.n_severe)} severe cases. GH60 agrees with current practice in ${count(impact.agreement_n)} and changes the destination in the rest.`}>
         {severe.map((r) => (
@@ -115,12 +115,12 @@ function AgreementGrid({ impact }: { impact: Impact }) {
         ))}
       </div>
       <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
-        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-chosen" />GH60 changes the destination</li>
-        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-baseline/60" />Same as current practice</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-chosen" />GH60 picks a different hospital</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 bg-baseline/60" />Same hospital as today</li>
       </ul>
       <p className="mt-3 text-[14px]">
-        GH60 agrees with current practice in <Num value={count(impact.agreement_n)} /> of <Num value={count(impact.n_severe)} /> severe
-        cases (<Num value={percent(impact.agreement_pct)} unit="%" />). It changes the destination in the rest.
+        GH60 picks the same hospital as today in <Num value={count(impact.agreement_n)} /> of <Num value={count(impact.n_severe)} /> serious
+        cases (<Num value={percent(impact.agreement_pct)} unit="%" />), and a different one in the rest.
       </p>
     </Section>
   )

@@ -19,7 +19,7 @@ export function Staleness({ days, freshness }:
     : `Capability last verified ${count(days)} days ago (${band.word})`
   return (
     <Chip tone={band.tone} icon="clock" title={text}>
-      {days === null ? 'Never checked' : <>Checked <span className="num">{count(days)}</span> days ago</>}
+      {days === null ? 'Info never checked' : <>Info checked <span className="num">{count(days)}</span> days ago</>}
     </Chip>
   )
 }

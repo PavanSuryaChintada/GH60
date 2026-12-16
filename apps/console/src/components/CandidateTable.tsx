@@ -57,7 +57,7 @@ export function CandidateTable({ decision, limit }: { decision: Decision; limit?
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
-                <span>Arrives <Dur v={c.arrival_min} className="text-ink" /></span>
+                <span>Gets there in <Dur v={c.arrival_min} className="text-ink" /></span>
                 <span title={`P(secondary transfer) ${probability(c.p_transfer)}`}>
                   <span className="num text-ink">{chance(c.p_transfer)}</span> chance moved again
                 </span>
@@ -70,7 +70,7 @@ export function CandidateTable({ decision, limit }: { decision: Decision; limit?
       {limit !== undefined && all.length > limit && (
         <button type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}
           className="screen-only mt-3 text-[13px] font-medium underline underline-offset-2">
-          {showAll ? `Show the top ${limit}` : <>Show all <span className="num">{all.length}</span></>}
+          {showAll ? `Show top ${limit}` : <>Show all <span className="num">{all.length}</span> hospitals</>}
         </button>
       )}
     </div>

@@ -141,8 +141,8 @@ export function MethodScreen() {
   const tab = params.get('tab') === 'limits' ? 'limits' : 'method'
   return (
     <div className="p-4 md:p-6">
-      <ScreenTitle sub="The model, every constant, and where it fails. Every word of docs/METHOD.md and docs/LIMITS.md, one row at a time.">
-        Method and limits
+      <ScreenTitle sub="Open a row to read it. Nothing is left out.">
+        How it works, and where it fails
       </ScreenTitle>
       <Tabs id="method-tabs" label="Method and limits" value={tab}
         onChange={(v) => setParams(v === 'limits' ? { tab: v } : {}, { replace: true })}

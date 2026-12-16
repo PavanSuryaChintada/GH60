@@ -21,7 +21,7 @@ describe('CandidateTable', () => {
   it('shows the top three until asked for every destination', () => {
     const { container, getByRole } = render(<CandidateTable decision={demoDecision} limit={3} />)
     expect(container.querySelectorAll('li[data-facility]')).toHaveLength(3)
-    fireEvent.click(getByRole('button', { name: `Show all ${demoDecision.candidates.length}` }))
+    fireEvent.click(getByRole('button', { name: `Show all ${demoDecision.candidates.length} hospitals` }))
     expect(container.querySelectorAll('li[data-facility]')).toHaveLength(demoDecision.candidates.length)
   })
 

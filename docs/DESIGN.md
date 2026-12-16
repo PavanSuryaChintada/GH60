@@ -61,7 +61,7 @@ The entire palette. Do not add to it.
 capability.** A heading is never coloured. A button is never coloured to draw the eye.
 A chart series is never coloured for variety.
 
-**`--chosen` also marks GH60 itself:** its wordmark, its buttons (Open portal, Rank destinations), its
+**`--chosen` also marks GH60 itself:** its wordmark, its buttons (Open portal, Find hospital), its
 numbered steps, and the answer panel, which is GH60's recommendation (4px left edge, 5% tint). Every
 other colour keeps the meaning above.
 
@@ -191,7 +191,7 @@ the model's figure one hover away (a `title`) and in the Why? panel:
 
 Minutes are **floored, never rounded up**: 114.5 is `1h 54m`, 58.1 is `58 min`. The
 comparison line uses the differences of the floored figures, so it always matches them:
-*Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56 min
+*Nearest hospital: CHC Cheepurupalli. 17 min closer, but treatment starts 56 min
 later.* Impact and Method keep one decimal: there the figure is the measurement.
 
 ### Chips

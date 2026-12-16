@@ -30,18 +30,19 @@ export const matchWords = (c: Candidate) =>
   c.missing.length === 0 ? 'Has everything this injury needs'
     : c.capability_match === 0 ? 'Has none of what this injury needs' : 'Has some of what this injury needs'
 
-/** "Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56
- *  min later." In the whole minutes the screen shows. */
+/** "Nearest hospital: CHC Cheepurupalli. 17 min closer, but treatment starts 56 min
+ *  later." In the whole minutes the screen shows. */
 export function NearestLine({ d, className = '' }: { d: Decision; className?: string }) {
   const n = nearest(d)
-  if (n.agrees) return <p className={className}>This is also the nearest hospital that will admit.</p>
-  const diff = (v: number, more: string, less: string) =>
-    v === 0 ? <>at the same time</> : <><span className="num font-semibold">{Math.abs(v)}</span> min {v > 0 ? more : less}</>
+  if (n.agrees) return <p className={className}>This is also the nearest hospital.</p>
+  const fig = (v: number) => <span className="num font-semibold">{Math.abs(v)}</span>
+  const drive = n.sooner > 0 ? <>{fig(n.sooner)} min closer</> : n.sooner < 0 ? <>{fig(n.sooner)} min farther</> : <>Same drive</>
+  const care = n.later > 0 ? <>treatment starts {fig(n.later)} min later</> : n.later < 0 ? <>treatment starts {fig(n.later)} min sooner</> : <>treatment starts at the same time</>
   return (
     <p className={`leading-snug ${className}`}>
-      <span title="Current practice: the nearest facility that will admit, excluding PHCs">Nearest hospital</span> would be{' '}
-      <span className="font-semibold">{n.name}</span>: arrives {diff(n.sooner, 'sooner', 'later')},{' '}
-      <span className={n.later > 0 ? 'text-outside' : ''}>treated {diff(n.later, 'later', 'sooner')}</span>.
+      <span title="Current practice: the nearest facility that will admit, excluding PHCs">Nearest hospital</span>:{' '}
+      <span className="font-semibold">{n.name}</span>. {drive}{n.sooner > 0 && n.later > 0 ? ', but ' : ', and '}
+      <span className={n.later > 0 ? 'text-outside' : ''}>{care}</span>.
     </p>
   )
 }

@@ -25,11 +25,11 @@ describe('capability control', () => {
     renderAt('/corridor')
     // the name also labels a what-if button; take the facility table's row
     const row = (await screen.findAllByText("Maharajah's Institute of Medical Sciences, Nellimarla")).map((e) => e.closest('tr')).find(Boolean)!
-    fireEvent.click(within(row).getByRole('button', { name: 'Change' }))
+    fireEvent.click(within(row).getByRole('button', { name: 'Edit' }))
     fireEvent.click(await screen.findByRole('checkbox', { name: 'CT scanner' }))
-    fireEvent.click(screen.getByRole('button', { name: /apply and re-decide/i }))
+    fireEvent.click(screen.getByRole('button', { name: /save and re-check/i }))
 
-    const status = await screen.findByText('incidents rerouted')
+    const status = await screen.findByText('sample crashes now go to a different hospital')
     expect(status.textContent).toContain('9')
     expect(patches).toEqual([['/api/facilities/mims-nlm/capability', { ct: false, changed_by: 'console' }]])
     expect(screen.queryByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeNull()

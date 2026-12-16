@@ -98,7 +98,7 @@ score.
 
 In the answer panel above the map, the nearest-hospital line, which is the whole argument in one sentence:
 
-> `Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56 min later.`
+> `Nearest hospital: CHC Cheepurupalli. 17 min closer, but treatment starts 56 min later.`
 
 Both deltas are differences of the floored figures on screen. If
 `agrees_with_current_practice` is true, say so plainly instead.

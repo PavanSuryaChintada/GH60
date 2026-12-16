@@ -16,14 +16,14 @@ describe('offline fallback', () => {
     renderAt(`/call?${DEMO_SEARCH}`)
     expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeTruthy()
     expect((await screen.findAllByText(/CHC Cheepurupalli/)).length).toBeGreaterThan(0)
-    expect((await screen.findByRole('region', { name: 'Answer' })).textContent).toMatch(/treated \d+ min later/)
+    expect((await screen.findByRole('region', { name: 'Answer' })).textContent).toMatch(/treatment starts \d+ min later/)
     expect(screen.getByRole('note').textContent).toMatch(/illustrative/i)
   })
 
   it.each([
     ['/incident/INC-015', /Head injury, altered consciousness/],
-    ['/compare/INC-015', /minute by minute/],
-    ['/corridor', /Routing cannot close this gap/],
+    ['/compare/INC-015', /Two trips, side by side/],
+    ['/corridor', /Only a new hospital can/],
     ['/impact', /Golden Hour Compliance Rate/],
     ['/method', /the model/],
     ['/method?tab=limits', /where this fails/],
@@ -40,7 +40,7 @@ describe('offline fallback', () => {
     vi.mocked(fetch).mockImplementation(() => Promise.resolve(stalled as unknown as Response))
     try {
       renderAt(`/call?${DEMO_SEARCH}`)
-      await waitFor(() => expect(screen.getByRole('region', { name: 'Answer' }).textContent).toMatch(/treated \d+ min later/))
+      await waitFor(() => expect(screen.getByRole('region', { name: 'Answer' }).textContent).toMatch(/treatment starts \d+ min later/))
       expect(screen.queryByText(/signal timed out/)).toBeNull()
     } finally {
       vi.mocked(fetch).mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
@@ -53,11 +53,11 @@ describe('offline fallback', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Maharajah's Institute/ }))
     expect(await screen.findByText(/km 34–85, 52 km/)).toBeTruthy()
     expect(screen.queryByText(/in 2 stretches/)).toBeNull()
-    expect(screen.getByText(/With the CT at/).textContent).toMatch(/52 km .* against 33 km .* clear weather, 40 km \(km 40–79\),\s*against 0/s)
+    expect(screen.getByText(/With the CT at/).textContent).toMatch(/52 km .* instead of 33 km .* clear weather: 40 km \(km 40–79\),\s*instead of 0/s)
     // the same property at the north end
     fireEvent.click(screen.getByRole('button', { name: 'RIMS Srikakulam' }))
     expect(await screen.findByText(/With the CT at RIMS Srikakulam/)).toBeTruthy()
-    expect(screen.getByText(/With the CT at/).textContent).toMatch(/64 km .*\(km 0–1, km 5–54 and km 74–85\).* clear weather, 22 km \(km 9–30\)/s)
+    expect(screen.getByText(/With the CT at/).textContent).toMatch(/64 km .*\(km 0–1, km 5–54 and km 74–85\).* clear weather: 22 km \(km 9–30\)/s)
   })
 
   it('says so, rather than inventing figures, for a call that is not in the fixtures', async () => {

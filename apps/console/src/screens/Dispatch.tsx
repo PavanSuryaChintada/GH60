@@ -10,7 +10,10 @@ import { Icon } from '../components/Icons'
 import { MapView } from '../components/MapView'
 import { Staleness } from '../components/Staleness'
 import { TimelineStrip } from '../components/TimelineStrip'
+import { StepNo } from '../components/Site'
 import { Chip, Dur, Label, Missing, Num, WhyButton } from '../components/ui'
+
+const btn = 'inline-flex h-10 items-center border px-4 text-[14px] font-semibold rounded'
 import { callToSearch, searchToCall } from '../lib/case'
 import { chance, count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
@@ -46,7 +49,7 @@ export function Dispatch() {
         {d && r ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex items-center"><Label as="h2" className="!text-[13px] !text-chosen">Send to</Label><HelpTip k="answer" /></div>
+              <div className="flex items-center gap-2"><StepNo n={2} /><h2 className="text-[15px] font-semibold text-chosen">Send the ambulance to</h2><HelpTip k="answer" /></div>
               <CallChips d={d} c={c} />
             </div>
             <p className="mt-2 flex items-start gap-3 font-cond text-[30px] font-semibold leading-[1.1] md:text-[44px]">
@@ -63,25 +66,26 @@ export function Dispatch() {
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
               <NearestLine d={d} className="max-w-[60ch] text-[17px] md:text-[19px]" />
-              <WhyButton open={why} onClick={() => setWhy(!why)} controls="why-panel" data-tour="why" />
+              <WhyButton open={why} onClick={() => setWhy(!why)} controls="why-panel" label="Why this hospital?" data-tour="why" />
             </div>
             {why && <Why d={d} />}
-            <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13px]">
-              <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
-                Compare the two timelines
-              </Link>
+            <div className="screen-only mt-6 flex flex-wrap items-center gap-3">
+              <StepNo n={3} /><span className="text-[15px] font-semibold">Next</span>
               {c.kind === 'incident' && (
-                <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
+                <Link className={`${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`} to={`/prearrival/${c.id}`}>Alert the hospital</Link>
               )}
-              <span className="text-ink-2 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
-            </p>
+              <Link className={`${btn} border-ink bg-paper text-ink hover:bg-surface-2`} to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
+                See both trips
+              </Link>
+              <span className="text-[13px] text-ink-2 xl:ml-auto">GH60 suggests. You decide.</span>
+            </div>
           </div>
         ) : <Missing error={decision.error} />}
         </div>
       </section>
 
       <section aria-label="Intake" className="a-intake panel flex flex-col">
-        <CallForm key={caseKey(c)} current={c} />
+        <CallForm key={`${caseKey(c)}:${d?.incident ? 1 : 0}`} current={c} incident={d?.incident} />
         <IncidentList current={c} />
       </section>
 
@@ -94,7 +98,7 @@ export function Dispatch() {
         {d ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="mb-1 flex items-center border-b border-rule pb-1">
-              <Label>Best destinations</Label><HelpTip k="destinations" />
+              <Label>All hospitals, best first</Label><HelpTip k="destinations" />
             </div>
             <CandidateTable decision={d} limit={3} />
           </div>
@@ -112,12 +116,11 @@ function CallChips({ d, c }: { d: Decision; c: Case }) {
   const night = inc?.night ?? (h !== undefined && (h >= 19 || h < 6))
   return (
     <span className="flex flex-wrap items-center gap-1.5 md:ml-auto">
-      {inc && <Chip>{inc.id}</Chip>}
-      <Chip icon="pin">NH-16 km <span className="num">{km(inc?.corridor_km ?? call?.corridor_km)}</span></Chip>
+      <Chip icon="pin">km <span className="num">{km(inc?.corridor_km ?? call?.corridor_km)}</span></Chip>
       <Chip icon="clock"><span className="num">{hour(h)}</span></Chip>
       {night && <Chip>Night</Chip>}
       {(inc?.rain ?? call?.rain) && <Chip icon="drop">Rain</Chip>}
-      {(inc?.entrapment ?? call?.entrapment) && <Chip>Entrapment</Chip>}
+      {(inc?.entrapment ?? call?.entrapment) && <Chip>Person trapped</Chip>}
       {inc && <Chip>{vehicleLabel(inc.vehicle)}</Chip>}
       <Chip tone="neutral" solid>{d.profile_label}</Chip>
     </span>
@@ -128,14 +131,14 @@ function CallChips({ d, c }: { d: Decision; c: Case }) {
  *  of being moved again, and where the minutes go. */
 function Why({ d }: { d: Decision }) {
   const sides = [
-    { who: 'GH60 pick', side: d.recommendation },
+    { who: "GH60's pick", side: d.recommendation },
     { who: 'Nearest hospital', side: d.baseline },
   ]
   return (
     <div id="why-panel" className="mt-5 grid gap-x-10 gap-y-8 border-t border-rule pt-5 xl:grid-cols-2">
       <div>
         <div className="mb-2 flex items-center border-b border-rule pb-1">
-          <Label as="h3">What this injury needs, and who has it</Label><HelpTip k="caseDetail" />
+          <Label as="h3">What this injury needs</Label><HelpTip k="caseDetail" />
         </div>
         <ul className="space-y-3">
           {sides.map(({ who, side }) => (
@@ -147,17 +150,17 @@ function Why({ d }: { d: Decision }) {
               </div>
               <div className="mt-1 text-[14px] text-ink-2" title={`P(secondary transfer) ${probability(side.p_transfer)}`}>
                 <span className="num text-ink">{chance(side.p_transfer)}</span> chance this patient gets moved again.
-                Expected time to definitive care <Num value={minutes(side.expected_definitive_min)} unit="min" />.
+                Treatment expected at <Num value={minutes(side.expected_definitive_min)} unit="min" />.
               </div>
             </li>
           ))}
         </ul>
         <p className="mt-3 text-[13px] text-ink-2">
-          Derived from what the caller describes, not a diagnosis. Confidence <span className="num text-ink">{probability(d.confidence)}</span>.
+          Based on what the caller said. Not a diagnosis. Confidence <span className="num text-ink">{probability(d.confidence)}</span>.
         </p>
       </div>
       <div>
-        <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h3">Where the minutes go</Label><HelpTip k="timeline" /></div>
+        <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h3">Time, step by step</Label><HelpTip k="timeline" /></div>
         <TimelineStrip decision={d} />
       </div>
     </div>
@@ -200,10 +203,13 @@ function mapLayers(d: Decision, anchors: Anchor[], facs: Facility[], c: Case): M
 
 // -------------------------------------------------------------------- intake
 
-export function CallForm({ current }: { current: Case }) {
+export function CallForm({ current, incident }: { current: Case; incident?: Incident }) {
   const navigate = useNavigate()
   const profiles = useProfiles()
-  const [f, setF] = useState<Call>(current.kind === 'call' ? current.call : searchToCall(new URLSearchParams()))
+  // a picked sample crash fills the form, so the form always describes what is on screen
+  const [f, setF] = useState<Call>(current.kind === 'call' ? current.call
+    : incident ? { corridor_km: incident.corridor_km, hour: incident.hour, profile: incident.profile, rain: incident.rain, entrapment: incident.entrapment }
+    : searchToCall(new URLSearchParams()))
   const set = (patch: Partial<Call>) => setF({ ...f, ...patch })
 
   const submit = (e: FormEvent) => {
@@ -214,26 +220,26 @@ export function CallForm({ current }: { current: Case }) {
   const input = 'w-full border border-rule-strong bg-paper px-2 py-1.5 text-[13px] text-ink rounded hover:border-ink-2'
   return (
     <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 px-4 pb-4 pt-3">
-      <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h2">New call</Label><HelpTip k="newCall" /></div>
+      <div className="mb-3 flex items-center gap-2"><StepNo n={1} /><h2 className="text-[15px] font-semibold">Enter the crash</h2><HelpTip k="newCall" /></div>
       <div className="grid grid-cols-[76px_92px_minmax(0,1fr)] gap-2 text-[12px] text-ink-2">
-        <label className="flex flex-col gap-0.5">Corridor km
+        <label className="flex flex-col gap-0.5">Where (km)
           <input className={`num ${input}`} type="number" min={0} max={110} step={0.1} required
             value={f.corridor_km} onChange={(e) => set({ corridor_km: Number(e.target.value) })} />
         </label>
-        <label className="flex flex-col gap-0.5">Hour of call
+        <label className="flex flex-col gap-0.5">Time
           <select className={`num ${input}`} value={f.hour} onChange={(e) => set({ hour: Number(e.target.value) })}>
             {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hour(h)}</option>)}
           </select>
         </label>
         <div className="flex flex-col justify-end gap-0.5 pb-0.5">
           <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={f.rain} onChange={(e) => set({ rain: e.target.checked })} /> Rain
+            <input type="checkbox" checked={f.rain} onChange={(e) => set({ rain: e.target.checked })} /> Raining
           </label>
           <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={f.entrapment} onChange={(e) => set({ entrapment: e.target.checked })} /> Entrapment
+            <input type="checkbox" checked={f.entrapment} onChange={(e) => set({ entrapment: e.target.checked })} /> Person trapped
           </label>
         </div>
-        <label className="col-span-3 flex flex-col gap-0.5">Caller describes
+        <label className="col-span-3 flex flex-col gap-0.5">Injury
           <select className={input} value={f.profile} onChange={(e) => set({ profile: e.target.value })}>
             {Object.entries(profiles.data ?? { [f.profile]: { label: f.profile } }).map(([k, p]) => (
               <option key={k} value={k}>{p.label}</option>
@@ -241,7 +247,7 @@ export function CallForm({ current }: { current: Case }) {
           </select>
         </label>
         <button type="submit" className="label col-span-3 border border-chosen bg-chosen py-2 !text-paper rounded hover:border-ink hover:bg-ink">
-          Rank destinations
+          Find hospital
         </button>
       </div>
     </form>
@@ -274,12 +280,12 @@ function IncidentList({ current }: { current: Case }) {
   return (
     <div className="screen-only flex flex-1 flex-col">
       <div className="mx-4 flex items-center border-b border-rule pb-1">
-        <Label as="h2">Seeded incidents</Label><HelpTip k="incidents" />
-        <span className="num ml-auto text-[10px] text-ink-2">n = {count(list.length)}</span>
+        <h2 className="text-[14px] font-semibold">Or pick a sample crash</h2><HelpTip k="incidents" />
+        <span className="ml-auto text-[12px] text-ink-2"><span className="num">{count(list.length)}</span> crashes</span>
       </div>
       <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 bg-surface-2 px-4 py-0.5" aria-hidden>
-        <span className="label">ID</span><span className="label text-right">km</span>
-        <span className="label text-right">Hour</span><span /><span className="label">Injury</span>
+        <span className="label">Crash</span><span className="label text-right">km</span>
+        <span className="label text-right">Time</span><span /><span className="label">Type</span>
       </div>
       <div className="px-4"><Missing error={incidents.error} /></div>
       <ul role="listbox" aria-label="Seeded incidents" className="max-h-[320px] min-h-[120px] flex-1 overflow-auto md:basis-0 md:max-h-none md:min-h-[320px] xl:min-h-[120px]">
@@ -292,7 +298,7 @@ function IncidentList({ current }: { current: Case }) {
             tabIndex={i === focusable ? 0 : -1}
             onClick={() => navigate(`/incident/${inc.id}`)}
             onKeyDown={(e) => onKey(e, i)}
-            aria-label={`${inc.id}, km ${km(inc.corridor_km)}, ${hour(inc.hour)}${inc.rain ? ', rain' : ''}, ${inc.severe ? 'severe' : 'stable'}, ${inc.profile_label}`}
+            aria-label={`${inc.id}, km ${km(inc.corridor_km)}, ${hour(inc.hour)}${inc.rain ? ', rain' : ''}, ${inc.severe ? 'serious' : 'minor'}, ${inc.profile_label}`}
             className={`grid cursor-default grid-cols-[64px_44px_44px_1fr_44px] items-center gap-x-1 border-l-2 px-4 py-0.5 pl-[14px] text-[12px] ${
               i === sel ? 'border-l-ink bg-surface-2' : 'border-l-transparent hover:bg-surface-2'}`}
           >
@@ -300,7 +306,7 @@ function IncidentList({ current }: { current: Case }) {
             <span className="num text-right">{km(inc.corridor_km)}</span>
             <span className="num text-right">{hour(inc.hour)}</span>
             <span className="pl-1 text-[11px] text-ink-2">{inc.rain ? 'rain' : ''}</span>
-            <span className={inc.severe ? 'text-ink' : 'text-ink-2'}>{inc.severe ? 'severe' : 'stable'}</span>
+            <span className={inc.severe ? 'text-ink' : 'text-ink-2'}>{inc.severe ? 'Serious' : 'Minor'}</span>
           </li>
         ))}
       </ul>
