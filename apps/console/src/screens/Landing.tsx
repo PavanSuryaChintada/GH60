@@ -2,7 +2,7 @@ import { DEMO_CALL } from '../api/client'
 import { useCoverage, useDecision, useFacilities, useImpact, useSensitivity } from '../api/hooks'
 import type { Coverage } from '../api/types'
 import { DemoBars } from '../components/Answer'
-import { Group, Section, SiteFooter, SiteHeader, StepNo, link, outline, solid, wrap } from '../components/Site'
+import { Group, REPO, Section, SiteFooter, SiteHeader, StepNo, link, outline, solid, wrap } from '../components/Site'
 import { TimelineStrip } from '../components/TimelineStrip'
 import { Label, Missing, Num } from '../components/ui'
 import { count, hour, km, minutes, percent, share } from '../lib/format'
@@ -34,6 +34,44 @@ const DEPLOYMENT = [
   { title: 'Where the data comes from', body: 'The MoRTH cashless-treatment scheme already keeps an empanelled-hospital list keyed to Health Facility Registry IDs, with Ayushman Bharat PM-JAY hospitals deemed empanelled. GH60 reads that list rather than inventing one.' },
 ]
 
+// How 108 works today, from public sources (SOURCES below). No figures: only the flow.
+const TODAY = [
+  { title: 'You dial 108', body: "The call is free. It goes to the state's 108 Emergency Response Centre: one call centre for the whole state, run for the state government by a contracted operator. Not a hospital, not the police." },
+  { title: 'A call-taker answers', body: 'Usually called the Emergency Response Officer. They ask what happened, where, how many are hurt, and whether the person is conscious and breathing. They type it in, and the caller\'s location shows on a map.' },
+  { title: 'A dispatch officer sends the ambulance', body: 'They see every ambulance on a GPS map and give the job to the nearest free one.' },
+  { title: 'The crew goes', body: 'An emergency medical technician (EMT) and a driver reach the crash, give first aid and load the patient.' },
+  { title: 'The patient goes to a nearby hospital', body: 'Usually the nearest one that will admit. Whether it can treat this injury at this hour is not part of that choice, so the patient is often stabilised and moved again, and the golden hour is gone.', gap: true },
+]
+
+const ROLES = [
+  { real: 'Call-taker and dispatch officer at the 108 centre', account: '108 dispatcher', does: 'Enter the crash is what the call-taker types today. GH60 adds one thing: which hospital to send to, and why. Send ambulance here is still the dispatcher\'s decision.' },
+  { real: 'EMT and driver in the ambulance', account: 'Ambulance crew', does: 'Sees where to pick up and where to drive. Presses Patient handed over.' },
+  { real: 'Emergency department of the receiving hospital', account: 'Hospital', does: 'Gets the alert before the patient arrives. Presses We are ready. Keeps its own CT and ICU information current.' },
+  { real: 'District or state health department, which pays for 108', account: 'Health department', does: 'Watches results, highway gaps and the log of every send.' },
+]
+
+const ASKED = [
+  { q: 'Who handles the 108 account?', a: "The dispatch officer at the state's 108 Emergency Response Centre, the same person who assigns ambulances today. GH60 tells them which hospital." },
+  { q: 'Who takes the call?', a: 'The 108 call-taker, as today. GH60 does not change that.' },
+  { q: 'Where does the injury information come from?', a: 'From what the caller describes, which the call-taker already records. GH60 turns it into what the injury needs. It is not a diagnosis.' },
+  { q: 'Do ambulances need new equipment?', a: 'No. They already have GPS and a device that receives jobs. The destination arrives there.' },
+  { q: 'Who would adopt it?', a: 'The state health department, which contracts and pays for the 108 service.' },
+  { q: 'Who chooses the hospital today?', a: 'Mostly whoever is on the call or the crew, by distance and habit. Nothing checks whether that hospital can treat the injury at that hour. That is the gap GH60 fills.' },
+]
+
+const SOURCES = [
+  { label: 'Evaluation Report, 108 Scheme (EMRI) in Andhra Pradesh, NHSRC', href: 'https://www.nhsrcindia.org/sites/default/files/2021-02/Evaluation_Report_108_Scheme_EMRI_in_Andhra_Pradesh.pdf' },
+  { label: 'Andhra Pradesh tender for 108, 104 and the Emergency Response Centre, APMSIDC', href: 'https://apmsidc.ap.nic.in/wingshtml/ftp/T%20No%206%201%20RFP%20for%20108%20104%20and%20ERC%20under%20QCBS%20Model.pdf' },
+  { label: '108 tender, AP Commissionerate of Family Welfare', href: 'https://cfw.ap.nic.in/pdf/108%20RFP-%20final%20version.pdf' },
+  { label: '108 emergency response service, Vikaspedia (Government of India)', href: 'https://en.vikaspedia.in/viewcontent/health/first-aid/108-emergency-response-service' },
+  { label: "EMRI: the caller's location on the response centre's map", href: 'https://www.emri.in/?p=18920' },
+  { label: "The operator's account of the 108 flow in Andhra Pradesh, The Hans India", href: 'https://thehansindia.com/business/aurobindo-ems-a-lifeline-for-people-in-medical-emergency-734799' },
+  { label: 'Real-time GPS tracking of 108 ambulances, Deccan Herald', href: 'https://www.deccanherald.com/amp/story/india%2Fkarnataka%2Freal-time-tracking-gives-ambulance-services-faster-route-4016052' },
+  { label: '108 (emergency telephone number), Wikipedia', href: 'https://en.wikipedia.org/wiki/108_(emergency_telephone_number)' },
+  { label: 'Most crash victims reach a first facility within the hour: prospective study, Aligarh (PMC7380813)', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7380813/' },
+  { label: 'Many trauma patients arrive as referrals from another facility: level-1 trauma centre, New Delhi (PMC6557059)', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6557059' },
+]
+
 const LAYERS = [
   { name: 'Browser', tech: 'React 18 · TypeScript · Vite · Tailwind · TanStack Query · MapLibre GL' },
   { name: 'Hosting', tech: 'Vercel services, or Vite and uvicorn locally' },
@@ -57,6 +95,7 @@ export function Landing() {
         <Different />
         <Limits />
         <Architecture />
+        <RealLife />
         <Deployment />
       </main>
       <SiteFooter />
@@ -263,6 +302,105 @@ function Architecture() {
         ))}
       </ol>
       <a href="/architecture" className={`${outline} mt-8`}>Full technical architecture</a>
+    </Section>
+  )
+}
+
+function RealLife() {
+  const ext = { target: '_blank', rel: 'noreferrer' }
+  return (
+    <Section id="real-life" label="Real-life implementation" title="How a 108 call works today, and where GH60 fits." tint
+      lead="GH60 does not replace 108. Nobody new answers the phone: the same people, the same software and the same ambulances, with one better answer about where to drive.">
+      <Group label="When someone dials 108 today">
+        <ol className="grid gap-y-8 md:grid-cols-5 md:gap-x-6">
+          {TODAY.map((s, n) => (
+            <li key={s.title} className={s.gap ? 'border-l-4 border-outside pl-4 md:-ml-4' : ''}>
+              <StepNo n={n + 1} />
+              <h3 className="mt-3 text-[16px] font-semibold">{s.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{s.body}</p>
+              {s.gap && <p className="mt-2 text-[14px] font-semibold text-outside">This is the gap GH60 fills.</p>}
+            </li>
+          ))}
+        </ol>
+      </Group>
+
+      <div className="mt-14">
+        <Group label="Who is who: real life and the GH60 accounts">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] border-collapse text-[14px]">
+              <thead>
+                <tr className="text-left">
+                  <th className="label border-b border-ink py-2 pr-4">In real life</th>
+                  <th className="label border-b border-ink py-2 pr-4">GH60 account</th>
+                  <th className="label border-b border-ink py-2">What it does in the demo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ROLES.map((r) => (
+                  <tr key={r.account}>
+                    <td className="border-b border-rule py-3 pr-4 align-top">{r.real}</td>
+                    <td className="border-b border-rule py-3 pr-4 align-top font-semibold text-chosen">{r.account}</td>
+                    <td className="border-b border-rule py-3 align-top text-ink-2">{r.does}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 max-w-[75ch] text-[15px] leading-relaxed">
+            <span className="font-semibold">How it plugs in:</span> the 108 centre keeps its people, its software and its ambulances.
+            Its software sends GH60 the crash details it already has (where, what time, what the caller said), and GH60 sends back
+            the best hospital with the reason. That is one API call. The dispatcher still decides.
+          </p>
+        </Group>
+      </div>
+
+      <div className="mt-14 grid gap-12 md:grid-cols-2">
+        <Group label="What is real">
+          <ul className="grid gap-2 text-[15px]">
+            <li>The model and its arithmetic, one implementation, tested.</li>
+            <li>The hospital names and the NH-16 corridor.</li>
+            <li>How GH60 plugs into 108: one API call.</li>
+          </ul>
+        </Group>
+        <Group label="What is demo">
+          <ul className="grid gap-2 text-[15px]">
+            <li>The calls are sample crashes, generated from a fixed seed.</li>
+            <li>No real ambulance or hospital is contacted.</li>
+            <li>The accounts exist to show the flow; they are not real security.</li>
+            <li>What each hospital can do is illustrative, not verified.</li>
+          </ul>
+        </Group>
+      </div>
+
+      <div className="mt-14">
+        <Group label="Questions judges ask about 108">
+          <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {ASKED.map((x) => (
+              <div key={x.q}>
+                <dt className="text-[16px] font-semibold">{x.q}</dt>
+                <dd className="mt-1 text-[14px] leading-relaxed text-ink-2">{x.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </Group>
+      </div>
+
+      <div className="mt-14 grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Group label="Sources">
+          <ul className="grid gap-2 text-[14px]">
+            {SOURCES.map((s) => <li key={s.href}><a href={s.href} {...ext} className={link}>{s.label}</a></li>)}
+          </ul>
+          <p className="mt-3 text-[13px] text-ink-2">Job titles and operators differ a little by state and year. The flow is the same everywhere: call-taker, dispatch officer, ambulance crew, hospital.</p>
+        </Group>
+        <Group label="See it live">
+          <ul className="grid gap-2 text-[14px]">
+            <li><a href="/console" className={link}>The console: sign in with a demo account</a></li>
+            <li><a href="/docs" className={link}>The API GH60 would add to the 108 software</a></li>
+            <li><a href="/architecture" className={link}>Full technical architecture</a></li>
+            <li><a href={REPO} {...ext} className={link}>Source code</a></li>
+          </ul>
+        </Group>
+      </div>
     </Section>
   )
 }

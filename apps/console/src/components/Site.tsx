@@ -17,6 +17,7 @@ export const link = 'text-chosen underline underline-offset-2 hover:text-ink'
 const NAV = [
   { href: '/#problem', label: 'Problem' },
   { href: '/#how', label: 'How it works' },
+  { href: '/#real-life', label: 'Real life' },
   { href: '/#results', label: 'Results' },
   { href: '/#limits', label: 'Limits' },
   { href: '/architecture', label: 'Architecture' },
