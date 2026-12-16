@@ -61,6 +61,9 @@ The entire palette. Do not add to it.
 capability.** A heading is never coloured. A button is never coloured to draw the eye.
 A chart series is never coloured for variety.
 
+**Public pages only (`/`, `/architecture`).** `--chosen` also marks GH60 itself there: its wordmark,
+its buttons and its numbered steps. Every other colour keeps the meaning above. The console is unchanged.
+
 The baseline route is grey on purpose. It is not the villain and should not be painted
 red; it is what competent crews do today with the information they have.
 

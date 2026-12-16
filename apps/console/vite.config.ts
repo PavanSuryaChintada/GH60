@@ -15,5 +15,8 @@ export default defineConfig({
     testTimeout: 20000,
     // the on-disk module cache goes stale on Windows after source edits ("failed to find the runner")
     fsModuleCache: false,
+    // shortcut: forks and threads lost the runner on this Windows machine ("reading 'config'") after an
+    // npm install; vmThreads runs the same 32 tests. Revisit if a test relies on cross-realm instanceof.
+    pool: 'vmThreads',
   },
 })

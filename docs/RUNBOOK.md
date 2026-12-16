@@ -25,7 +25,7 @@ python3 -m uvicorn services.api.main:app --port 8000
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 32 passed
+npm test                                                             # expect 33 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run

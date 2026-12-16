@@ -79,18 +79,22 @@ export function GhcrFigures({ impact, sensitivity, help = false, layout = 'stack
     </p>
   )
   if (layout === 'strip') {
-    const fig = (value: string, unit: string, label: ReactNode) => (
+    // the public page's strip: grey current practice, blue GH60, amber stale data
+    const fig = (value: string, unit: string, label: ReactNode, text: string, bar: string) => (
       <div className="flex flex-col-reverse">
         <dt className="label mt-2">{label}</dt>
-        <dd className="whitespace-nowrap"><span className="num text-[40px] font-medium leading-none">{value}</span><span className="ml-1 text-[14px] text-ink-3">{unit}</span></dd>
+        <dd className="whitespace-nowrap">
+          <span aria-hidden className={`mb-3 block h-[3px] w-8 ${bar}`} />
+          <span className={`num text-[40px] font-medium leading-none ${text}`}>{value}</span><span className="ml-1 text-[14px] text-ink-3">{unit}</span>
+        </dd>
       </div>
     )
     return (
       <div data-testid="ghcr">
         <dl className="strip">
-          {fig(base, '%', 'Current practice')}
-          {fig(gh60, '%', 'With GH60')}
-          {fig(staleFig, '%', <>At <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% stale data</>)}
+          {fig(base, '%', 'Current practice', 'text-baseline', 'bg-baseline')}
+          {fig(gh60, '%', 'With GH60', 'text-chosen', 'bg-chosen')}
+          {fig(staleFig, '%', <>At <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% stale data</>, 'text-marginal', 'bg-marginal')}
           {extra}
         </dl>
         {claim}

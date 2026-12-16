@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Call, CapabilityPatch, PatchResult } from './types'
 
-const BASE: string = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
+export const BASE: string = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
 // The console's default call: the demo case from CLAUDE.md. These are INPUTS,
 // not figures. tools/build_console_snapshot.py posts the same call, so the
