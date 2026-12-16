@@ -16,6 +16,8 @@ const PATHS = {
   book: <path d="M12 6v14M4 5h5a3 3 0 0 1 3 3 3 3 0 0 1 3-3h5v13h-5a3 3 0 0 0-3 2 3 3 0 0 0-3-2H4z" />,
   timelines: <path d="M3 8h11M3 16h18M14 5v6M21 13v6" />,
   home: <path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6" />,
+  list: <path d="M9 6h12M9 12h12M9 18h12M4 6h1M4 12h1M4 18h1" />,
+  question: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5V14M12 17v.5" /></>,
   ambulance: <><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8M7.5 8.5v5M5 11h5" /><circle cx="6" cy="18" r="1.5" /><circle cx="17" cy="18" r="1.5" /></>,
 } satisfies Record<string, ReactNode>
 

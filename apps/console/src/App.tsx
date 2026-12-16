@@ -6,7 +6,9 @@ import { Dispatch } from './screens/Dispatch'
 import { Home } from './screens/Home'
 import { ImpactScreen } from './screens/Impact'
 import { MethodScreen } from './screens/Method'
+import { LogScreen } from './screens/Log'
 import { Prearrival, PrearrivalCall, PrearrivalIndex } from './screens/Prearrival'
+import { QuestionsScreen } from './screens/Questions'
 import { DEMO_SEARCH, lastCase } from './lib/case'
 
 export function AppRoutes() {
@@ -27,6 +29,8 @@ export function AppRoutes() {
         <Route path="prearrival" element={<PrearrivalIndex />} />
         <Route path="prearrival/call" element={<PrearrivalCall />} />
         <Route path="prearrival/:id" element={<Prearrival />} />
+        <Route path="log" element={<LogScreen />} />
+        <Route path="questions" element={<QuestionsScreen />} />
         <Route path="*" element={<p className="p-6 text-[13px]">No such screen.</p>} />
       </Route>
     </Routes>

@@ -15,6 +15,7 @@ import { Chip, Dur, Label, Missing, Num, WhyButton } from '../components/ui'
 
 const btn = 'inline-flex h-10 items-center border px-4 text-[14px] font-semibold rounded'
 import { callToSearch, searchToCall } from '../lib/case'
+import { clock, recordSent, sentFor, useSent, waitingCalls } from '../lib/sent'
 import { chance, count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
 
@@ -41,6 +42,22 @@ export function Dispatch() {
 
   const r = d?.recommendation
   const recFacility = facilities.data?.facilities.find((f) => f.id === r?.facility_id)
+
+  // step 3: send, then see it marked sent here, in Calls and in the Log
+  const log = useSent()
+  const incidents = useIncidents()
+  const sent = sentFor(log, caseKey(c))
+  const next = waitingCalls(incidents.data ?? [], log).find((i) => c.kind !== 'incident' || i.id !== c.id)
+  const where = c.kind === 'call' ? c.call : d?.incident
+  const send = () => {
+    if (!d || !r || !where) return
+    recordSent({
+      key: caseKey(c), call: c.kind === 'incident' ? c.id : 'Typed-in call', km: where.corridor_km, hour: where.hour,
+      injury: d.profile_label, facility: r.facility_name, treated_min: r.expected_definitive_min,
+    })
+  }
+  const primary = `${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`
+  const secondary = `${btn} border-ink bg-paper text-ink hover:bg-surface-2`
 
   return (
     <div className="dispatch print-page">
@@ -72,14 +89,25 @@ export function Dispatch() {
             </div>
             {why && <Why d={d} />}
             <div className="screen-only mt-6 flex flex-wrap items-center gap-3">
-              <StepNo n={3} /><span className="text-[15px] font-semibold">Next</span>
-              <Link className={`${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`}
-                to={c.kind === 'incident' ? `/prearrival/${c.id}` : `/prearrival/call?${callToSearch(c.call)}`}>
-                <Icon name="ambulance" size={18} className="mr-2" />Send ambulance here
-              </Link>
-              <Link className={`${btn} border-ink bg-paper text-ink hover:bg-surface-2`} to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
-                See both trips
-              </Link>
+              <StepNo n={3} />
+              {sent ? (
+                <>
+                  <p role="status" className="flex items-center gap-2 text-[15px] font-semibold text-within">
+                    <Icon name="check" size={18} />Ambulance sent to {sent.facility} at <span className="num">{clock(sent.at)}</span>
+                  </p>
+                  <Link className={secondary} to={c.kind === 'incident' ? `/prearrival/${c.id}` : `/prearrival/call?${callToSearch(c.call)}`}>See hospital alert</Link>
+                  {next && <Link className={primary} to={`/incident/${next.id}`}>Next call: <span className="num ml-1">{next.id}</span></Link>}
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={send} className={primary}>
+                    <Icon name="ambulance" size={18} className="mr-2" />Send ambulance here
+                  </button>
+                  <Link className={secondary} to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
+                    See both trips
+                  </Link>
+                </>
+              )}
               <span className="text-[13px] text-ink-2 xl:ml-auto">GH60 suggests. You decide.</span>
             </div>
           </div>
@@ -260,8 +288,10 @@ export function CallForm({ current, incident }: { current: Case; incident?: Inci
 function IncidentList({ current }: { current: Case }) {
   const incidents = useIncidents()
   const navigate = useNavigate()
+  const log = useSent()
   const refs = useRef<(HTMLLIElement | null)[]>([])
   const list = incidents.data ?? []
+  const nSent = list.filter((i) => sentFor(log, i.id)).length
   const sel = current.kind === 'incident' ? list.findIndex((i) => i.id === current.id) : -1
   const focusable = sel >= 0 ? sel : 0
 
@@ -284,11 +314,11 @@ function IncidentList({ current }: { current: Case }) {
     <div className="screen-only flex flex-1 flex-col">
       <div className="mx-4 flex items-center border-b border-rule pb-1">
         <h2 className="text-[14px] font-semibold">Or pick a sample crash</h2><HelpTip k="incidents" />
-        <span className="ml-auto text-[12px] text-ink-2"><span className="num">{count(list.length)}</span> crashes</span>
+        <span className="ml-auto text-[12px] text-ink-2"><span className="num">{count(list.length)}</span> crashes, <span className="num">{count(nSent)}</span> sent</span>
       </div>
-      <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 bg-surface-2 px-4 py-0.5" aria-hidden>
+      <div className="grid grid-cols-[64px_44px_44px_1fr_44px_16px] gap-x-1 bg-surface-2 px-4 py-0.5" aria-hidden>
         <span className="label">Crash</span><span className="label text-right">km</span>
-        <span className="label text-right">Time</span><span /><span className="label">Type</span>
+        <span className="label text-right">Time</span><span /><span className="label">Type</span><span />
       </div>
       <div className="px-4"><Missing error={incidents.error} /></div>
       <ul role="listbox" aria-label="Seeded incidents" className="max-h-[320px] min-h-[120px] flex-1 overflow-auto md:basis-0 md:max-h-none md:min-h-[320px] xl:min-h-[120px]">
@@ -301,8 +331,8 @@ function IncidentList({ current }: { current: Case }) {
             tabIndex={i === focusable ? 0 : -1}
             onClick={() => navigate(`/incident/${inc.id}`)}
             onKeyDown={(e) => onKey(e, i)}
-            aria-label={`${inc.id}, km ${km(inc.corridor_km)}, ${hour(inc.hour)}${inc.rain ? ', rain' : ''}, ${inc.severe ? 'serious' : 'minor'}, ${inc.profile_label}`}
-            className={`grid cursor-default grid-cols-[64px_44px_44px_1fr_44px] items-center gap-x-1 border-l-2 px-4 py-0.5 pl-[14px] text-[12px] ${
+            aria-label={`${inc.id}, km ${km(inc.corridor_km)}, ${hour(inc.hour)}${inc.rain ? ', rain' : ''}, ${inc.severe ? 'serious' : 'minor'}, ${inc.profile_label}${sentFor(log, inc.id) ? ', ambulance sent' : ''}`}
+            className={`grid cursor-default grid-cols-[64px_44px_44px_1fr_44px_16px] items-center gap-x-1 border-l-2 px-4 py-0.5 pl-[14px] text-[12px] ${
               i === sel ? 'border-l-ink bg-surface-2' : 'border-l-transparent hover:bg-surface-2'}`}
           >
             <span className="num">{inc.id}</span>
@@ -310,6 +340,7 @@ function IncidentList({ current }: { current: Case }) {
             <span className="num text-right">{hour(inc.hour)}</span>
             <span className="pl-1 text-[11px] text-ink-2">{inc.rain ? 'rain' : ''}</span>
             <span className={inc.severe ? 'text-ink' : 'text-ink-2'}>{inc.severe ? 'Serious' : 'Minor'}</span>
+            <span>{sentFor(log, inc.id) && <Icon name="check" size={14} className="text-within" />}</span>
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-
 import { useOffline } from '../api/client'
 import { useConstants, useCorridor } from '../api/hooks'
 import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
+import { CallsMenu } from './Calls'
 import { Icon, type IconName } from './Icons'
 import { Tour } from './Tour'
 
@@ -27,11 +28,13 @@ export function Shell() {
 
   const links: { to: string; label: string; icon: IconName; match: string[] }[] = [
     { to: `/call?${DEMO_SEARCH}`, label: 'Send ambulance', icon: 'ambulance', match: ['/call', '/incident'] },
+    { to: '/log', label: 'Log', icon: 'list', match: ['/log'] },
     { to: lastCase.compare, label: 'Compare trips', icon: 'timelines', match: ['/compare'] },
     { to: '/corridor', label: 'Highway gaps', icon: 'road', match: ['/corridor'] },
     { to: '/impact', label: 'Results', icon: 'bars', match: ['/impact'] },
     { to: '/method', label: 'How it works', icon: 'book', match: ['/method'] },
     { to: lastCase.prearrival ?? '/prearrival', label: 'Hospital alert', icon: 'bell', match: ['/prearrival'] },
+    { to: '/questions', label: 'Jury questions', icon: 'question', match: ['/questions'] },
     { to: '/home', label: 'About', icon: 'home', match: ['/home'] },
   ]
 
@@ -48,6 +51,7 @@ export function Shell() {
             className="screen-only label border border-paper/40 px-2.5 py-1 !text-paper rounded hover:bg-paper/10">
             Tour
           </button>
+          <CallsMenu />
         </div>
         {offline && (
           <div role="status" className="label flex items-center border-l-2 border-ink bg-surface-2 px-4 py-2 !text-ink md:py-0">

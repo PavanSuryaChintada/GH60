@@ -28,9 +28,11 @@ describe('Home, answer panel, help and tour', () => {
     await waitFor(() => expect((screen.getByLabelText('Where (km)') as HTMLInputElement).value).toBe('2.8'), T)
   })
 
-  it('Send ambulance here opens the hospital alert, also for a typed-in call', async () => {
+  it('Send ambulance here marks the call sent and leads to the hospital alert, also for a typed-in call', async () => {
     renderAt(`/call?${DEMO_SEARCH}`)
-    fireEvent.click(await screen.findByRole('link', { name: /Send ambulance here/ }, T))
+    fireEvent.click(await screen.findByRole('button', { name: /Send ambulance here/ }, T))
+    expect(screen.getByText(/Ambulance sent to/).textContent).toContain(demoDecision.recommendation.facility_name)
+    fireEvent.click(screen.getByRole('link', { name: 'See hospital alert' }))
     expect(await screen.findByText(`Patient coming to ${demoDecision.recommendation.facility_name}`, undefined, T)).toBeTruthy()
     expect(screen.getByText(/not a diagnosis/)).toBeTruthy()
   })

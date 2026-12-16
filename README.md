@@ -170,7 +170,7 @@ python3 -m uvicorn services.api.main:app --port 8000               # /docs for t
 
 # 2. frontend, second terminal
 cd apps/console && npm install && npm run dev                      # localhost:5173
-npm test                                                           # 46 passed
+npm test                                                           # 49 passed
 ```
 
 `/` is the public page and `/architecture` the technical architecture; *Open portal* opens the console at `/console`, and *Take the tour* opens it with the tour running.
