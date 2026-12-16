@@ -15,7 +15,7 @@ const link = 'text-[14px] font-semibold text-chosen underline underline-offset-2
 /** A sent call as a card: open ones are white, finished ones turn green. */
 function Card({ s, done, children }: { s: Sent; done: boolean; children: ReactNode }) {
   return (
-    <li className={`border p-4 ${done ? 'border-within bg-within/10' : 'border-rule-strong bg-paper'}`}>
+    <li className={`border border-l-4 p-4 ${done ? 'border-within bg-within/10' : 'border-rule-strong border-l-chosen bg-paper'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="num text-[15px] font-semibold">{s.call}</span>
         <Progress s={s} />

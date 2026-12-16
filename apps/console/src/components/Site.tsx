@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useOffline } from '../api/client'
 import { useConstants } from '../api/hooks'
+import { MEANING, type Meaning } from '../lib/colors'
 import { Icon } from './Icons'
 import { Label } from './ui'
 
@@ -66,12 +67,16 @@ export function SiteFooter() {
 }
 
 /** A section: full-width hairline above, a label, one focal heading, an optional lead. */
-export function Section({ id, label, title, lead, tint = false, children }:
-  { id?: string; label: string; title: ReactNode; lead?: ReactNode; tint?: boolean; children: ReactNode }) {
+/** A page section. `tone` colours its top edge and label by what the section is about (the colour key). */
+export function Section({ id, label, title, lead, tint = false, tone, children }:
+  { id?: string; label: string; title: ReactNode; lead?: ReactNode; tint?: boolean; tone?: Meaning; children: ReactNode }) {
+  const m = tone && MEANING[tone]
   return (
-    <section id={id} aria-labelledby={id && `${id}-h`} className={`scroll-mt-16 border-t border-rule ${tint ? 'bg-surface' : ''}`}>
+    <section id={id} aria-labelledby={id && `${id}-h`} className={`scroll-mt-16 ${m ? `border-t-4 ${m.border}` : 'border-t border-rule'} ${tint ? 'bg-surface' : ''}`}>
       <div className={`${wrap} py-16 md:py-20`}>
-        <Label as="div">{label}</Label>
+        <Label as="div" className={`flex items-center gap-2 ${m?.text ?? ''}`}>
+          {m && <span aria-hidden className={`h-2.5 w-2.5 ${m.bg}`} />}{label}
+        </Label>
         <h2 id={id && `${id}-h`} className="mt-3 max-w-[30ch] font-cond text-[28px] font-semibold leading-tight md:text-[32px]">{title}</h2>
         {lead && <p className="mt-3 max-w-[65ch] text-[16px] leading-relaxed text-ink-2">{lead}</p>}
         <div className="mt-10">{children}</div>
@@ -80,21 +85,21 @@ export function Section({ id, label, title, lead, tint = false, children }:
   )
 }
 
-/** A group inside a section: label, hairline under it, content on the page. */
-export function Group({ label, children }: { label: ReactNode; children: ReactNode }) {
+/** A group inside a section: label, hairline under it (in the tone's colour, if it has one), content on the page. */
+export function Group({ label, tone, children }: { label: ReactNode; tone?: Meaning; children: ReactNode }) {
+  const m = tone && MEANING[tone]
   return (
     <div>
-      <div className="mb-4 border-b border-rule pb-1.5"><Label as="h3">{label}</Label></div>
+      <div className={`mb-4 pb-1.5 ${m ? `border-b-2 ${m.border}` : 'border-b border-rule'}`}><Label as="h3">{label}</Label></div>
       {children}
     </div>
   )
 }
 
-/** A step number: the GH60 blue, square. */
-/** A step number; a done step turns green with a tick. */
-export function StepNo({ n, done = false }: { n: number; done?: boolean }) {
+/** A step number, GH60 blue unless a tone says otherwise; a done step turns green with a tick. */
+export function StepNo({ n, done = false, tone = 'chosen' }: { n: number; done?: boolean; tone?: Meaning }) {
   return (
-    <span className={`num inline-flex h-7 w-7 shrink-0 items-center justify-center text-[13px] font-medium text-paper rounded ${done ? 'bg-within' : 'bg-chosen'}`}>
+    <span className={`num inline-flex h-7 w-7 shrink-0 items-center justify-center text-[13px] font-medium text-paper rounded ${done ? 'bg-within' : MEANING[tone].bg}`}>
       {done ? <><Icon name="check" size={16} /><span className="sr-only">Step {n}, done</span></> : n}
     </span>
   )

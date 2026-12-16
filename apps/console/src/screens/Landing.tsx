@@ -2,6 +2,8 @@ import { DEMO_CALL } from '../api/client'
 import { useCoverage, useDecision, useFacilities, useImpact, useSensitivity } from '../api/hooks'
 import type { Coverage } from '../api/types'
 import { DemoBars } from '../components/Answer'
+import { ColourKey } from '../components/ColourKey'
+import { Icon } from '../components/Icons'
 import { Group, REPO, Section, SiteFooter, SiteHeader, StepNo, link, outline, solid, wrap } from '../components/Site'
 import { TimelineStrip } from '../components/TimelineStrip'
 import { Label, Missing, Num } from '../components/ui'
@@ -89,6 +91,9 @@ export function Landing() {
       <SiteHeader />
       <main>
         <Hero />
+        <section aria-label="What the colours mean" className="border-t border-rule">
+          <div className={`${wrap} py-6`}><ColourKey row /></div>
+        </section>
         <Results />
         <Problem />
         <How />
@@ -164,7 +169,7 @@ function Problem() {
   const i = impact.data
   const d = demo.data
   return (
-    <Section id="problem" label="The problem" title="The nearest hospital is often the wrong one.">
+    <Section id="problem" label="The problem" tone="outside" title="The nearest hospital is often the wrong one.">
       <div className="grid gap-12 xl:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         <div className="max-w-[65ch] space-y-4 text-[16px] leading-relaxed text-ink-2">
           <p>
@@ -191,7 +196,7 @@ function Problem() {
 
 function How() {
   return (
-    <Section id="how" label="How it works" title="From the call to the right bay, in five steps." tint
+    <Section id="how" label="How it works" tone="chosen" title="From the call to the right bay, in five steps." tint
       lead="One formula decides: expected time to definitive care = (1 − p) × arrival + p × (arrival + stabilise + transfer + handover), where p is the chance of a secondary transfer.">
       <ol className="grid gap-y-10 md:grid-cols-5 md:gap-x-6">
         {FLOW.map((s, n) => (
@@ -212,7 +217,7 @@ function How() {
 
 function Different() {
   return (
-    <Section label="What's different" title="It chooses the destination, and shows its working.">
+    <Section label="What's different" tone="chosen" title="It chooses the destination, and shows its working.">
       <ul className="grid gap-y-8 md:grid-cols-3 md:gap-x-10">
         {DIFFERENT.map((it) => (
           <li key={it.title} className="border-t-2 border-chosen pt-4">
@@ -234,7 +239,7 @@ function Limits() {
   const mims = facilities.data?.facilities.find((f) => f.id === MIMS)?.name
   const pts = [...(sens.data?.sensitivity ?? [])].sort((a, b) => a.capability_error_rate - b.capability_error_rate)
   return (
-    <Section id="limits" label="Where it fails" title="Routing is not a substitute for a trauma centre." tint>
+    <Section id="limits" label="Where it fails" tone="marginal" title="Routing is not a substitute for a trauma centre." tint>
       <div className="grid gap-12 xl:grid-cols-2">
         <Group label="Golden Hour Compliance Rate as capability records go stale">
           {sens.data ? (
@@ -291,7 +296,7 @@ function Limits() {
 
 function Architecture() {
   return (
-    <Section id="architecture" label="Architecture" title="One model, imported everywhere."
+    <Section id="architecture" label="Architecture" tone="chosen" title="One model, imported everywhere."
       lead="The routing model exists once, in Python. The API imports it, the fixture builder imports it, and both web pages call the API rather than repeating it.">
       <ol className="border-t border-rule">
         {LAYERS.map((l) => (
@@ -309,13 +314,13 @@ function Architecture() {
 function RealLife() {
   const ext = { target: '_blank', rel: 'noreferrer' }
   return (
-    <Section id="real-life" label="Real-life implementation" title="How a 108 call works today, and where GH60 fits." tint
+    <Section id="real-life" label="Real-life implementation" tone="baseline" title="How a 108 call works today, and where GH60 fits." tint
       lead="GH60 does not replace 108. Nobody new answers the phone: the same people, the same software and the same ambulances, with one better answer about where to drive.">
-      <Group label="When someone dials 108 today">
+      <Group label="When someone dials 108 today" tone="baseline">
         <ol className="grid gap-y-8 md:grid-cols-5 md:gap-x-6">
           {TODAY.map((s, n) => (
             <li key={s.title} className={s.gap ? 'border-l-4 border-outside pl-4 md:-ml-4' : ''}>
-              <StepNo n={n + 1} />
+              <StepNo n={n + 1} tone={s.gap ? 'outside' : 'baseline'} />
               <h3 className="mt-3 text-[16px] font-semibold">{s.title}</h3>
               <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{s.body}</p>
               {s.gap && <p className="mt-2 text-[14px] font-semibold text-outside">This is the gap GH60 fills.</p>}
@@ -325,7 +330,7 @@ function RealLife() {
       </Group>
 
       <div className="mt-14">
-        <Group label="Who is who: real life and the GH60 accounts">
+        <Group label="Who is who: real life and the GH60 accounts" tone="chosen">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-[14px]">
               <thead>
@@ -355,25 +360,24 @@ function RealLife() {
       </div>
 
       <div className="mt-14 grid gap-12 md:grid-cols-2">
-        <Group label="What is real">
+        <Group label="What is real" tone="within">
           <ul className="grid gap-2 text-[15px]">
-            <li>The model and its arithmetic, one implementation, tested.</li>
-            <li>The hospital names and the NH-16 corridor.</li>
-            <li>How GH60 plugs into 108: one API call.</li>
+            {['The model and its arithmetic, one implementation, tested.', 'The hospital names and the NH-16 corridor.', 'How GH60 plugs into 108: one API call.'].map((t) => (
+              <li key={t} className="flex items-start gap-2"><Icon name="check" size={18} className="mt-0.5 text-within" />{t}</li>
+            ))}
           </ul>
         </Group>
-        <Group label="What is demo">
+        <Group label="What is demo" tone="marginal">
           <ul className="grid gap-2 text-[15px]">
-            <li>The calls are sample crashes, generated from a fixed seed.</li>
-            <li>No real ambulance or hospital is contacted.</li>
-            <li>The accounts exist to show the flow; they are not real security.</li>
-            <li>What each hospital can do is illustrative, not verified.</li>
+            {['The calls are sample crashes, generated from a fixed seed.', 'No real ambulance or hospital is contacted.', 'The accounts exist to show the flow; they are not real security.', 'What each hospital can do is illustrative, not verified.'].map((t) => (
+              <li key={t} className="flex items-start gap-2"><Icon name="alert" size={18} className="mt-0.5 text-marginal" />{t}</li>
+            ))}
           </ul>
         </Group>
       </div>
 
       <div className="mt-14">
-        <Group label="Questions judges ask about 108">
+        <Group label="Questions judges ask about 108" tone="chosen">
           <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             {ASKED.map((x) => (
               <div key={x.q}>
@@ -407,10 +411,10 @@ function RealLife() {
 
 function Deployment() {
   return (
-    <Section label="Deployment" title="A panel in the dispatch console, not a new system." tint>
+    <Section label="Deployment" tone="chosen" title="A panel in the dispatch console, not a new system." tint>
       <ul className="grid gap-y-8 md:grid-cols-3 md:gap-x-10">
         {DEPLOYMENT.map((it) => (
-          <li key={it.title} className="border-t border-rule-strong pt-4">
+          <li key={it.title} className="border-t-2 border-chosen pt-4">
             <h3 className="text-[17px] font-semibold">{it.title}</h3>
             <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{it.body}</p>
           </li>

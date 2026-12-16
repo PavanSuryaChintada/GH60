@@ -5,6 +5,7 @@ import { useConstants, useCorridor, useFacilities } from '../api/hooks'
 import { HOME, signOut, useAccount, type Role } from '../lib/auth'
 import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
 import { CallsMenu } from './Calls'
+import { ColourKey } from './ColourKey'
 import { Icon, type IconName } from './Icons'
 import { Tour } from './Tour'
 
@@ -91,7 +92,7 @@ export function Shell() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <nav aria-label="Screens" className="screen-only shrink-0 bg-ink md:w-[188px]">
+        <nav aria-label="Screens" className="screen-only shrink-0 bg-ink md:w-[188px] md:overflow-y-auto">
           <div className="label hidden border-t border-paper/10 px-4 pb-1 pt-4 !text-rule-strong md:block">Menu</div>
           {/* phones: one row that scrolls sideways, not a wrapped block of links */}
           <ul className="flex overflow-x-auto md:block md:overflow-visible md:pb-2">
@@ -110,6 +111,7 @@ export function Shell() {
               )
             })}
           </ul>
+          <ColourKey dark className="hidden border-t border-paper/10 px-4 py-4 md:block" />
         </nav>
         <main className="min-h-0 min-w-0 flex-1 overflow-auto">
           <Outlet context={{ startTour: () => setTourStep(0) } satisfies ShellContext} />

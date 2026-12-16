@@ -96,7 +96,7 @@ export function Home() {
               <li key={s.label} className="border-b border-rule">
                 <Link to={s.to} className="group grid grid-cols-[28px_20px_minmax(0,1fr)] items-start gap-x-3 py-3 hover:bg-surface md:grid-cols-[28px_20px_180px_minmax(0,1fr)_auto]">
                   <span className="num flex h-7 w-7 items-center justify-center bg-chosen text-[13px] font-medium text-paper">{n + 1}</span>
-                  <Icon name={s.icon} size={20} className="mt-1 text-ink-2" />
+                  <Icon name={s.icon} size={20} className="mt-1 text-chosen" />
                   <span className="mt-0.5 text-[15px] font-semibold group-hover:underline group-hover:underline-offset-2">{s.label}</span>
                   <span className="col-start-3 text-[13px] leading-snug text-ink-2 md:col-start-auto md:mt-1">{s.line}</span>
                   <span aria-hidden className="mt-1 hidden text-ink-2 group-hover:text-ink md:inline">→</span>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useConstants, useFacilities } from '../api/hooks'
+import { Icon, type IconName } from '../components/Icons'
 import { StepNo } from '../components/Site'
 import { ACCOUNTS, HOME, signIn, useAccount, type Account } from '../lib/auth'
 
@@ -27,6 +28,7 @@ export function Login() {
   }
   const quick = (a: Account) => { signIn(a.user, a.password); go(a) }
   const where = (a: Account) => (a.facility ? facilities?.find((f) => f.id === a.facility)?.name ?? a.facility : null)
+  const icon: Record<Account['role'], IconName> = { dispatcher: 'bell', crew: 'ambulance', hospital: 'hospital', health: 'bars' }
   const input = 'w-full border border-rule-strong bg-paper px-3 py-2 text-[15px] text-ink rounded hover:border-ink-2'
 
   return (
@@ -58,7 +60,10 @@ export function Login() {
               <li key={a.user}>
                 <button type="button" onClick={() => quick(a)} aria-label={`Sign in as ${a.title}${where(a) ? `, ${where(a)}` : ''}`}
                   className="flex h-full w-full flex-col items-start border border-rule-strong p-3 text-left rounded hover:border-chosen hover:bg-chosen/5">
-                  <span className="text-[15px] font-semibold">{a.title}</span>
+                  <span className="flex items-center gap-2 text-[15px] font-semibold">
+                    <span aria-hidden className="flex h-8 w-8 items-center justify-center bg-chosen text-paper rounded"><Icon name={icon[a.role]} size={18} /></span>
+                    {a.title}
+                  </span>
                   {where(a) && <span className="text-[13px] font-medium text-chosen">{where(a)}</span>}
                   <span className="mt-0.5 text-[13px] text-ink-2">{a.does}</span>
                   <span className="mt-2 text-[12px] text-ink-2">User <span className="num text-ink">{a.user}</span> · Password <span className="num text-ink">{a.password}</span></span>

@@ -72,6 +72,23 @@ Components, Chips). Never colour without the words.
 screen in `--paper` with a 3px bar. In print the header falls back to ink on paper. Panels are
 separated by 1px `--rule-strong`.
 
+**The colour key.** Every page carries the same five meanings, in words, beside the colour:
+the public page under the hero, the console at the foot of the screen menu, and Jury questions
+above the list (`components/ColourKey.tsx`, classes in `lib/colors.ts` `MEANING`).
+
+| Colour | Means |
+|---|---|
+| Blue `--chosen` | GH60: its answer and its actions |
+| Grey `--baseline` | Today: the nearest hospital, current practice |
+| Green `--within` | In time, available, done (a sent call's finished steps) |
+| Red `--outside` | Too late, missing, the problem |
+| Amber `--marginal` | Careful: out-of-date data, demo only |
+
+Public-page sections and jury answers take the colour of what they are about, on a 4px edge and
+the small label, never the heading: the problem red, GH60's method and architecture blue, where it
+fails amber, today's 108 process grey (its last step, the wrong hospital, red), what is real green,
+what is demo amber. Each jury answer also says its tag in words.
+
 The baseline route is grey on purpose. It is not the villain and should not be painted
 red; it is what competent crews do today with the information they have.
 
