@@ -21,7 +21,6 @@ export function Home() {
   const demo = useDecision({ kind: 'call', call: DEMO_CALL })
   const impact = useImpact()
   const sens = useSensitivity()
-  // the same order as the tour
   const screens: { label: string; to: string; icon: IconName; line: string }[] = [
     { label: 'Dispatch', to: `/call?${DEMO_SEARCH}`, icon: 'ambulance', line: 'Enter a call. GH60 names the hospital and shows every option, best first.' },
     { label: 'Compare', to: lastCase.compare, icon: 'timelines', line: 'The nearest hospital and the GH60 pick, side by side, minute by minute.' },
@@ -91,7 +90,7 @@ export function Home() {
 
         <div>
           <h2 className="font-cond text-[20px] font-semibold">The six screens</h2>
-          <p className="mt-1 text-[14px] text-ink-2">In the same order as the tour.</p>
+          <p className="mt-1 text-[14px] text-ink-2">The answer first, then the evidence behind it.</p>
           <ol className="mt-4 border-t border-rule">
             {screens.map((s, n) => (
               <li key={s.label} className="border-b border-rule">

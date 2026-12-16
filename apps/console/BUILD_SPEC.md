@@ -42,7 +42,7 @@ never pretend the API is up. Build this now, not later.
 
 Top bar, 48px: `GH60` wordmark, corridor name from `GET /api/corridor`, then the
 persistent provenance banner from `provenance_warning`, and a `Tour` button; a `← GH60` link before the wordmark returns to the public page. Left nav
-rail, 180px, seven links, Home first. Nothing else chrome-like.
+rail, 188px: the six screens, Dispatch first, then Overview. Nothing else chrome-like.
 
 ---
 
@@ -50,15 +50,15 @@ rail, 180px, seven links, Home first. Nothing else chrome-like.
 
 - **Public page — `/`.** Outside the console. Sticky 64px header (wordmark, Problem · How it works · Results · Limits, *Open portal*), hero, the four-figure results strip (26.0 / 84.0 / 52.0 / mean time saved, all from `/api/impact` and `/api/sensitivity`), the problem beside the km 48 timeline, how it works, what is different, where it fails, a short architecture summary, deployment, and a footer with the provenance banner.
 - **Architecture page — `/architecture`.** Every layer with its parts, the tech stack with declared versions, the request flow, all API routes, the tables, resilience and tests, and the pilot path. Static prose, no figures. *Open portal* goes to `/console`; *Take the tour* to `/console?tour=1`, which starts the tour. Old console paths (`/call`, `/corridor`, ...) redirect under `/console`.
-- **Home — `/console`.** The console's start-here page, no cards. Hero: the question, one plain line on what GH60 does, *Open the dispatch console* and *Take the tour*, and beside it the demo call as two bars against the golden hour (every figure from the API). Then the results strip (GHCR with its stale-data figure, mean minutes saved), a *Try your own call* form that opens Dispatch, and the six screens as a numbered list in tour order. The about text lives on the public page at `/`.
+- **Overview — `/console/home`.** The console opens on Dispatch, not here. A start-here page, no cards. Hero: the question, one plain line on what GH60 does, *Open the dispatch console* and *Take the tour*, and beside it the demo call as two bars against the golden hour (every figure from the API). Then the results strip (GHCR with its stale-data figure, mean minutes saved), a *Try your own call* form that opens Dispatch, and the six screens as a numbered list in tour order. The about text lives on the public page at `/`.
 - **Help.** A `?` beside each panel heading opens a plain-language popover (texts in `src/lib/help.ts`, no figures); Escape, an outside click or a second click closes it.
-- **Tour.** The header `Tour` button walks every screen step by step with Back, Next and Close; it starts by itself only from the public page's tour link, and Escape returns focus to the button.
+- **Tour.** The header `Tour` button walks the demo path — the answer, Why?, Compare, the CT switch, Impact, the provenance note — with Back, Next and Close; it starts by itself only from the public page's tour link, and Escape returns focus to the button.
 
 ---
 
 ## 1. Dispatch — `/call` and `/incident/:id`
 
-The console opens on Home (`/console`); its primary button opens this screen on the demo call.
+The console opens here (`/console`), on the demo call already decided. No empty state. The answer is the hero; the evidence waits behind *Why?* (`docs/DESIGN.md` §Operator language).
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -91,21 +91,17 @@ Then the derived block, which must be labelled carefully:
 GH60 solid `--chosen`, current practice dashed `--baseline`, and the onward transfer
 leg dashed `--outside` when `baseline.p_transfer > 0.5`. No animation.
 
-**Decision (right).** The candidate table, `docs/DESIGN.md` §Candidate table. Columns
-`FACILITY · ARRIVE · MATCH · P(XFER) · DEFINITIVE`, sorted by `expected_definitive_min`.
-Top row is the recommendation. Mark the current-practice row with a `--baseline` left
-border.
+**Decision (right).** The best three destinations, then *Show all*, `docs/DESIGN.md`
+§Destinations, sorted by `expected_definitive_min` with the recommendation first. One
+capability chip per required capability, ticked or crossed from `missing` — never a
+score.
 
-`MATCH` renders as a segment bar — one segment per capability in the required set,
-filled or hollow — **not a percentage**. A dispatcher needs to see *which* capability is
-missing. Use the `missing` array for the hollow ones and as the tooltip.
+In the answer panel above the map, the nearest-hospital line, which is the whole argument in one sentence:
 
-In the answer panel above the map, the verdict line, which is the whole argument in one sentence:
+> `Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56 min later.`
 
-> `CHC Cheepurupalli is 17.1 min closer and 56.4 min slower to definitive care.`
-
-Compute the two deltas from the response. If `agrees_with_current_practice` is true,
-say so plainly instead: `GH60 agrees with current practice for this case.`
+Both deltas are differences of the floored figures on screen. If
+`agrees_with_current_practice` is true, say so plainly instead.
 
 **Timeline strip (bottom).** Both policies on a shared minute scale, per
 `docs/DESIGN.md` §Timeline strip, driven by the `timeline` arrays. The 60-minute rule

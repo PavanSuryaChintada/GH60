@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import limitsDoc from '../../../../docs/LIMITS.md?raw'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Decision, Prearrival } from '../api/types'
 import { DEMO_SEARCH } from '../lib/case'
@@ -15,7 +16,7 @@ describe('offline fallback', () => {
     renderAt(`/call?${DEMO_SEARCH}`)
     expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES')).toBeTruthy()
     expect((await screen.findAllByText(/CHC Cheepurupalli/)).length).toBeGreaterThan(0)
-    expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
+    expect((await screen.findByRole('region', { name: 'Answer' })).textContent).toMatch(/treated \d+ min later/)
     expect(screen.getByRole('note').textContent).toMatch(/illustrative/i)
   })
 
@@ -24,9 +25,10 @@ describe('offline fallback', () => {
     ['/compare/INC-015', /minute by minute/],
     ['/corridor', /Routing cannot close this gap/],
     ['/impact', /Golden Hour Compliance Rate/],
-    ['/method', /where this fails/],
+    ['/method', /the model/],
+    ['/method?tab=limits', /where this fails/],
     ['/prearrival/INC-015', /not a diagnosis/],
-    ['/', /Which hospital should this ambulance drive to/],
+    ['/home', /Which hospital should this ambulance drive to/],
   ])('renders %s from fixtures', async (path, text) => {
     renderAt(path)
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)
@@ -38,7 +40,7 @@ describe('offline fallback', () => {
     vi.mocked(fetch).mockImplementation(() => Promise.resolve(stalled as unknown as Response))
     try {
       renderAt(`/call?${DEMO_SEARCH}`)
-      expect(await screen.findByText(/slower to definitive care/)).toBeTruthy()
+      await waitFor(() => expect(screen.getByRole('region', { name: 'Answer' }).textContent).toMatch(/treated \d+ min later/))
       expect(screen.queryByText(/signal timed out/)).toBeNull()
     } finally {
       vi.mocked(fetch).mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')))
@@ -75,10 +77,22 @@ describe('offline fallback', () => {
     expect(screen.queryAllByText('listed here').length).toBe(required.filter((k) => !missing.includes(k as never)).length)
   })
 
-  it('method contents links land on the headings they name', async () => {
+  it('keeps every limit, one row each, under a plain headline', async () => {
+    renderAt('/method?tab=limits')
+    const rows = await screen.findAllByText((_, el) => el?.tagName === 'SUMMARY')
+    expect(rows).toHaveLength(limitsDoc.split(/^## /m).length - 1)
+    expect(rows[0].textContent).toMatch(/Hospital data goes stale.*Stale capability data is the binding constraint/)
+    // the document's words are inside the row, not dropped
+    expect(rows[0].parentElement!.textContent).toContain('A state directory records what a facility is')
+  })
+
+  it('sorts the constants by value', async () => {
     renderAt('/method')
-    const links = await screen.findAllByRole('link', { name: /Stale capability data/ })
-    const target = links[0].getAttribute('href')!.slice(1)
-    expect(document.getElementById(target)?.textContent).toMatch(/Stale capability data/)
+    const sortBy = await screen.findByRole('button', { name: /^Value/ })
+    fireEvent.click(sortBy)
+    const first = (t: string) => parseFloat(t.replace(/^[^\d.-]+/, ''))
+    const values = [...sortBy.closest('table')!.querySelectorAll('tbody tr td:nth-child(2)')].map((td) => first(td.textContent!))
+    expect(values.length).toBeGreaterThan(3)
+    expect(values).toEqual([...values].sort((a, b) => a - b))
   })
 })

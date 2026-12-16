@@ -26,13 +26,13 @@ export function Shell() {
   }, []) // once, on arrival
 
   const links: { to: string; label: string; icon: IconName; match: string[] }[] = [
-    { to: '/', label: 'Home', icon: 'home', match: [] },
     { to: `/call?${DEMO_SEARCH}`, label: 'Dispatch', icon: 'ambulance', match: ['/call', '/incident'] },
     { to: lastCase.compare, label: 'Compare', icon: 'timelines', match: ['/compare'] },
     { to: '/corridor', label: 'Corridor coverage', icon: 'road', match: ['/corridor'] },
     { to: '/impact', label: 'Impact', icon: 'bars', match: ['/impact'] },
     { to: '/method', label: 'Method and limits', icon: 'book', match: ['/method'] },
     { to: lastCase.prearrival ?? '/prearrival', label: 'Pre-arrival', icon: 'bell', match: ['/prearrival'] },
+    { to: '/home', label: 'Overview', icon: 'home', match: ['/home'] },
   ]
 
   return (
@@ -66,7 +66,7 @@ export function Shell() {
           {/* phones: one row that scrolls sideways, not a wrapped block of links */}
           <ul className="flex overflow-x-auto md:block md:overflow-visible md:pb-2">
             {links.map((l) => {
-              const here = (l.to === '/' && pathname === '/') || l.match.some((m) => pathname.startsWith(m))
+              const here = l.match.some((m) => pathname.startsWith(m))
               return (
                 <li key={l.label}>
                   <Link

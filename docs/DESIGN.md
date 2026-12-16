@@ -65,8 +65,8 @@ A chart series is never coloured for variety.
 numbered steps, and the answer panel, which is GH60's recommendation (4px left edge, 5% tint). Every
 other colour keeps the meaning above.
 
-**Status badges** say a status in words on a 10% tint of its meaning colour: *GH60 pick* (`--chosen`),
-*Within / Outside the golden hour* (`--within` / `--outside`). Never colour without the words.
+**Chips** say a status in words: solid where a thing is there, outlined where it is not (see
+Components, Chips). Never colour without the words.
 
 **Console shell.** Header and screen navigation sit on `--ink`, text in `--rule-strong`, the current
 screen in `--paper` with a 3px bar. In print the header falls back to ink on paper. Panels are
@@ -135,19 +135,18 @@ inside dense table cells.
 ┌──────────────────────────────────────────────────────────────────────┐
 │ header 48px — GH60 · corridor · provenance banner                    │
 ├────────────┬─────────────────────────────────────────────────────────┤
-│ intake     │ answer — send the ambulance to · definitive care ·      │
-│ 320px      │ verdict                                                 │
+│ intake     │ SEND TO · the facility, 44px · Treated at · chips        │
+│ 320px      │ Nearest hospital would be …            [ Why? ]          │
 │            ├────────────────────────────────────┬────────────────────┤
-│            │ map                                │ decision           │
-│            │ flex                               │ 380px              │
-│            │                                    │                    │
-├────────────┴────────────────────────────────────┴────────────────────┤
-│ timeline strip 104px — both policies, 60-min line                    │
-└──────────────────────────────────────────────────────────────────────┘
+│            │ map                                │ best destinations  │
+│            │ flex, at least 360px               │ 420px, top three   │
+└────────────┴────────────────────────────────────┴────────────────────┘
 ```
 
-Below 1280px the answer sits above the map and the decision panel moves under the map.
-Below 900px everything stacks, answer first, and the map takes a fixed 320px height. It
+The console opens here, on the demo call. Why? opens the capability comparison and the
+timeline strip inside the answer, and the page grows rather than squeezing the map.
+Below 1280px the destinations sit under the answer and the map under them. Below 900px
+everything stacks: answer, destinations, map (320px), intake. It
 must not break — judges may open this on a laptop at an odd resolution.
 
 ---
@@ -176,21 +175,50 @@ Every facility shows `verified_days_ago` as a small mono figure with a 3-segment
 A capability claim that has not been checked in 203 days must *look* less trustworthy
 than one checked 19 days ago.
 
-### Candidate table (decision panel)
+### Operator language (Dispatch, Compare, Pre-arrival)
 
-Columns, in this order:
+A dispatcher is not reading; they want one answer. These screens speak plainly and keep
+the model's figure one hover away (a `title`) and in the Why? panel:
 
-`FACILITY` · `ARRIVE` · `MATCH` · `P(XFER)` · `DEFINITIVE`
+| Model | On screen |
+|---|---|
+| `p_transfer` 0.95 | 95% chance this patient gets moved again |
+| `capability_match` 0.00 | Has none of what this injury needs |
+| `expected_definitive_min` 114.5 | Treated at 1h 54m |
+| `arrival_min` 41.0 | Arrives 41 min |
+| `within_60` false | Too late / misses the golden hour |
+| GHCR | Reached care in time (GHCR beneath) |
 
-- Sorted by `expected_definitive_min` ascending
-- Top row is the recommendation: 2px `--chosen` left border, `--surface-2` background
-- The current-practice choice is marked with a `—` glyph in a narrow leading column and
-  a `--baseline` left border
-- `DEFINITIVE` cell text is `--within` if ≤ 60, `--marginal` if 60–75, `--outside` above
-- `MATCH` renders as a 7-segment capability bar, one segment per capability in the
-  required set, filled or hollow — not a percentage. A dispatcher needs to see *which*
-  capability is missing, not a score.
-- Row height 34px. No zebra striping. Hairline rules between rows.
+Minutes are **floored, never rounded up**: 114.5 is `1h 54m`, 58.1 is `58 min`. The
+comparison line uses the differences of the floored figures, so it always matches them:
+*Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56 min
+later.* Impact and Method keep one decimal: there the figure is the measurement.
+
+### Chips
+
+24px high, 2px radius, 12px text, always words plus state. Capability: solid `--within`
+with a tick where the facility has it, outlined `--outside` with a cross where it does
+not. Verdict: *In time* / *Too late*. Conditions: *Night*, *Rain*, *Entrapment*.
+Freshness: *Checked 41 days ago*, toned by band (fresh `--within`, ageing `--marginal`,
+stale or never `--outside`).
+
+### Why? and progressive disclosure
+
+Every operator screen shows the answer, then a *Why?* button that opens the evidence.
+Closed by default. Nothing scrolls more than two screen heights: longer content goes in
+tabs (Corridor detail, Impact charts, Method) or accordion rows (each section of
+METHOD.md and LIMITS.md, closed by default, with every word inside).
+
+### Destinations (decision panel)
+
+The top three, best first, then *Show all 13*. One row per facility:
+
+- name, then *Treated at* with its verdict chip on the right
+- *Arrives*, the chance of being moved again, and one capability chip per required
+  capability — a dispatcher sees *which* capability is missing, not a score
+- The recommendation has a 3px `--chosen` left edge on a 5% tint; the nearest hospital
+  (current practice) a `--baseline` edge and a *Nearest* chip
+- Every exact figure is in the row's `aria-label`
 
 ### Timeline strip
 
@@ -210,8 +238,10 @@ GH60     ├─2─┼──resp──┼──scene──┼──────t
   labelled `60` in mono above
 - Arrival at definitive care is a 2px solid tick, `--within` if inside 60, `--outside`
   if not
-- Each segment labelled below in 10px mono with its minutes, only where the segment is
-  wide enough; never truncate a number to fit — drop the label instead
+- Rows labelled in words: *Nearest hospital* and *GH60*
+- Segment minutes are on hover only; the large strip names a segment below it where it
+  fits. The stabilise block is annotated in `--outside`: *50 minutes stuck at a hospital
+  that can't treat them* (its minutes, floored)
 
 ### Map
 
@@ -254,7 +284,7 @@ the API's rows. `--chosen` where GH60 changes the destination, `--baseline` at 6
 where it agrees with current practice. A two-item legend and the sentence with
 `agreement_n` of `n_severe` sit beneath it.
 
-**Policy columns** (compare screen) — one column per policy, header filled
+**Policy columns** (compare screen, inside Why?) — one column per policy, header filled
 `--baseline` (current practice) or `--chosen` (GH60) with white text. Each segment of
 the path is a bar on one minute scale shared by both columns: transport legs in the
 column's colour, stabilise in `--outside`, other segments `--ink-3`.
@@ -277,10 +307,12 @@ badge beside it says the state in words. One switch at a time.
 
 ### Pre-arrival alert
 
-A 2px `--ink` frame with an `--ink` header bar. The ETA is the largest figure on any
-screen. Each required capability gets a tick (`--within`) or cross (`--outside`) from
-the receiving facility's `missing` list in the decision, and the words "listed here" or
-"not listed here": the record says so, not a verification.
+Read across a resuscitation bay: the largest type in the app and four facts only —
+*When* (the ETA in whole minutes, 128px), *Who* (the mechanism, and entrapment),
+*What* (the profile), *Have ready*. Each required capability gets a tick (`--within`) or
+cross (`--outside`) from the receiving facility's `missing` list in the decision, and the
+words "listed here" or "not listed here": the record says so, not a verification. The
+call time, confidence and the caveat sit small beneath.
 
 ---
 
@@ -309,6 +341,6 @@ No easing curves with overshoot, no slide-ins, no stagger.
 ## Print
 
 Build a print stylesheet. Judges print things. On print: drop the map to a static
-corridor diagram, drop navigation, keep the timeline strip and the candidate table,
+corridor diagram, drop navigation, keep the timeline strip and the destinations,
 keep the provenance banner, force all meaning colours to print-safe equivalents, and set
 body to 10pt. One incident per page.

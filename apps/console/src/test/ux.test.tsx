@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { STEPS } from '../components/Tour'
 import { DEMO_SEARCH } from '../lib/case'
 import { minutes, percent } from '../lib/format'
+import { nearest } from '../lib/verdict'
 import { HELP, type Help } from '../lib/help'
 import { demoDecision, impact, sensitivity } from './fixtures'
 import { renderAt } from './render'
@@ -15,8 +16,14 @@ afterEach(cleanup)
 const T = { timeout: 3000 }
 
 describe('Home, answer panel, help and tour', () => {
-  it('Home opens first and leads to dispatch', async () => {
+  it('the console opens on Dispatch with the demo call already decided', async () => {
     renderAt('/')
+    const answer = await screen.findByRole('region', { name: 'Answer' }, T)
+    await within(answer).findByText(demoDecision.recommendation.facility_name, undefined, T)
+  })
+
+  it('Overview leads to dispatch', async () => {
+    renderAt('/home')
     expect(await screen.findByText(/Which hospital should this ambulance drive to/, undefined, T)).toBeTruthy()
     expect(await screen.findByText('OFFLINE — SERVING COMMITTED FIXTURES', undefined, T)).toBeTruthy()
     expect(screen.getAllByRole('note').length).toBe(1)
@@ -37,9 +44,16 @@ describe('Home, answer panel, help and tour', () => {
     renderAt(`/call?${DEMO_SEARCH}`)
     const answer = await screen.findByRole('region', { name: 'Answer' }, T)
     await within(answer).findByText(demoDecision.recommendation.facility_name, undefined, T)
-    expect(answer.querySelector('[data-figure="definitive"]')!.textContent).toContain(minutes(demoDecision.recommendation.expected_definitive_min))
-    expect(within(answer).getByText(/slower to definitive care/)).toBeTruthy()
-    expect(screen.getAllByText(/slower to definitive care/).length).toBe(1)
+    // the operator reads whole minutes; the API's figure is one hover away
+    expect(answer.querySelector('[data-figure="definitive"]')!.getAttribute('title')).toContain(minutes(demoDecision.recommendation.expected_definitive_min))
+    const n = nearest(demoDecision)
+    const line = `arrives ${n.sooner} min sooner, treated ${n.later} min later`
+    expect(answer.textContent).toContain(line)
+    expect(document.body.textContent!.split(line).length - 1).toBe(1)
+    // the evidence waits behind Why?
+    expect(document.getElementById('why-panel')).toBeNull()
+    fireEvent.click(within(answer).getByRole('button', { name: /Why\?/ }))
+    expect(document.getElementById('why-panel')!.textContent).toContain('Has none of what this injury needs')
   })
 
   it('opens a help popover and closes it with Escape or an outside click', async () => {
@@ -71,11 +85,11 @@ describe('Home, answer panel, help and tour', () => {
     fireEvent.click(tour)
     const dlg = await screen.findByRole('dialog', undefined, T)
     expect(dlg.textContent).toContain(`Step 1 of ${STEPS.length}`)
-    expect(dlg.textContent).toContain(HELP.home.body)
+    expect(dlg.textContent).toContain(HELP[STEPS[0].help].body)
     fireEvent.click(within(dlg).getByRole('button', { name: 'Next' }))
-    await within(screen.getByRole('dialog')).findByText(HELP.demoCall.body, undefined, T)
+    await within(screen.getByRole('dialog')).findByText(HELP[STEPS[1].help].body, undefined, T)
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('dialog').textContent).toContain(HELP.home.body)
+    expect(screen.getByRole('dialog').textContent).toContain(HELP[STEPS[0].help].body)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(tour)
@@ -84,7 +98,7 @@ describe('Home, answer panel, help and tour', () => {
   it('starts the tour on arrival from the public page link', async () => {
     renderAt('/?tour=1')
     const dlg = await screen.findByRole('dialog', undefined, T)
-    expect(dlg.textContent).toContain(HELP.home.body)
+    expect(dlg.textContent).toContain(HELP[STEPS[0].help].body)
   })
 
   it('every tour target exists on its route', async () => {

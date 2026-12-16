@@ -2,18 +2,17 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useCorridor, useDecision, useFacilities, useIncidents, useProfiles, type Case } from '../api/hooks'
 import type { Anchor, Call, Decision, Facility, Incident } from '../api/types'
-import { PlainAnswer, VerdictLine } from '../components/Answer'
+import { CapChips, matchWords, NearestLine } from '../components/Answer'
 import { CandidateTable } from '../components/CandidateTable'
 import type { FacilityFill, MapLayers } from '../components/CorridorDiagram'
 import { HelpTip } from '../components/HelpTip'
 import { Icon } from '../components/Icons'
 import { MapView } from '../components/MapView'
-import { RequiredList } from '../components/SegmentBar'
+import { Staleness } from '../components/Staleness'
 import { TimelineStrip } from '../components/TimelineStrip'
-import { Badge, Big, Label, Missing, Num } from '../components/ui'
+import { Chip, Dur, Label, Missing, Num, WhyButton } from '../components/ui'
 import { callToSearch, searchToCall } from '../lib/case'
-import { definitiveTone } from '../lib/colors'
-import { count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
+import { chance, count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
 
 export function useCase(): Case {
@@ -29,63 +28,53 @@ export function Dispatch() {
   const decision = useDecision(c)
   const corridor = useCorridor()
   const facilities = useFacilities()
+  const [why, setWhy] = useState(false)
   const d = decision.data
   const layers = d && corridor.data && facilities.data
     ? mapLayers(d, corridor.data.anchors, facilities.data.facilities, c)
     : { anchors: corridor.data?.anchors ?? [], facilities: [], crash: null, routes: [] }
 
   const r = d?.recommendation
-  const caption = 'text-[12px] text-ink-2'
+  const recFacility = facilities.data?.facilities.find((f) => f.id === r?.facility_id)
 
   return (
     <div className="dispatch print-page">
       {/* the answer comes first in the DOM too, for keyboard and screen-reader users */}
       <section aria-label="Answer" data-tour="answer" className="a-answer panel border-l-4 border-chosen">
         {/* the tint sits on an inner layer: over the panel's white, not the grey grid behind it */}
-        <div className="h-full bg-chosen/5 px-6 pb-3 pt-4">
+        <div className="h-full bg-chosen/5 px-5 py-6 md:px-8 md:py-7">
         {d && r ? (
           <div key={caseKey(c)} className="fade-in">
-            <div className="flex items-center"><Label as="h2">Send the ambulance to</Label><HelpTip k="answer" /></div>
-            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-              <div>
-                <p className="flex items-center gap-2 font-cond text-[26px] font-semibold leading-tight">
-                  <Icon name="hospital" size={22} className="text-chosen" />{r.facility_name}
-                </p>
-                <p className="mt-1.5 flex flex-wrap gap-2">
-                  <Badge tone="chosen">GH60 pick</Badge>
-                  <Badge tone={r.within_60 ? 'within' : 'outside'}>{r.within_60 ? 'Within' : 'Outside'} the golden hour</Badge>
-                </p>
-              </div>
-              <dl className="flex items-end gap-x-6">
-                <div>
-                  <dt className={caption}>Definitive care</dt>
-                  <dd data-figure="definitive">
-                    <Big value={minutes(r.expected_definitive_min)} unit="min" className={TONE_TEXT[definitiveTone(r.expected_definitive_min, d.golden_hour_min)]} />
-                  </dd>
-                </div>
-                <div>
-                  <dt className={caption}>Arrives</dt>
-                  <dd><Num value={minutes(r.arrival_min)} unit="min" className="text-[15px]" /></dd>
-                </div>
-                <div>
-                  <dt className={caption}>Capability match</dt>
-                  <dd><Num value={probability(r.capability_match)} className="text-[15px]" /></dd>
-                </div>
-              </dl>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex items-center"><Label as="h2" className="!text-[13px] !text-chosen">Send to</Label><HelpTip k="answer" /></div>
+              <CallChips d={d} c={c} />
             </div>
-            <PlainAnswer d={d} className="mt-2" />
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 border-t border-rule pt-2">
-              <VerdictLine d={d} />
-              <span className="flex gap-x-4 text-[13px]">
-                <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
-                  Compare the two timelines
-                </Link>
-                {c.kind === 'incident' && (
-                  <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
-                )}
-              </span>
-              <span className="text-[11px] text-ink-2 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
+            <p className="mt-2 flex items-start gap-3 font-cond text-[30px] font-semibold leading-[1.1] md:text-[44px]">
+              <Icon name="hospital" size={36} className="mt-1 hidden text-chosen md:block" />{r.facility_name}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <p data-figure="definitive" title={`Expected time to definitive care: ${minutes(r.expected_definitive_min)} min`}
+                className="text-[22px] leading-none md:text-[28px]">
+                Treated at <Dur v={r.expected_definitive_min} className={`font-semibold ${r.within_60 ? 'text-within' : 'text-outside'}`} />
+                <span className={r.within_60 ? 'text-within' : 'text-outside'}> — {r.within_60 ? 'in time' : 'misses the golden hour'}</span>
+              </p>
+              <CapChips required={d.required_capability} missing={r.missing} />
+              {recFacility && <Staleness days={recFacility.provenance.verified_days_ago} freshness={recFacility.freshness} />}
             </div>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+              <NearestLine d={d} className="max-w-[60ch] text-[17px] md:text-[19px]" />
+              <WhyButton open={why} onClick={() => setWhy(!why)} controls="why-panel" data-tour="why" />
+            </div>
+            {why && <Why d={d} />}
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13px]">
+              <Link className="underline underline-offset-2" to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
+                Compare the two timelines
+              </Link>
+              {c.kind === 'incident' && (
+                <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
+              )}
+              <span className="text-ink-2 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
+            </p>
           </div>
         ) : <Missing error={decision.error} />}
         </div>
@@ -94,9 +83,6 @@ export function Dispatch() {
       <section aria-label="Intake" className="a-intake panel flex flex-col">
         <CallForm key={caseKey(c)} current={c} />
         <IncidentList current={c} />
-        <div key={caseKey(c)} className="fade-in shrink-0 px-4 pb-4 pt-3">
-          {d ? <CaseDetail d={d} c={c} /> : <Missing error={decision.error} />}
-        </div>
       </section>
 
       <section aria-label="Map" data-tour="map" className="a-map panel flex flex-col">
@@ -107,27 +93,76 @@ export function Dispatch() {
       <section aria-label="Decision" data-tour="destinations" className="a-decision panel px-4 pb-4 pt-3">
         {d ? (
           <div key={caseKey(c)} className="fade-in">
-            <div className="mb-2 flex items-center border-b border-rule pb-1">
-              <Label>All destinations</Label><HelpTip k="destinations" />
-              <span className="num ml-auto text-[10px] text-ink-2">n = {count(d.candidates.length)}</span>
+            <div className="mb-1 flex items-center border-b border-rule pb-1">
+              <Label>Best destinations</Label><HelpTip k="destinations" />
             </div>
-            <CandidateTable decision={d} />
-            <p className="mt-2 text-[11px] text-ink-2">
-              Top row: GH60 recommendation. <span aria-hidden>—</span> marks current practice.
-            </p>
+            <CandidateTable decision={d} limit={3} />
           </div>
         ) : <Missing error={decision.error} />}
-      </section>
-
-      <section aria-label="Timeline" data-tour="timeline" className="a-timeline panel flex items-center px-4 py-2">
-        {d && <div key={caseKey(c)} className="fade-in min-w-0 flex-1"><TimelineStrip decision={d} /></div>}
-        <HelpTip k="timeline" />
       </section>
     </div>
   )
 }
 
-const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' }
+/** Where and when the call is, as chips: the facts the answer depends on. */
+function CallChips({ d, c }: { d: Decision; c: Case }) {
+  const inc = d.incident
+  const call = c.kind === 'call' ? c.call : null
+  const h = inc?.hour ?? call?.hour
+  const night = inc?.night ?? (h !== undefined && (h >= 19 || h < 6))
+  return (
+    <span className="flex flex-wrap items-center gap-1.5 md:ml-auto">
+      {inc && <Chip>{inc.id}</Chip>}
+      <Chip icon="pin">NH-16 km <span className="num">{km(inc?.corridor_km ?? call?.corridor_km)}</span></Chip>
+      <Chip icon="clock"><span className="num">{hour(h)}</span></Chip>
+      {night && <Chip>Night</Chip>}
+      {(inc?.rain ?? call?.rain) && <Chip icon="drop">Rain</Chip>}
+      {(inc?.entrapment ?? call?.entrapment) && <Chip>Entrapment</Chip>}
+      {inc && <Chip>{vehicleLabel(inc.vehicle)}</Chip>}
+      <Chip tone="neutral" solid>{d.profile_label}</Chip>
+    </span>
+  )
+}
+
+/** The evidence for the answer: what the injury needs and who has it, the chance
+ *  of being moved again, and where the minutes go. */
+function Why({ d }: { d: Decision }) {
+  const sides = [
+    { who: 'GH60 pick', side: d.recommendation },
+    { who: 'Nearest hospital', side: d.baseline },
+  ]
+  return (
+    <div id="why-panel" className="mt-5 grid gap-x-10 gap-y-8 border-t border-rule pt-5 xl:grid-cols-2">
+      <div>
+        <div className="mb-2 flex items-center border-b border-rule pb-1">
+          <Label as="h3">What this injury needs, and who has it</Label><HelpTip k="caseDetail" />
+        </div>
+        <ul className="space-y-3">
+          {sides.map(({ who, side }) => (
+            <li key={who}>
+              <div className="text-[14px]"><span className="font-semibold">{who}:</span> {side.facility_name}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px]">
+                <CapChips required={d.required_capability} missing={side.missing} />
+                <span>{matchWords(side)}.</span>
+              </div>
+              <div className="mt-1 text-[14px] text-ink-2" title={`P(secondary transfer) ${probability(side.p_transfer)}`}>
+                <span className="num text-ink">{chance(side.p_transfer)}</span> chance this patient gets moved again.
+                Expected time to definitive care <Num value={minutes(side.expected_definitive_min)} unit="min" />.
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px] text-ink-2">
+          Derived from what the caller describes, not a diagnosis. Confidence <span className="num text-ink">{probability(d.confidence)}</span>.
+        </p>
+      </div>
+      <div>
+        <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h3">Where the minutes go</Label><HelpTip k="timeline" /></div>
+        <TimelineStrip decision={d} />
+      </div>
+    </div>
+  )
+}
 
 // -------------------------------------------------------------------- map
 
@@ -270,39 +305,5 @@ function IncidentList({ current }: { current: Case }) {
         ))}
       </ul>
     </div>
-  )
-}
-
-function CaseDetail({ d, c }: { d: Decision; c: Case }) {
-  const inc = d.incident
-  const call = c.kind === 'call' ? c.call : null
-  const kmv = inc?.corridor_km ?? call?.corridor_km
-  const h = inc?.hour ?? call?.hour
-  const rain = inc?.rain ?? call?.rain
-  const entrapment = inc?.entrapment ?? call?.entrapment
-  const night = inc?.night ?? (h !== undefined && (h >= 19 || h < 6))
-  return (
-    <>
-      <div className="mb-1 border-b border-rule pb-1"><Label as="h2">{inc ? inc.id : 'Call'}</Label></div>
-      <dl className="grid grid-cols-[112px_1fr] text-[13px] leading-5">
-        <dt className="text-ink-2">Location</dt><dd>NH-16 km <span className="num">{km(kmv)}</span></dd>
-        <dt className="text-ink-2">Time</dt><dd><span className="num">{hour(h)}</span>{night ? ', night' : ''}</dd>
-        <dt className="text-ink-2">Conditions</dt><dd>{rain ? 'Rain' : 'Dry'}</dd>
-        {inc && <><dt className="text-ink-2">Vehicle</dt><dd>{vehicleLabel(inc.vehicle)}</dd></>}
-        <dt className="text-ink-2">Entrapment</dt><dd>{entrapment ? 'Yes' : 'No'}</dd>
-        <dt className="text-ink-2">Caller describes</dt><dd>{d.profile_label}</dd>
-      </dl>
-
-      <div className="mb-1 mt-4 flex items-center border-b border-rule pb-1">
-        <Label as="h3">Required capability</Label><HelpTip k="caseDetail" />
-        <span className="label ml-auto">Weight</span>
-      </div>
-      <RequiredList required={d.required_capability} />
-      <p className="mt-1 flex justify-between border-t border-rule pt-1 text-[13px]">
-        <span className="label self-center">Confidence</span>
-        <span className="num">{probability(d.confidence)}</span>
-      </p>
-      <p className="text-[12px] text-ink-2">Derived from the call, not a diagnosis.</p>
-    </>
   )
 }

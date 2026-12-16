@@ -21,16 +21,21 @@ export function inline(text: string): ReactNode[] {
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
 const numeric = (c: string) => /^(\*\*)?[-+×~]?\d/.test(c)
 
-export const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** A document cut at its `##` headings: the text before the first one, then one
+ *  item per heading with everything up to the next. */
+export function sections(source: string): { intro: string; items: { title: string; body: string }[] } {
+  const parts = source.replace(/\r\n/g, '\n').split(/^## /m)
+  return {
+    intro: parts[0],
+    items: parts.slice(1).map((p) => {
+      const nl = p.indexOf('\n')
+      return { title: p.slice(0, nl).trim(), body: p.slice(nl + 1) }
+    }),
+  }
+}
 
-/** The `##` headings of a document, for a contents list. */
-export const headings = (source: string) => [...source.matchAll(/^## (.+?)\r?$/gm)].map((m) => m[1].trim())
-
-/** `slots` replaces the first table after a heading with the given node. With
- *  `idPrefix`, each `##` heading gets the id `${idPrefix}-${slug}`; `marker` is set
- *  before each `##` heading. */
-export function Markdown({ source, slots = {}, idPrefix, marker }:
-  { source: string; slots?: Record<string, ReactNode>; idPrefix?: string; marker?: ReactNode }) {
+/** `slots` replaces the first table after a heading with the given node. */
+export function Markdown({ source, slots = {} }: { source: string; slots?: Record<string, ReactNode> }) {
   const lines = source.replace(/\r\n/g, '\n').split('\n')
   const out: ReactNode[] = []
   let pendingSlot: string | null = null
@@ -51,9 +56,7 @@ export function Markdown({ source, slots = {}, idPrefix, marker }:
       pendingSlot = text in slots ? text : null
       if (h[1].length === 1) out.push(<h2 key={k} className="mb-2 font-cond text-[17px] font-semibold leading-snug">{inline(text)}</h2>)
       else if (h[1].length === 2) out.push(
-        <h3 key={k} id={idPrefix && `${idPrefix}-${slug(text)}`} className="mb-1 mt-8 flex scroll-mt-4 items-center gap-2 border-b border-rule pb-1 text-[15px] font-semibold">
-          {marker}<span>{inline(text)}</span>
-        </h3>)
+        <h3 key={k} className="mb-1 mt-8 border-b border-rule pb-1 text-[15px] font-semibold">{inline(text)}</h3>)
       else out.push(<h4 key={k} className="mb-1 mt-3 text-[13px] font-semibold">{inline(text)}</h4>)
       i++
       continue

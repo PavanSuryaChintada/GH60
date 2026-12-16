@@ -79,41 +79,39 @@
     background: rgb(var(--paper));
   }
 
-  /* Dispatch: answer over map | decision, intake on the left, timeline strip
-     underneath. Panels share 1px hairlines rather than floating apart.
-     Below 900px everything stacks, answer first. */
+  /* Dispatch: the answer over map | destinations, intake on the left. Panels share
+     1px hairlines rather than floating apart. Below 900px everything stacks,
+     answer first, then the destinations. */
   .dispatch {
     display: grid;
     gap: 1px;
     background: rgb(var(--rule-strong));
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'answer' 'intake' 'map' 'decision' 'timeline';
+    grid-template-areas: 'answer' 'decision' 'map' 'intake';
   }
   .dispatch > .a-intake { grid-area: intake; }
   .dispatch > .a-answer { grid-area: answer; }
   .dispatch > .a-map { grid-area: map; height: 320px; }
   .dispatch > .a-decision { grid-area: decision; }
-  .dispatch > .a-timeline { grid-area: timeline; }
 }
 
 @media (min-width: 900px) {
   .dispatch {
     grid-template-columns: 320px minmax(0, 1fr);
-    grid-template-areas: 'intake answer' 'intake map' 'intake decision' 'timeline timeline';
+    grid-template-areas: 'intake answer' 'intake decision' 'intake map';
   }
   .dispatch > .a-map { height: 420px; }
 }
 
 @media (min-width: 1280px) {
+  /* fills the window at rest; opening Why? grows the page rather than squeezing the map */
   .dispatch {
-    height: 100%;
-    grid-template-columns: 320px minmax(0, 1fr) 380px;
-    grid-template-rows: auto minmax(0, 1fr) 104px;
-    grid-template-areas: 'intake answer answer' 'intake map decision' 'timeline timeline timeline';
+    min-height: 100%;
+    grid-template-columns: 320px minmax(0, 1fr) 420px;
+    grid-template-rows: auto minmax(360px, 1fr);
+    grid-template-areas: 'intake answer answer' 'intake map decision';
   }
-  .dispatch > .a-map { height: auto; min-height: 0; }
-  .dispatch > .a-intake,
-  .dispatch > .a-decision { min-height: 0; overflow: auto; }
+  .dispatch > .a-map { height: auto; }
 }
 
 /* Figure strip: 1px rules between cells, no outer border; 2×2 below 900px. */

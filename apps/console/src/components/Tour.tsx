@@ -9,21 +9,14 @@ type Step = { to: string | null; target: string; help: HelpKey }
 const D = `/call?${DEMO_SEARCH}`
 
 /** `to: null` stays on the current route. */
+// The demo path, and nothing else: the answer, why, the two timelines, the CT
+// switch, the three numbers, and the honesty note. Under ninety seconds.
 export const STEPS: Step[] = [
-  { to: '/', target: 'home-intro', help: 'home' },
-  { to: '/', target: 'demo-call', help: 'demoCall' },
-  { to: D, target: 'call-form', help: 'newCall' },
   { to: D, target: 'answer', help: 'answer' },
-  { to: D, target: 'destinations', help: 'destinations' },
-  { to: D, target: 'map', help: 'map' },
-  { to: D, target: 'timeline', help: 'timeline' },
+  { to: D, target: 'why', help: 'why' },
   { to: `/compare/call?${DEMO_SEARCH}`, target: 'compare', help: 'compare' },
-  { to: '/corridor?condition=rain', target: 'corridor-band', help: 'corridorBand' },
   { to: '/corridor?condition=rain', target: 'what-if', help: 'whatIf' },
-  { to: '/corridor?condition=rain', target: 'capability', help: 'capabilityControl' },
   { to: '/impact', target: 'ghcr', help: 'ghcr' },
-  { to: '/method', target: 'limits', help: 'limits' },
-  { to: '/prearrival', target: 'prearrival', help: 'prearrival' },
   { to: null, target: 'provenance', help: 'provenance' },
 ]
 

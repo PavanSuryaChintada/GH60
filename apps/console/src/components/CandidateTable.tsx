@@ -1,10 +1,8 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useState } from 'react'
 import type { Candidate, Decision } from '../api/types'
-import { definitiveTone } from '../lib/colors'
-import { capabilityLabel, minutes, probability } from '../lib/format'
-import { SegmentBar } from './SegmentBar'
-
-const TONE_TEXT = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' } as Record<string, string>
+import { capabilityLabel, chance, minutes, probability } from '../lib/format'
+import { CapChips, VerdictChip } from './Answer'
+import { Chip, Dur } from './ui'
 
 /** The recommendation first, then every other candidate by expected time to
  *  definitive care. For severe cases that is simply the API's order; for stable
@@ -17,60 +15,27 @@ export function orderCandidates(d: Decision): Candidate[] {
   return rec ? [rec, ...rest] : rest
 }
 
-export function CandidateTable({ decision }: { decision: Decision }) {
-  const rows = orderCandidates(decision)
-  const [active, setActive] = useState(0)
-  const refs = useRef<(HTMLTableRowElement | null)[]>([])
-
-  const move = (e: KeyboardEvent, i: number) => {
-    const next = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1
-      : e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : null
-    if (next === null) return
-    e.preventDefault()
-    const n = Math.max(0, Math.min(rows.length - 1, next))
-    setActive(n)
-    refs.current[n]?.focus()
-  }
-
+/** Every destination, best first, in plain words. With `limit`, the first few and
+ *  a control to show the rest. */
+export function CandidateTable({ decision, limit }: { decision: Decision; limit?: number }) {
+  const all = orderCandidates(decision)
+  const [showAll, setShowAll] = useState(false)
+  const rows = limit && !showAll ? all.slice(0, limit) : all
   return (
-    <table className="w-full table-fixed border-collapse text-[13px]">
-      <caption className="sr-only">
-        Candidate destinations, GH60 recommendation first, then by expected time to definitive care
-      </caption>
-      <colgroup>
-        <col className="w-3" />
-        <col />
-        <col className="w-[44px]" />
-        <col className="w-[56px]" />
-        <col className="w-[50px]" />
-        <col className="w-[68px]" />
-      </colgroup>
-      <thead>
-        <tr className="bg-surface-2 text-left">
-          <th scope="col"><span className="sr-only">Current practice</span></th>
-          <th scope="col" className="label px-1 py-1.5 !tracking-normal">Facility</th>
-          <th scope="col" className="label px-1 py-1.5 text-right !tracking-normal">Arrive</th>
-          <th scope="col" className="label px-1 py-1.5 !tracking-normal">Match</th>
-          <th scope="col" className="label px-1 py-1.5 text-right !tracking-normal">P(xfer)</th>
-          <th scope="col" className="label px-1 py-1.5 text-right !tracking-normal">Definitive</th>
-        </tr>
-      </thead>
-      <tbody>
+    <div>
+      <ol aria-label="Destinations, GH60 recommendation first, then by expected time to definitive care">
         {rows.map((c, i) => {
           const isRec = i === 0 && c.facility_id === decision.recommendation.facility_id
           const isBase = c.facility_id === decision.baseline.facility_id
-          const border = isRec ? 'border-l-2 border-l-chosen bg-surface-2'
-            : isBase ? 'border-l-2 border-l-baseline' : 'border-l-2 border-l-transparent'
+          const edge = isRec ? 'border-l-chosen bg-chosen/5' : isBase ? 'border-l-baseline' : 'border-l-transparent'
           const missing = c.missing.map(capabilityLabel).join(', ')
+          const within = c.expected_definitive_min <= decision.golden_hour_min
           return (
-            <tr
+            <li
               key={c.facility_id}
-              ref={(el) => { refs.current[i] = el }}
-              tabIndex={i === active ? 0 : -1}
-              onFocus={() => setActive(i)}
-              onKeyDown={(e) => move(e, i)}
               data-facility={c.facility_id}
               data-role={isRec ? 'recommendation' : isBase ? 'baseline' : undefined}
+              data-min={c.expected_definitive_min}
               aria-label={[
                 c.facility_name,
                 isRec ? 'GH60 recommendation' : '',
@@ -80,22 +45,34 @@ export function CandidateTable({ decision }: { decision: Decision }) {
                 `P(secondary transfer) ${probability(c.p_transfer)}`,
                 `definitive care ${minutes(c.expected_definitive_min)} min`,
               ].filter(Boolean).join(', ')}
-              className={`h-[34px] border-b border-rule ${border}`}
+              className={`border-b border-l-[3px] border-b-rule py-2.5 pl-3 pr-1 ${edge}`}
             >
-              <td className="pl-0.5 text-center text-baseline" aria-hidden>{isBase ? '—' : ''}</td>
-              <td className={`px-1 text-[12px] leading-tight ${isRec ? 'font-medium' : ''}`} title={c.facility_name}>
-                <span className="line-clamp-2">{c.facility_name}</span>
-              </td>
-              <td className="num px-1 text-right">{minutes(c.arrival_min)}</td>
-              <td className="px-1"><SegmentBar required={decision.required_capability} missing={c.missing} /></td>
-              <td className="num px-1 text-right text-ink-2">{probability(c.p_transfer)}</td>
-              <td className={`num px-1 text-right font-medium ${TONE_TEXT[definitiveTone(c.expected_definitive_min, decision.golden_hour_min)]}`}>
-                {minutes(c.expected_definitive_min)}
-              </td>
-            </tr>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className={`min-w-0 text-[14px] leading-snug ${isRec ? 'font-semibold' : 'font-medium'}`}>
+                  {c.facility_name}
+                  {isBase && <span className="ml-2 align-middle"><Chip>Nearest</Chip></span>}
+                </span>
+                <span className="inline-flex items-center gap-2 text-[13px]">
+                  Treated at <Dur v={c.expected_definitive_min} className="text-[15px] font-semibold" /><VerdictChip within={within} />
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
+                <span>Arrives <Dur v={c.arrival_min} className="text-ink" /></span>
+                <span title={`P(secondary transfer) ${probability(c.p_transfer)}`}>
+                  <span className="num text-ink">{chance(c.p_transfer)}</span> chance moved again
+                </span>
+                <CapChips required={decision.required_capability} missing={c.missing} />
+              </div>
+            </li>
           )
         })}
-      </tbody>
-    </table>
+      </ol>
+      {limit !== undefined && all.length > limit && (
+        <button type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}
+          className="screen-only mt-3 text-[13px] font-medium underline underline-offset-2">
+          {showAll ? `Show the top ${limit}` : <>Show all <span className="num">{all.length}</span></>}
+        </button>
+      )}
+    </div>
   )
 }

@@ -1,8 +1,9 @@
 import { useConstants, useFacilities, useImpact, useSensitivity } from '../api/hooks'
 import type { ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { Facility, Impact, Sensitivity } from '../api/types'
 import { HelpTip } from '../components/HelpTip'
-import { Big, Label, Missing, Num, ScreenTitle, Section, useWidth } from '../components/ui'
+import { Big, Label, Missing, Num, ScreenTitle, Section, Tabs, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { count, minutes, percent, share } from '../lib/format'
 
@@ -11,9 +12,12 @@ export function ImpactScreen() {
   const sens = useSensitivity()
   const facilities = useFacilities()
   const constants = useConstants()
+  const [params, setParams] = useSearchParams()
   const i = impact.data
   if (!i) return <div className="p-6"><Missing error={impact.error} /></div>
   const severe = i.rows.filter((r) => r.severe)
+
+  const chart = TABS.some((t) => t.id === params.get('chart')) ? params.get('chart') as Chart : 'changes'
 
   return (
     <div className="print-page p-4 md:p-6">
@@ -21,45 +25,63 @@ export function ImpactScreen() {
         Impact
       </ScreenTitle>
 
-      <Section title="Golden Hour Compliance Rate, severe" help="ghcr" data-tour="ghcr" className="mb-10">
-        <div className="pt-3"><GhcrFigures impact={i} sensitivity={sens.data} layout="strip" extra={<SavedFigure impact={i} />} /></div>
-      </Section>
-
-      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
-        <Section title="Where GH60 changes the destination, severe">
-          <AgreementGrid impact={i} />
-        </Section>
-        <div>
-          <Section title="Mean time to definitive care, severe" help="meanTime">
-            <dl className="flex flex-wrap gap-x-12 gap-y-3">
-              <div>
-                <dt className="text-[13px] text-ink-2">Current practice</dt>
-                <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[28px] font-medium text-baseline" /></dd>
-              </div>
-              <div>
-                <dt className="text-[13px] text-ink-2">GH60</dt>
-                <dd><Num value={minutes(i.mean_definitive_gh60_min)} unit="min" className="text-[28px] font-medium text-chosen" /></dd>
-              </div>
-            </dl>
-          </Section>
-          <p className="mt-4 border-l-2 border-marginal bg-surface-2 px-3 py-2 text-[13px]">{i.caveat}</p>
+      <section aria-label="Reached care in time" data-tour="ghcr" className="mb-10">
+        <div className="mb-4 border-b border-rule pb-2">
+          <div className="flex items-center"><h2 className="font-cond text-[20px] font-semibold">Reached care in time</h2><HelpTip k="ghcr" /></div>
+          <p className="text-[13px] text-ink-2">Golden Hour Compliance Rate (GHCR), severe cases</p>
         </div>
+        <GhcrFigures impact={i} sensitivity={sens.data} layout="strip" extra={<SavedFigure impact={i} />} />
+      </section>
 
-        <Section title="Outcome distribution, severe" help="outcomes">
-          {constants.data && <Histogram rows={severe} golden={constants.data.golden_hour_min} />}
-        </Section>
-        <Section title="Sensitivity to stale capability data" help="sensitivity">
-          {sens.data ? <SensitivityChart s={sens.data} n={i.n_severe} /> : <Missing error={sens.error} />}
-          {sens.data && <p className="mt-2 text-[13px] text-ink-2">{sens.data.note}</p>}
-        </Section>
-
-        <Section title="Where the severe cases land" help="landing" className="xl:col-span-2">
-          <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
-        </Section>
+      <Tabs id="impact-tabs" label="Impact charts" value={chart} tabs={TABS}
+        onChange={(v) => setParams(v === 'changes' ? {} : { chart: v }, { replace: true })} />
+      <div role="tabpanel" id="impact-tabs-panel" aria-labelledby={`impact-tabs-${chart}`} className="max-w-[1100px] pt-6">
+        {chart === 'changes' && (
+          <div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
+            <AgreementGrid impact={i} />
+            <Section title="Mean time to definitive care, severe" help="meanTime">
+              <dl className="flex flex-wrap gap-x-12 gap-y-3">
+                <div>
+                  <dt className="text-[13px] text-ink-2">Current practice</dt>
+                  <dd><Num value={minutes(i.mean_definitive_baseline_min)} unit="min" className="text-[28px] font-medium text-baseline" /></dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] text-ink-2">GH60</dt>
+                  <dd><Num value={minutes(i.mean_definitive_gh60_min)} unit="min" className="text-[28px] font-medium text-chosen" /></dd>
+                </div>
+              </dl>
+            </Section>
+          </div>
+        )}
+        {chart === 'outcomes' && (
+          <Section title="Minutes to definitive care, every severe case" help="outcomes">
+            {constants.data && <Histogram rows={severe} golden={constants.data.golden_hour_min} />}
+          </Section>
+        )}
+        {chart === 'stale' && (
+          <Section title="Reached care in time, as hospital records go out of date" help="sensitivity">
+            {sens.data ? <SensitivityChart s={sens.data} n={i.n_severe} /> : <Missing error={sens.error} />}
+            {sens.data && <p className="mt-2 text-[13px] text-ink-2">{sens.data.note}</p>}
+          </Section>
+        )}
+        {chart === 'load' && (
+          <Section title="Where the severe cases land" help="landing">
+            <LoadBars impact={i} facilities={facilities.data?.facilities ?? []} />
+          </Section>
+        )}
       </div>
+      <p className="mt-8 max-w-[1100px] border-l-2 border-marginal bg-surface-2 px-3 py-2 text-[13px]">{i.caveat}</p>
     </div>
   )
 }
+
+type Chart = 'changes' | 'outcomes' | 'stale' | 'load'
+const TABS: { id: Chart; label: string }[] = [
+  { id: 'changes', label: 'Where GH60 sends them' },
+  { id: 'outcomes', label: 'Time to treatment' },
+  { id: 'stale', label: 'Out-of-date records' },
+  { id: 'load', label: 'Hospital load' },
+]
 
 /** GHCR for both policies, and directly beneath, GH60 at 30% stale capability
  *  data. The GH60 figure is not rendered without the stale figure: 84% must
@@ -69,7 +91,7 @@ export function ImpactScreen() {
 export function SavedFigure({ impact }: { impact: Impact }) {
   return (
     <div className="flex flex-col-reverse">
-      <dt className="label mt-2">Saved to definitive care, on average</dt>
+      <dt className="label mt-2">Saved to treatment, on average</dt>
       <dd className="whitespace-nowrap">
         <span aria-hidden className="mb-3 block h-[3px] w-8 bg-chosen" />
         <span className="num text-[40px] font-medium leading-none text-chosen">{minutes(impact.mean_time_saved_min)}</span>
@@ -84,7 +106,7 @@ export function SavedFigure({ impact }: { impact: Impact }) {
 function AgreementGrid({ impact }: { impact: Impact }) {
   const severe = impact.rows.filter((r) => r.severe).sort((a, b) => Number(a.agrees) - Number(b.agrees))
   return (
-    <div>
+    <Section title="Where GH60 changes the destination, severe">
       <div role="img" className="grid max-w-[420px] grid-cols-10 gap-1"
         aria-label={`${count(impact.n_severe)} severe cases. GH60 agrees with current practice in ${count(impact.agreement_n)} and changes the destination in the rest.`}>
         {severe.map((r) => (
@@ -100,7 +122,7 @@ function AgreementGrid({ impact }: { impact: Impact }) {
         GH60 agrees with current practice in <Num value={count(impact.agreement_n)} /> of <Num value={count(impact.n_severe)} /> severe
         cases (<Num value={percent(impact.agreement_pct)} unit="%" />). It changes the destination in the rest.
       </p>
-    </div>
+    </Section>
   )
 }
 
@@ -133,9 +155,9 @@ export function GhcrFigures({ impact, sensitivity, help = false, layout = 'stack
     return (
       <div data-testid="ghcr">
         <dl className="strip">
-          {fig(base, '%', 'Current practice', 'text-baseline', 'bg-baseline')}
+          {fig(base, '%', 'Nearest hospital, today', 'text-baseline', 'bg-baseline')}
           {fig(gh60, '%', 'With GH60', 'text-chosen', 'bg-chosen')}
-          {fig(staleFig, '%', <>At <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% stale data</>, 'text-marginal', 'bg-marginal')}
+          {fig(staleFig, '%', <>With GH60, if <span className="num">{stale ? share(stale.capability_error_rate) : '—'}</span>% of hospital records are out of date</>, 'text-marginal', 'bg-marginal')}
           {extra}
         </dl>
         {claim}

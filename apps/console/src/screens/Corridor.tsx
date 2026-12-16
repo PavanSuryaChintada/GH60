@@ -7,7 +7,7 @@ import type { Capability, CapabilityPatch, Coverage, Facility, PatchResult } fro
 import { HelpTip } from '../components/HelpTip'
 import { Staleness } from '../components/Staleness'
 import { Icon } from '../components/Icons'
-import { Badge, Label, Missing, Num, ScreenTitle, Section, useWidth } from '../components/ui'
+import { Chip, Label, Missing, Num, ScreenTitle, Section, Tabs, useWidth } from '../components/ui'
 import { svg } from '../lib/colors'
 import { capabilityLabel, count, hour, km, minutes, share } from '../lib/format'
 
@@ -33,7 +33,14 @@ export function CorridorScreen() {
   const [params, setParams] = useSearchParams()
   const cond: Cond = params.get('condition') === 'clear' ? 'clear' : 'rain'
   const active = WHAT_IFS.find((w) => w === params.get('whatif'))
-  const setView = (c: Cond, w?: string) => setParams(w ? { condition: c, whatif: w } : { condition: c }, { replace: true })
+  // every control keeps the others' state in the URL, so a view can be linked
+  const set = (patch: Record<string, string | undefined>) => {
+    const p = new URLSearchParams(params)
+    Object.entries(patch).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)))
+    setParams(p, { replace: true })
+  }
+  const setView = (c: Cond, w?: string) => set({ condition: c, whatif: w })
+  const tab: 'facilities' | 'profile' = params.get('view') === 'profile' ? 'profile' : 'facilities'
   const seeded = { clear: useCoverage('clear'), rain: useCoverage('rain') }
   const down = { clear: useCoverage('clear', active), rain: useCoverage('rain', active) }
   const { clear, rain } = active ? down : seeded
@@ -55,7 +62,18 @@ export function CorridorScreen() {
         Corridor coverage
       </ScreenTitle>
 
-      <div className="mb-6 flex flex-wrap items-start gap-x-10 gap-y-5">
+      {sel && <Finding coverage={sel} what={active && nameOf(active)} />}
+      <Missing error={clear.error ?? rain.error} />
+
+      {sel && corridor.data && (
+        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand" data-tour="corridor-band" className="mt-6">
+          <Band coverage={sel} facilities={facs} length={length} />
+          <Legend />
+          {active && <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />}
+        </Section>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-start gap-x-12 gap-y-5">
         <div>
           <div className="label mb-1.5">Weather</div>
           <div className="flex items-center">
@@ -86,7 +104,7 @@ export function CorridorScreen() {
                     </span>
                     <span className="group-hover:underline group-hover:underline-offset-2">{nameOf(w)}</span>
                   </button>
-                  <Badge tone={out ? 'outside' : 'within'}>CT {out ? 'out of service' : 'in service'}</Badge>
+                  <Chip tone={out ? 'outside' : 'within'} solid={!out}>CT {out ? 'out of service' : 'in service'}</Chip>
                 </li>
               )
             })}
@@ -94,34 +112,28 @@ export function CorridorScreen() {
         </div>
       </div>
 
-      <Missing error={clear.error ?? rain.error} />
-
-      {sel && corridor.data && (
-        <Section title={<>The corridor, {cond}{active ? ', what-if' : ''}</>} help="corridorBand" data-tour="corridor-band">
-          <GapFigure coverage={sel} />
-          <Band coverage={sel} facilities={facs} length={length} />
-          <Legend />
-          {active
-            ? <WhatIfStatement whatIf={active} name={nameOf(active)} seeded={{ clear: seeded.clear.data, rain: seeded.rain.data }} down={{ clear: down.clear.data, rain: down.rain.data }} />
-            : <GapStatement coverage={sel} />}
-        </Section>
-      )}
-
-      {clear.data && rain.data && (
-        <Section title="Coverage profile" help="coverageProfile" className="mt-8">
-          <CoverageChart clear={clear.data} rain={rain.data} selected={cond} length={length} />
-        </Section>
-      )}
-
-      <Section title="Facilities" help="facilities" aside={<ResetButton />} className="mt-8" data-tour="capability">
-        <p className="mb-3 max-w-[96ch] text-[13px] text-ink-2">
-          <span className="font-medium text-ink">Capability is a parameter.</span><HelpTip k="capabilityControl" />{' '}
-          Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
-          corridor is re-decided against the new values, and the change is written to the audit trail.
-        </p>
-        <FacilityTable facilities={facs} editing={editing} onEdit={setEditing}
-          drawer={(f) => <CapabilityControl key={f.id} facility={f} facilities={facs} />} />
-      </Section>
+      <div className="mt-10">
+        <Tabs id="corridor-tabs" label="Corridor detail" value={tab} onChange={(v) => set({ view: v === 'profile' ? v : undefined })}
+          tabs={[{ id: 'facilities', label: 'Hospitals and their capability' }, { id: 'profile', label: 'Minutes from every kilometre' }]} />
+        <div role="tabpanel" id="corridor-tabs-panel" aria-labelledby={`corridor-tabs-${tab}`} className="pt-4">
+          {tab === 'facilities' ? (
+            <div data-tour="capability">
+              <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                <p className="max-w-[96ch] text-[13px] text-ink-2">
+                  <span className="font-medium text-ink">Capability is a parameter.</span><HelpTip k="capabilityControl" />{' '}
+                  Choose <span className="text-ink">Change</span> on a facility to switch a capability off or on. Every incident on the
+                  corridor is re-decided against the new values, and the change is written to the audit trail.
+                </p>
+                <ResetButton />
+              </div>
+              <FacilityTable facilities={facs} editing={editing} onEdit={setEditing}
+                drawer={(f) => <CapabilityControl key={f.id} facility={f} facilities={facs} />} />
+            </div>
+          ) : clear.data && rain.data && (
+            <div className="flex items-start"><CoverageChart clear={clear.data} rain={rain.data} selected={cond} length={length} /><HelpTip k="coverageProfile" /></div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
@@ -176,16 +188,22 @@ function Band({ coverage, facilities, length }: { coverage: Coverage; facilities
   )
 }
 
-/** The uncovered kilometres, large, so the gap reads before the chart does. */
-function GapFigure({ coverage }: { coverage: Coverage }) {
+/** The finding in one sentence, with the uncovered kilometres large, so it reads
+ *  before the chart does. Every figure is from the API. */
+function Finding({ coverage, what }: { coverage: Coverage; what: string | undefined | false }) {
   const none = coverage.uncovered_km === 0
+  const weather = coverage.condition === 'rain' ? 'In rain' : 'In clear weather'
+  const runs = coverage.uncovered_runs.map(([a, b]) => `km ${a}–${b}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')
   return (
-    <p className="mb-2 mt-3 flex flex-wrap items-baseline gap-x-3">
-      <Num value={count(coverage.uncovered_km)} unit="km" className={`text-[44px] font-medium leading-none ${none ? 'text-within' : 'text-outside'}`} />
-      <span className="text-[15px]">
-        of the corridor with no definitive care inside {minutes(coverage.golden_hour_min).replace(/\.0$/, '')} min, {coverage.condition === 'rain' ? 'in rain' : 'in clear weather'}
-      </span>
-    </p>
+    <div className={`flex flex-wrap items-start gap-x-6 gap-y-2 border-l-4 py-1 pl-4 md:pl-5 ${none ? 'border-within' : 'border-outside'}`}>
+      <Num value={count(coverage.uncovered_km)} unit="km" className={`text-[48px] font-medium leading-none ${none ? 'text-within' : 'text-outside'}`} />
+      <p className="max-w-[64ch] text-[18px] leading-snug md:text-[20px]">
+        {none
+          ? <>{weather}, every kilometre of the corridor has a hospital that can treat this injury in time{what ? `, even with the CT at ${what} out of service` : ''}.</>
+          : <>{weather}{what ? `, while the CT at ${what} is out of service` : ''}, this much of the corridor ({runs}) has no hospital that can treat this injury in time.{' '}
+              <span className="text-ink-2">Routing cannot close this gap; a facility can.</span></>}
+      </p>
+    </div>
   )
 }
 
@@ -199,13 +217,6 @@ function Legend() {
       <li className={item}><span aria-hidden className="h-2 w-2 border-2 border-outside bg-paper" />Capability switched off</li>
     </ul>
   )
-}
-
-function GapStatement({ coverage }: { coverage: Coverage }) {
-  if (!coverage.uncovered_span) {
-    return <p className="mt-1 text-[13px]">Every kilometre is within the golden hour of definitive care in {coverage.condition} conditions.</p>
-  }
-  return <p className="mt-1 text-[13px]">Routing cannot close this gap; a facility can.</p>
 }
 
 type Pair = { clear?: Coverage; rain?: Coverage }

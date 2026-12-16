@@ -53,3 +53,30 @@ export const VEHICLE_LABEL: Record<string, string> = {
 
 export const vehicleLabel = (v: string | null | undefined) =>
   v ? (VEHICLE_LABEL[v] ?? v.replace(/_/g, ' ')) : DASH
+
+// Operator screens (Dispatch, Compare, Pre-arrival) speak in whole minutes and
+// plain words. Floored, never rounded up: 114.5 reads "1h 54m", not "1h 55m". The
+// exact figure stays one hover away, in a title, and in the Why? panel.
+export const wholeMin = (v: number) => Math.floor(v + 1e-9)
+
+/** 58.1 → "58 min", 114.5 → "1h 54m". */
+export function duration(v: number | null | undefined): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return DASH
+  const m = wholeMin(v)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`
+}
+
+/** A 0-1 probability as a whole percentage: 0.95 → "95%". */
+export const chance = (p: number | null | undefined) =>
+  p === null || p === undefined || !Number.isFinite(p) ? DASH : `${Math.round(p * 100)}%`
+
+/** Short names for chips. */
+export const CAPABILITY_SHORT: Record<string, string> = {
+  ct: 'CT',
+  neurosurgery: 'Neuro',
+  orthopaedics: 'Ortho',
+  general_surgery: 'Surgery',
+  blood_bank: 'Blood',
+  icu_ventilated: 'ICU',
+  burns: 'Burns',
+}

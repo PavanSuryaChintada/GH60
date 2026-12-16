@@ -1,22 +1,47 @@
-import type { Decision, Side } from '../api/types'
-import { count, minutes } from '../lib/format'
-import { verdict } from '../lib/verdict'
-import { Num } from './ui'
+import type { Candidate, Decision, RequiredCapability, Side } from '../api/types'
+import { byWeight, CAPABILITY_SHORT, capabilityLabel, count, minutes } from '../lib/format'
+import { nearest, verdict } from '../lib/verdict'
+import { Chip, Num } from './ui'
 
-/** The answer in plain words, for a crew or a first-time viewer. Every figure is
- *  from the decision service; the words around them are fixed. */
-export function PlainAnswer({ d, className = '' }: { d: Decision; className?: string }) {
-  const r = d.recommendation
-  const b = d.baseline
+/** One chip per required capability, heaviest first: solid green tick where the
+ *  facility has it, outlined red cross where it does not. */
+export function CapChips({ required, missing }: { required: RequiredCapability; missing: string[] }) {
   return (
-    <p className={`max-w-[72ch] text-[15px] leading-relaxed ${className}`}>
-      Send to {r.facility_name}: definitive care in{' '}
-      <Num value={minutes(r.expected_definitive_min)} unit="min" className={r.within_60 ? 'text-within' : 'text-outside'} />,{' '}
-      {r.within_60 ? 'within' : 'outside'} the golden hour.{' '}
-      {d.agrees_with_current_practice
-        ? 'It is also the nearest hospital that will admit.'
-        : <>The nearest hospital that will admit, {b.facility_name}, would take{' '}
-            <Num value={minutes(b.expected_definitive_min)} unit="min" className={b.within_60 ? 'text-within' : 'text-outside'} />.</>}
+    <span className="inline-flex flex-wrap gap-1.5">
+      {byWeight(required).map(([k]) => {
+        const gone = missing.includes(k)
+        return (
+          <Chip key={k} tone={gone ? 'outside' : 'within'} solid={!gone} icon={gone ? 'cross' : 'check'} data-cap={gone ? 'no' : 'yes'}
+            title={`${capabilityLabel(k)}: ${gone ? 'missing' : 'has it'}`}>
+            {CAPABILITY_SHORT[k] ?? capabilityLabel(k)}<span className="sr-only">{gone ? ', missing' : ', has it'}</span>
+          </Chip>
+        )
+      })}
+    </span>
+  )
+}
+
+/** In time / Too late, against the golden hour. */
+export const VerdictChip = ({ within }: { within: boolean }) =>
+  <Chip tone={within ? 'within' : 'outside'} solid>{within ? 'In time' : 'Too late'}</Chip>
+
+/** Capability match in words. */
+export const matchWords = (c: Candidate) =>
+  c.missing.length === 0 ? 'Has everything this injury needs'
+    : c.capability_match === 0 ? 'Has none of what this injury needs' : 'Has some of what this injury needs'
+
+/** "Nearest hospital would be CHC Cheepurupalli: arrives 17 min sooner, treated 56
+ *  min later." In the whole minutes the screen shows. */
+export function NearestLine({ d, className = '' }: { d: Decision; className?: string }) {
+  const n = nearest(d)
+  if (n.agrees) return <p className={className}>This is also the nearest hospital that will admit.</p>
+  const diff = (v: number, more: string, less: string) =>
+    v === 0 ? <>at the same time</> : <><span className="num font-semibold">{Math.abs(v)}</span> min {v > 0 ? more : less}</>
+  return (
+    <p className={`leading-snug ${className}`}>
+      <span title="Current practice: the nearest facility that will admit, excluding PHCs">Nearest hospital</span> would be{' '}
+      <span className="font-semibold">{n.name}</span>: arrives {diff(n.sooner, 'sooner', 'later')},{' '}
+      <span className={n.later > 0 ? 'text-outside' : ''}>treated {diff(n.later, 'later', 'sooner')}</span>.
     </p>
   )
 }

@@ -1,14 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDecision } from '../api/hooks'
 import type { Decision, Side } from '../api/types'
-import { PlainAnswer, VerdictLine } from '../components/Answer'
+import { matchWords, NearestLine, VerdictChip, VerdictLine } from '../components/Answer'
 import { HelpTip } from '../components/HelpTip'
 import { Icon } from '../components/Icons'
 import { TimelineStrip } from '../components/TimelineStrip'
-import { Badge, Label, Missing, Num, ScreenTitle } from '../components/ui'
+import { Label, Missing, Num, ScreenTitle, WhyButton } from '../components/ui'
 import { callToSearch } from '../lib/case'
 import { definitiveTone } from '../lib/colors'
-import { byWeight, capabilityLabel, hour, km, minutes, probability, weight } from '../lib/format'
+import { byWeight, capabilityLabel, chance, hour, km, minutes, probability, weight } from '../lib/format'
 import { useCase } from './Dispatch'
 
 const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'text-marginal', outside: 'text-outside' }
@@ -16,6 +17,7 @@ const TONE_TEXT: Record<string, string> = { within: 'text-within', marginal: 'te
 export function Compare() {
   const c = useCase()
   const decision = useDecision(c)
+  const [why, setWhy] = useState(false)
   const d = decision.data
   const back = c.kind === 'incident' ? `/incident/${c.id}` : `/call?${callToSearch(c.call)}`
   if (!d) return <div className="p-6"><Missing error={decision.error} /></div>
@@ -25,7 +27,7 @@ export function Compare() {
   const rain = d.incident?.rain ?? (c.kind === 'call' ? c.call.rain : false)
   const nameOf = (id: string | null) => d.candidates.find((x) => x.facility_id === id)?.facility_name ?? '—'
   const sides = [
-    { title: 'Current practice', side: d.baseline, fill: 'bg-baseline' },
+    { title: 'Nearest hospital (current practice)', side: d.baseline, fill: 'bg-baseline' },
     { title: 'GH60', side: d.recommendation, fill: 'bg-chosen' },
   ]
   // one minute scale for both columns, so equal minutes are equal lengths
@@ -37,18 +39,21 @@ export function Compare() {
         {d.incident ? `${d.incident.id} · ` : ''}{d.profile_label} · NH-16 km <span className="num">{km(kmv)}</span> ·{' '}
         <span className="num">{hour(h)}</span> · {rain ? 'rain' : 'dry'} · <Link to={back} className="underline underline-offset-2">back to dispatch</Link>
       </>}>
-        Current practice and GH60, minute by minute<HelpTip k="compare" />
+        The nearest hospital and GH60, minute by minute<HelpTip k="compare" />
       </ScreenTitle>
 
-      <PlainAnswer d={d} className="mb-5 !text-[17px]" />
-
-      <div data-tour="compare" className="border-y border-rule py-4">
+      <div data-tour="compare" className="border-y border-rule py-6">
         <TimelineStrip decision={d} large />
       </div>
 
-      <div className="mt-4"><VerdictLine d={d} large /></div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <NearestLine d={d} className="max-w-[64ch] text-[19px]" />
+        <WhyButton open={why} onClick={() => setWhy(!why)} controls="compare-why" />
+      </div>
 
-      <div className="mt-8 grid max-w-[1100px] gap-6 md:grid-cols-2">
+      {why && <div id="compare-why" className="mt-6 border-t border-rule pt-6">
+      <div className="mb-6"><VerdictLine d={d} /></div>
+      <div className="grid max-w-[1100px] gap-6 md:grid-cols-2">
         {sides.map((s) => (
           <Column key={s.title} {...s} d={d} scale={scale} onward={nameOf(s.side.onward_to)} />
         ))}
@@ -91,6 +96,7 @@ export function Compare() {
                 {d.baseline.onward_to && <> Secondary transfer to {nameOf(d.baseline.onward_to)}.</>}</>}
         </p>
       </div>
+      </div>}
     </div>
   )
 }
@@ -108,9 +114,9 @@ function Column({ title, side, fill, d, scale, onward }:
           <Icon name="hospital" size={18} className="text-ink-2" />{side.facility_name}
         </p>
         {transfers && <p className="mt-0.5 text-[13px] text-ink-2">then on to {onward}</p>}
-        <p className="mt-2 flex flex-wrap gap-2">
-          <Badge tone={side.within_60 ? 'within' : 'outside'}>{side.within_60 ? 'Within' : 'Outside'} the golden hour</Badge>
-          <Badge tone={side.missing.length ? 'outside' : 'within'}>Capability match {probability(side.capability_match)}</Badge>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+          <VerdictChip within={side.within_60} />
+          <span title={`Capability match ${probability(side.capability_match)}`}>{matchWords(side)}</span>
         </p>
 
         <div className="mt-4 text-[13px] text-ink-2">Expected time to definitive care</div>
@@ -131,7 +137,8 @@ function Column({ title, side, fill, d, scale, onward }:
         </ol>
         <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-y-1 border-t border-rule pt-2 text-[13px]">
           <dt className="font-medium">Along this path</dt><dd className="num text-right font-medium">{minutes(side.path_min)}</dd>
-          <dt className="text-ink-2">P(secondary transfer)<HelpTip k="pTransfer" /></dt><dd className="num text-right">{probability(side.p_transfer)}</dd>
+          <dt className="text-ink-2">Chance of being moved again<HelpTip k="pTransfer" /></dt>
+          <dd className="num text-right" title={`P(secondary transfer) ${probability(side.p_transfer)}`}>{chance(side.p_transfer)}</dd>
         </dl>
       </div>
     </section>

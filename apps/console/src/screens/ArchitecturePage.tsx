@@ -15,7 +15,7 @@ const LAYERS: Layer[] = [
     name: 'Browser', role: 'What people see. No routing arithmetic.',
     parts: [
       { name: 'Public page', path: '/ and /architecture', tech: 'React · Tailwind', note: 'Results, how it works, limits. Every figure comes from the API.' },
-      { name: 'Console', path: '/console', tech: 'React Router 6', note: 'Home, Dispatch, Compare, Corridor, Impact, Method and limits, Pre-arrival. Tour and help on every panel.' },
+      { name: 'Console', path: '/console', tech: 'React Router 6', note: 'Dispatch (the console opens here), Compare, Corridor, Impact, Method and limits, Pre-arrival, Overview. Tour and help on every panel.' },
       { name: 'Data client', path: 'src/api/', tech: 'TanStack Query 5 · fetch', note: 'Typed hooks. Nothing refetches on its own. On a network failure it serves the committed snapshot and says OFFLINE.' },
       { name: 'Map', path: 'MapView.tsx', tech: 'MapLibre GL 6', note: 'Labels-only basemap. On a tile or WebGL failure, the corridor on a graticule with the same layers.' },
     ],

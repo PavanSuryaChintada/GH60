@@ -25,7 +25,7 @@ python3 -m uvicorn services.api.main:app --port 8000
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 38 passed
+npm test                                                             # expect 44 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run
@@ -85,22 +85,21 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 
 The video is 2 minutes maximum. This is the running order.
 
-`/` is the public page; *Open portal* goes to the console at `/console`, which opens on Home. Choose *Open the dispatch console* for Dispatch; the nav reaches every screen. The *Tour* button in the header walks every screen.
+`/` is the public page; *Open portal* goes to the console at `/console`, which opens on Dispatch with the km 48 call already decided. Six clicks carry the demo: *Why?*, Compare, Corridor, the CT switch, Impact. The *Tour* button in the header walks every screen.
 
 **0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85
 bracket. One sentence: on these 33 km of NH-16, in rain, no hospital that can treat a
-head injury is reachable inside the golden hour. Then set *CT out of service at* to
+head injury is reachable inside the golden hour. Then flip the CT switch at
 Maharajah's Institute (MIMS Nellimarla): the two stretches merge into one 52 km gap. One
-sentence: one scanner holds the middle of this road. Set it back to *None*.
+sentence: one scanner holds the middle of this road. Flip it back.
 
 **0:30–1:30 — the solution working.**
 Dispatch screen, incident at km 48, 02:00, head injury.
 
-- Intake panel: what the caller described, and the capability it requires
-- Candidate table: CHC Cheepurupalli is nearest at 41.0 min — and its match bar is
-  entirely hollow
-- The verdict line: 17.1 min closer, 56.4 min slower to definitive care
+- The answer: MIMS Nellimarla, treated at 58 min, in time, every capability chip ticked
+- The line under it: the nearest hospital, CHC Cheepurupalli, arrives 17 min sooner and
+  treats 56 min later; *Why?* shows it has none of what this injury needs
 - Compare screen: the two timelines, the 60-minute rule, the stabilise-and-transfer
   block that eats the hour
 

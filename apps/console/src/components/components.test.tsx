@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { GhcrFigures } from '../screens/Impact'
 import { demoDecision, impact, sensitivity } from '../test/fixtures'
@@ -10,25 +10,32 @@ afterEach(cleanup)
 describe('CandidateTable', () => {
   it('puts the recommendation first, then sorts by expected time to definitive care', () => {
     const { container } = render(<CandidateTable decision={demoDecision} />)
-    const rows = [...container.querySelectorAll('tbody tr')]
+    const rows = [...container.querySelectorAll('li[data-facility]')]
     expect(rows).toHaveLength(demoDecision.candidates.length)
     expect(rows[0].getAttribute('data-facility')).toBe(demoDecision.recommendation.facility_id)
     expect(rows[0].getAttribute('data-role')).toBe('recommendation')
-    const defs = rows.slice(1).map((r) => Number(r.querySelectorAll('td')[5].textContent))
+    const defs = rows.slice(1).map((r) => Number(r.getAttribute('data-min')))
     expect(defs).toEqual([...defs].sort((a, b) => a - b))
   })
 
-  it('marks current practice and renders its missing capabilities as hollow segments', () => {
+  it('shows the top three until asked for every destination', () => {
+    const { container, getByRole } = render(<CandidateTable decision={demoDecision} limit={3} />)
+    expect(container.querySelectorAll('li[data-facility]')).toHaveLength(3)
+    fireEvent.click(getByRole('button', { name: `Show all ${demoDecision.candidates.length}` }))
+    expect(container.querySelectorAll('li[data-facility]')).toHaveLength(demoDecision.candidates.length)
+  })
+
+  it('marks current practice and crosses out what it is missing', () => {
     const { container } = render(<CandidateTable decision={demoDecision} />)
-    const base = container.querySelector('tr[data-role="baseline"]')!
+    const base = container.querySelector('li[data-role="baseline"]')!
     expect(base.getAttribute('data-facility')).toBe('chc-chp')
-    const segs = [...base.querySelectorAll('[data-segment]')]
-    expect(segs).toHaveLength(Object.keys(demoDecision.required_capability).length)
-    expect(segs.filter((s) => s.getAttribute('data-segment') === 'hollow')).toHaveLength(demoDecision.baseline.missing.length)
-    expect(base.textContent).toContain('114.5')
-    const rec = container.querySelector('tr[data-role="recommendation"]')!
-    expect(rec.querySelectorAll('[data-segment="hollow"]')).toHaveLength(0)
-    expect(rec.textContent).toContain('58.1')
+    const chips = [...base.querySelectorAll('[data-cap]')]
+    expect(chips).toHaveLength(Object.keys(demoDecision.required_capability).length)
+    expect(chips.filter((s) => s.getAttribute('data-cap') === 'no')).toHaveLength(demoDecision.baseline.missing.length)
+    expect(base.getAttribute('aria-label')).toContain('114.5')
+    const rec = container.querySelector('li[data-role="recommendation"]')!
+    expect(rec.querySelectorAll('[data-cap="no"]')).toHaveLength(0)
+    expect(rec.getAttribute('aria-label')).toContain('58.1')
   })
 })
 

@@ -1,5 +1,5 @@
 import type { Decision } from '../api/types'
-import { minutes } from './format'
+import { minutes, wholeMin } from './format'
 
 export type Verdict =
   | { kind: 'agrees' }
@@ -18,5 +18,20 @@ export function verdict(d: Decision): Verdict {
     baseline: b.facility_name,
     closer: closer > 0 ? minutes(closer) : null,
     slower: slower > 0 ? minutes(slower) : null,
+  }
+}
+
+/** The same comparison in the operator's whole minutes: the differences of the two
+ *  floored figures the screen shows, so the sentence and the figures always agree.
+ *  Positive `sooner`: the nearest hospital is reached first. Positive `later`: it
+ *  treats later. */
+export function nearest(d: Decision): { agrees: boolean; name: string; sooner: number; later: number } {
+  const b = d.baseline
+  const r = d.recommendation
+  return {
+    agrees: d.agrees_with_current_practice,
+    name: b.facility_name,
+    sooner: wholeMin(r.arrival_min) - wholeMin(b.arrival_min),
+    later: wholeMin(b.expected_definitive_min) - wholeMin(r.expected_definitive_min),
   }
 }

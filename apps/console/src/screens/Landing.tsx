@@ -242,7 +242,7 @@ function Limits() {
           </div>
           <p className="flex flex-wrap gap-x-6 text-[14px]">
             <a href="/console/corridor?condition=rain" className={link}>See it on the corridor</a>
-            <a href="/console/method" className={link}>Every limit, in full</a>
+            <a href="/console/method?tab=limits" className={link}>Every limit, in full</a>
           </p>
         </div>
       </div>

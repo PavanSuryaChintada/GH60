@@ -28,7 +28,11 @@ export const HELP = {
   },
   answer: {
     title: 'Where to send the ambulance',
-    body: "GH60's pick: for a serious injury, the hospital where full treatment can start soonest. We call full treatment definitive care. For a minor injury, the nearest hospital that is good enough. The line underneath compares it with today's usual choice: the nearest hospital that will take the patient. GH60 only advises. The dispatcher decides.",
+    body: "Send the ambulance here. For a serious injury, this is the hospital where full treatment can start soonest; we call full treatment definitive care. Treated at: when that is expected to begin, counted from the call. In time means inside the golden hour, the first hour after the crash. The ticks show what the injury needs and whether this hospital has it. The line underneath compares it with the nearest hospital. GH60 only advises. The dispatcher decides.",
+  },
+  why: {
+    title: 'Why this hospital?',
+    body: 'Press Why? to see the evidence: what the injury needs, which hospital has it, the chance the patient gets moved again, and where the minutes go. It stays closed until you ask.',
   },
   map: {
     title: 'The map',
@@ -36,15 +40,15 @@ export const HELP = {
   },
   destinations: {
     title: 'Every hospital, best first',
-    body: "Arrive: minutes until the ambulance hands the patient over there. Match: one box for each thing the injury needs, filled if the hospital has it. P(xfer): the chance the patient will have to be moved again to another hospital. Definitive: expected minutes until full treatment starts. The top row is GH60's pick.",
+    body: "The best three hospitals first, GH60's pick on top. Treated at: when full treatment is expected to start. Arrives: when the ambulance gets there. Moved again: the chance the patient has to go on to another hospital. A tick means the hospital has what the injury needs; a cross means it does not. Show all lists every hospital.",
   },
   timeline: {
     title: 'Where the minutes go',
-    body: "Each bar is the patient's journey, from the call until full treatment starts. Top: today's usual choice. Bottom: GH60. The red line is the golden hour, the first hour after the crash, when treatment saves the most lives.",
+    body: "Each bar is the patient's journey, from the call until full treatment starts. Top: the nearest hospital. Bottom: GH60. The red line is the golden hour, the first hour after the crash, when treatment saves the most lives. Hover a block for its minutes.",
   },
   compare: {
     title: 'The two choices, side by side',
-    body: 'The same crash, minute by minute: the drive, any wait to be stabilised and moved again, and when full treatment finally begins. The closer hospital is often the slower way to get treated.',
+    body: 'The same crash, two journeys: to the nearest hospital, and to the GH60 pick. The red block is time stuck at a hospital that cannot treat the injury, before the patient is moved again. The closer hospital is often the slower way to get treated. Hover a block for its minutes; press Why? for the detail.',
   },
   capabilityGap: {
     title: 'What is missing',

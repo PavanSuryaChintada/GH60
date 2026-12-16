@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { hour, km, minutes, percent, probability, share } from './format'
+import { chance, duration, hour, km, minutes, percent, probability, share } from './format'
 import { pointAtKm } from './geo'
-import { verdict } from './verdict'
+import { nearest, verdict } from './verdict'
 import { demoDecision } from '../test/fixtures'
 
 describe('format: rounding never flatters', () => {
@@ -26,6 +26,21 @@ describe('format: rounding never flatters', () => {
     expect(minutes(-0.01)).toBe('0.0')
     expect(share(0.91)).toBe('91.0')
     expect(hour(2)).toBe('02:00')
+  })
+})
+
+describe('operator figures: floored, never rounded up', () => {
+  it('reads minutes as a clock and probabilities as a chance', () => {
+    expect(duration(114.5)).toBe('1h 54m')
+    expect(duration(58.1)).toBe('58 min')
+    expect(duration(59.99)).toBe('59 min')
+    expect(duration(65)).toBe('1h 05m')
+    expect(duration(null)).toBe('—')
+    expect(chance(0.95)).toBe('95%')
+    expect(chance(0.05)).toBe('5%')
+  })
+  it('states the demo case in the whole minutes the screen shows', () => {
+    expect(nearest(demoDecision)).toEqual({ agrees: false, name: 'CHC Cheepurupalli', sooner: 17, later: 56 })
   })
 })
 

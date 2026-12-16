@@ -7,13 +7,15 @@ import { Home } from './screens/Home'
 import { ImpactScreen } from './screens/Impact'
 import { MethodScreen } from './screens/Method'
 import { Prearrival, PrearrivalIndex } from './screens/Prearrival'
-import { lastCase } from './lib/case'
+import { DEMO_SEARCH, lastCase } from './lib/case'
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Home />} />
+        {/* the console opens on the answer: Dispatch, with the demo call decided */}
+        <Route index element={<Navigate to={`/call?${DEMO_SEARCH}`} replace />} />
+        <Route path="home" element={<Home />} />
         <Route path="call" element={<Dispatch />} />
         <Route path="incident/:id" element={<Dispatch />} />
         <Route path="compare" element={<Navigate to={lastCase.compare} replace />} />

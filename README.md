@@ -170,7 +170,7 @@ python3 -m uvicorn services.api.main:app --port 8000               # /docs for t
 
 # 2. frontend, second terminal
 cd apps/console && npm install && npm run dev                      # localhost:5173
-npm test                                                           # 38 passed
+npm test                                                           # 44 passed
 ```
 
 `/` is the public page and `/architecture` the technical architecture; *Open portal* opens the console at `/console`, and *Take the tour* opens it with the tour running.
@@ -211,7 +211,7 @@ flowchart TB
     subgraph consoleApp["Console /console, React Router basename"]
       direction TB
       shell["Shell.tsx<br/>nav, provenance banner, Tour, back link to /"]
-      screens["Screens<br/>Home · Dispatch · Compare · Corridor<br/>Impact · Method and limits · Pre-arrival"]
+      screens["Screens<br/>Dispatch · Compare · Corridor<br/>Impact · Method and limits · Pre-arrival · Overview"]
       map["MapView.tsx, MapLibre<br/>on tile or WebGL failure:<br/>CorridorDiagram.tsx on a graticule"]
       shell --> screens --> map
     end
