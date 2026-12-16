@@ -24,6 +24,8 @@ export function useCase(): Case {
   return id ? { kind: 'incident', id } : { kind: 'call', call: searchToCall(search) }
 }
 
+export const isNight = (h: number) => h >= 19 || h < 6
+
 export const caseKey = (c: Case) => (c.kind === 'incident' ? c.id : callToSearch(c.call))
 
 export function Dispatch() {
@@ -71,9 +73,10 @@ export function Dispatch() {
             {why && <Why d={d} />}
             <div className="screen-only mt-6 flex flex-wrap items-center gap-3">
               <StepNo n={3} /><span className="text-[15px] font-semibold">Next</span>
-              {c.kind === 'incident' && (
-                <Link className={`${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`} to={`/prearrival/${c.id}`}>Alert the hospital</Link>
-              )}
+              <Link className={`${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`}
+                to={c.kind === 'incident' ? `/prearrival/${c.id}` : `/prearrival/call?${callToSearch(c.call)}`}>
+                <Icon name="ambulance" size={18} className="mr-2" />Send ambulance here
+              </Link>
               <Link className={`${btn} border-ink bg-paper text-ink hover:bg-surface-2`} to={c.kind === 'incident' ? `/compare/${c.id}` : `/compare/call?${callToSearch(c.call)}`}>
                 See both trips
               </Link>
@@ -113,7 +116,7 @@ function CallChips({ d, c }: { d: Decision; c: Case }) {
   const inc = d.incident
   const call = c.kind === 'call' ? c.call : null
   const h = inc?.hour ?? call?.hour
-  const night = inc?.night ?? (h !== undefined && (h >= 19 || h < 6))
+  const night = inc?.night ?? (h !== undefined && isNight(h))
   return (
     <span className="flex flex-wrap items-center gap-1.5 md:ml-auto">
       <Chip icon="pin">km <span className="num">{km(inc?.corridor_km ?? call?.corridor_km)}</span></Chip>

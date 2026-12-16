@@ -39,7 +39,8 @@ export function rememberCase(pathname: string, search: string) {
   if (m) {
     lastCase.compare = `/compare/${m[1]}`
     lastCase.prearrival = `/prearrival/${m[1]}`
-  } else if (pathname === '/call' || pathname === '/compare/call') {
+  } else if (pathname === '/call' || pathname === '/compare/call' || pathname === '/prearrival/call') {
     lastCase.compare = `/compare/call${search}`
+    lastCase.prearrival = `/prearrival/call${search}`
   }
 }

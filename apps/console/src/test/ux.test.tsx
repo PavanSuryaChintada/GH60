@@ -28,6 +28,13 @@ describe('Home, answer panel, help and tour', () => {
     await waitFor(() => expect((screen.getByLabelText('Where (km)') as HTMLInputElement).value).toBe('2.8'), T)
   })
 
+  it('Send ambulance here opens the hospital alert, also for a typed-in call', async () => {
+    renderAt(`/call?${DEMO_SEARCH}`)
+    fireEvent.click(await screen.findByRole('link', { name: /Send ambulance here/ }, T))
+    expect(await screen.findByText(`Patient coming to ${demoDecision.recommendation.facility_name}`, undefined, T)).toBeTruthy()
+    expect(screen.getByText(/not a diagnosis/)).toBeTruthy()
+  })
+
   it('Overview leads to dispatch', async () => {
     renderAt('/home')
     expect(await screen.findByText(/Which hospital should this ambulance drive to/, undefined, T)).toBeTruthy()
