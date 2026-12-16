@@ -60,12 +60,12 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     line-height: 1.4;
-    /* --ink-2, not --ink-3: text needs 4.5:1 on white, and --ink-3 is 2.5:1 */
-    color: rgb(var(--ink-2));
+    /* labels head every panel and table, so they carry full ink */
+    color: rgb(var(--ink));
   }
   .title {
     font-family: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1.3;
   }
@@ -85,7 +85,7 @@
   .dispatch {
     display: grid;
     gap: 1px;
-    background: rgb(var(--rule));
+    background: rgb(var(--rule-strong));
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'answer' 'intake' 'map' 'decision' 'timeline';
   }

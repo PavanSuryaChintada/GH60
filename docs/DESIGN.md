@@ -61,8 +61,16 @@ The entire palette. Do not add to it.
 capability.** A heading is never coloured. A button is never coloured to draw the eye.
 A chart series is never coloured for variety.
 
-**Public pages only (`/`, `/architecture`).** `--chosen` also marks GH60 itself there: its wordmark,
-its buttons and its numbered steps. Every other colour keeps the meaning above. The console is unchanged.
+**`--chosen` also marks GH60 itself:** its wordmark, its buttons (Open portal, Rank destinations), its
+numbered steps, and the answer panel, which is GH60's recommendation (4px left edge, 5% tint). Every
+other colour keeps the meaning above.
+
+**Status badges** say a status in words on a 10% tint of its meaning colour: *GH60 pick* (`--chosen`),
+*Within / Outside the golden hour* (`--within` / `--outside`). Never colour without the words.
+
+**Console shell.** Header and screen navigation sit on `--ink`, text in `--rule-strong`, the current
+screen in `--paper` with a 3px bar. In print the header falls back to ink on paper. Panels are
+separated by 1px `--rule-strong`.
 
 The baseline route is grey on purpose. It is not the villain and should not be painted
 red; it is what competent crews do today with the information they have.
@@ -81,11 +89,11 @@ Fonts.** The demo must render identically with no network.
 
 | Role | Family | Size / weight | Notes |
 |---|---|---|---|
-| Screen title | Plex Sans Condensed | 20px / 600 | Sentence case |
-| Section label | Plex Sans Condensed | 11px / 600 | Uppercase, `letter-spacing: 0.06em`, `--ink-2` |
+| Screen title | Plex Sans Condensed | 24px / 600 | Sentence case |
+| Section label | Plex Sans Condensed | 11px / 600 | Uppercase, `letter-spacing: 0.06em`, `--ink` |
 | Body | Plex Sans | 14px / 400 | `line-height: 1.5` |
 | Secondary | Plex Sans | 13px / 400 | `--ink-2` |
-| Table header | Plex Sans Condensed | 11px / 600 | Uppercase, `--ink-2` |
+| Table header | Plex Sans Condensed | 11px / 600 | Uppercase, `--ink` |
 | **All numerals** | **Plex Mono** | 13px / 400–500 | `font-variant-numeric: tabular-nums` |
 | Big figure | Plex Mono | 34px / 500 | `--ink`, never coloured unless it is a verdict |
 | Unit suffix | Plex Sans | 11px / 400 | `--ink-2`, e.g. the `min` after `48.8` |
@@ -113,7 +121,7 @@ inside dense table cells.
 - Gap between panels: 1px, filled with `--rule` — panels share hairlines rather than
   floating apart. This is what makes it read as an instrument rather than a dashboard.
 - **No cards.** A group is a section label (Plex Sans Condensed, 11px, uppercase,
-  `--ink-2`), a 1px `--rule` line under it, and the content directly on `--paper`. No
+  `--ink`), a 1px `--rule` line under it, and the content directly on `--paper`. No
   border around the group, no nesting. `--surface` / `--surface-2` fill only a table
   header or an inset. `border-radius: 2px`, and only where a border genuinely exists
   (inputs, buttons).

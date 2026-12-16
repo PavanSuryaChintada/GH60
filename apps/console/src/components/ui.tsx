@@ -19,6 +19,23 @@ export function Num({ value, unit, className = '' }:
   )
 }
 
+const BADGE = {
+  within: 'border-within/40 bg-within/10 text-within',
+  outside: 'border-outside/40 bg-outside/10 text-outside',
+  marginal: 'border-marginal/40 bg-marginal/10 text-marginal',
+  chosen: 'border-chosen/40 bg-chosen/10 text-chosen',
+  neutral: 'border-rule-strong bg-surface-2 text-ink-2',
+} as const
+
+/** A status in words, tinted by its meaning: never colour alone. */
+export function Badge({ tone, children }: { tone: keyof typeof BADGE; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 font-cond text-[11px] font-semibold uppercase tracking-[0.04em] rounded ${BADGE[tone]}`}>
+      {children}
+    </span>
+  )
+}
+
 export function Big({ value, unit, className = '' }:
   { value: string; unit?: string; className?: string }) {
   return (

@@ -8,7 +8,7 @@ import { HelpTip } from '../components/HelpTip'
 import { MapView } from '../components/MapView'
 import { RequiredList } from '../components/SegmentBar'
 import { TimelineStrip } from '../components/TimelineStrip'
-import { Big, Label, Missing, Num } from '../components/ui'
+import { Badge, Big, Label, Missing, Num } from '../components/ui'
 import { callToSearch, searchToCall } from '../lib/case'
 import { definitiveTone } from '../lib/colors'
 import { count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
@@ -39,12 +39,20 @@ export function Dispatch() {
   return (
     <div className="dispatch print-page">
       {/* the answer comes first in the DOM too, for keyboard and screen-reader users */}
-      <section aria-label="Answer" data-tour="answer" className="a-answer panel px-6 pb-3 pt-4">
+      <section aria-label="Answer" data-tour="answer" className="a-answer panel border-l-4 border-chosen">
+        {/* the tint sits on an inner layer: over the panel's white, not the grey grid behind it */}
+        <div className="h-full bg-chosen/5 px-6 pb-3 pt-4">
         {d && r ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="flex items-center"><Label as="h2">Send the ambulance to</Label><HelpTip k="answer" /></div>
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-              <p className="font-cond text-[24px] font-semibold leading-tight">{r.facility_name}</p>
+              <div>
+                <p className="font-cond text-[26px] font-semibold leading-tight">{r.facility_name}</p>
+                <p className="mt-1.5 flex flex-wrap gap-2">
+                  <Badge tone="chosen">GH60 pick</Badge>
+                  <Badge tone={r.within_60 ? 'within' : 'outside'}>{r.within_60 ? 'Within' : 'Outside'} the golden hour</Badge>
+                </p>
+              </div>
               <dl className="flex items-end gap-x-6">
                 <div>
                   <dt className={caption}>Definitive care</dt>
@@ -76,6 +84,7 @@ export function Dispatch() {
             </div>
           </div>
         ) : <Missing error={decision.error} />}
+        </div>
       </section>
 
       <section aria-label="Intake" className="a-intake panel flex flex-col">
@@ -179,7 +188,7 @@ function CallForm({ current }: { current: Case }) {
     navigate(`/call?${callToSearch(f)}`)
   }
 
-  const input = 'w-full border border-rule-strong bg-paper px-2 py-1 text-[13px] rounded'
+  const input = 'w-full border border-rule-strong bg-paper px-2 py-1.5 text-[13px] text-ink rounded hover:border-ink-2'
   return (
     <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 px-4 pb-4 pt-3">
       <div className="mb-2 flex items-center border-b border-rule pb-1"><Label as="h2">New call</Label><HelpTip k="newCall" /></div>
@@ -208,7 +217,7 @@ function CallForm({ current }: { current: Case }) {
             ))}
           </select>
         </label>
-        <button type="submit" className="label col-span-3 border border-ink bg-paper py-1 !text-ink rounded hover:bg-surface-2">
+        <button type="submit" className="label col-span-3 border border-chosen bg-chosen py-2 !text-paper rounded hover:border-ink hover:bg-ink">
           Rank destinations
         </button>
       </div>

@@ -36,13 +36,15 @@ export function Shell() {
 
   return (
     <div className="flex h-screen min-w-0 flex-col">
-      <header className="flex shrink-0 flex-wrap items-stretch border-b border-rule-strong bg-paper md:h-12 md:flex-nowrap">
+      <header className="flex shrink-0 flex-wrap items-stretch bg-ink text-paper print:border-b print:border-ink print:bg-paper print:text-ink md:h-12 md:flex-nowrap">
         <div className="flex min-w-0 items-center gap-4 px-6 py-2 md:py-0">
-          <a href="/" aria-label="Back to the GH60 site" className="screen-only text-[12px] text-ink-2 hover:text-ink"><span aria-hidden>← GH60</span></a>
-          <Link to="/" className="font-cond text-[20px] font-semibold leading-none">GH60</Link>
-          <span className="truncate text-[13px] text-ink-2">{corridor.data?.name}</span>
+          <a href="/" aria-label="Back to the GH60 site" className="screen-only text-[12px] text-rule-strong hover:text-paper"><span aria-hidden>← Site</span></a>
+          <Link to="/" className="flex items-center gap-2 font-cond text-[20px] font-semibold leading-none">
+            <span aria-hidden className="inline-block h-3 w-3 bg-chosen print:hidden" />GH60
+          </Link>
+          <span className="truncate text-[13px] text-rule-strong print:text-ink-2">{corridor.data?.name}</span>
           <button ref={tourButton} type="button" aria-haspopup="dialog" onClick={() => setTourStep(0)}
-            className="screen-only label border border-rule-strong bg-paper px-2 py-0.5 !text-ink rounded hover:bg-surface-2">
+            className="screen-only label border border-paper/40 px-2.5 py-1 !text-paper rounded hover:bg-paper/10">
             Tour
           </button>
         </div>
@@ -58,8 +60,9 @@ export function Shell() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <nav aria-label="Screens" className="screen-only shrink-0 border-b border-rule md:w-[180px] md:border-b-0 md:border-r">
-          <ul className="flex flex-wrap md:block md:py-2">
+        <nav aria-label="Screens" className="screen-only shrink-0 bg-ink md:w-[188px]">
+          <div className="label hidden border-t border-paper/10 px-4 pb-1 pt-4 !text-rule-strong md:block">Screens</div>
+          <ul className="flex flex-wrap md:block md:pb-2">
             {links.map((l) => {
               const here = (l.to === '/' && pathname === '/') || l.match.some((m) => pathname.startsWith(m))
               return (
@@ -67,7 +70,7 @@ export function Shell() {
                   <Link
                     to={l.to}
                     aria-current={here ? 'page' : undefined}
-                    className={`block border-l-2 px-4 py-1.5 text-[13px] ${here ? 'border-ink font-medium text-ink' : 'border-transparent text-ink-2 hover:text-ink'}`}
+                    className={`block border-l-[3px] px-4 py-2 text-[13px] ${here ? 'border-paper bg-paper/10 font-semibold text-paper' : 'border-transparent text-rule-strong hover:bg-paper/5 hover:text-paper'}`}
                   >
                     {l.label}
                   </Link>
