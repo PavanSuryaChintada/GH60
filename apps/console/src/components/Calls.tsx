@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useIncidents } from '../api/hooks'
 import { hour, km } from '../lib/format'
-import { caseLink, clock, useSent, waitingCalls } from '../lib/sent'
+import { caseLink, useSent, waitingCalls } from '../lib/sent'
+import { Progress } from './Progress'
 import { Icon } from './Icons'
 import { Tabs } from './ui'
 
@@ -56,9 +57,9 @@ export function CallsMenu() {
                 <button type="button" className={row} onClick={() => go(caseLink(s.key))}>
                   <span className="flex items-center justify-between gap-2">
                     <span className="num font-semibold">{s.call}</span>
-                    <span className="flex items-center gap-1 text-within"><Icon name="check" size={14} />Sent <span className="num">{clock(s.at)}</span></span>
+                    <span className="text-[12px] text-ink-2">To {s.facility}</span>
                   </span>
-                  <span className="block text-[12px] text-ink-2">To {s.facility}</span>
+                  <span className="mt-1 block"><Progress s={s} /></span>
                 </button>
               </li>
             )) : <li className="px-4 py-3 text-ink-2">Nothing sent yet. Open a waiting call and press Send ambulance here.</li>)}

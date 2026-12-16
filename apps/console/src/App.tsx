@@ -1,4 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { HOME, useAccount } from './lib/auth'
+import { Login } from './screens/Login'
+import { IncomingScreen, JobsScreen } from './screens/Portals'
 import { Shell } from './components/Shell'
 import { Compare } from './screens/Compare'
 import { CorridorScreen } from './screens/Corridor'
@@ -9,14 +12,23 @@ import { MethodScreen } from './screens/Method'
 import { LogScreen } from './screens/Log'
 import { Prearrival, PrearrivalCall, PrearrivalIndex } from './screens/Prearrival'
 import { QuestionsScreen } from './screens/Questions'
-import { DEMO_SEARCH, lastCase } from './lib/case'
+import { lastCase } from './lib/case'
+
+/** /console opens on the signed-in role's own screen (the Shell sends everyone else to sign in). */
+function RoleHome() {
+  const account = useAccount()
+  return <Navigate to={account ? HOME[account.role] : '/login'} replace />
+}
 
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="login" element={<Login />} />
       <Route element={<Shell />}>
-        {/* the console opens on the answer: Dispatch, with the demo call decided */}
-        <Route index element={<Navigate to={`/call?${DEMO_SEARCH}`} replace />} />
+        {/* the dispatcher opens on the answer: Dispatch, with the demo call decided */}
+        <Route index element={<RoleHome />} />
+        <Route path="jobs" element={<JobsScreen />} />
+        <Route path="incoming" element={<IncomingScreen />} />
         <Route path="home" element={<Home />} />
         <Route path="call" element={<Dispatch />} />
         <Route path="incident/:id" element={<Dispatch />} />

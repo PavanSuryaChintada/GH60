@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { Incident } from '../api/types'
 
-/** One press of "Send ambulance here". Every figure in it is copied from the API answer on screen. */
+/** One press of "Send ambulance here", and what happened next. Every figure in it is
+ *  copied from the API answer on screen; the times are when someone pressed a button. */
 export type Sent = {
   key: string // the case: an incident id, or the search string of a typed-in call
   call: string
@@ -9,8 +10,12 @@ export type Sent = {
   hour: number
   injury: string
   facility: string
+  facility_id: string
+  eta_min: number
   treated_min: number
-  at: string // ISO time of the press
+  at: string // sent by the dispatcher
+  ready_at?: string // the hospital said it is ready
+  handed_at?: string // the crew handed the patient over
 }
 
 // shortcut: the dispatch log lives in this browser (localStorage), so it works offline and on
@@ -29,7 +34,18 @@ function save(next: Sent[]) {
   subs.forEach((f) => f())
 }
 
-export const recordSent = (s: Omit<Sent, 'at'>) => save([{ ...s, at: new Date().toISOString() }, ...log])
+// another tab (another account) changed the log: show it here too
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => { if (e.key === KEY) { log = load(); subs.forEach((f) => f()) } })
+}
+
+const now = () => new Date().toISOString()
+export const sentId = (s: Sent) => `${s.key}@${s.at}`
+const update = (id: string, patch: Partial<Sent>) => save(log.map((s) => (sentId(s) === id ? { ...s, ...patch } : s)))
+
+export const recordSent = (s: Omit<Sent, 'at'>) => save([{ ...s, at: now() }, ...log])
+export const markReady = (id: string) => update(id, { ready_at: now() })
+export const markHanded = (id: string) => update(id, { handed_at: now() })
 export const clearSent = () => save([])
 
 /** Newest first. A call sent twice is listed twice: it is a log. */
@@ -48,3 +64,4 @@ export const stamp = (iso: string) =>
 
 /** Where a log entry opens: its sample call, or the typed-in call it came from. */
 export const caseLink = (key: string) => (key.startsWith('INC-') ? `/incident/${key}` : `/call?${key}`)
+export const alertLink = (key: string) => (key.startsWith('INC-') ? `/prearrival/${key}` : `/prearrival/call?${key}`)

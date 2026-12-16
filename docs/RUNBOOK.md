@@ -25,7 +25,7 @@ python3 -m uvicorn services.api.main:app --port 8000
 cd apps/console
 npm install
 npm run dev                                                          # http://localhost:5173
-npm test                                                             # expect 49 passed
+npm test                                                             # expect 53 passed
 ```
 
 To check the offline fallback, serve the production build (`npm run build && npm run
@@ -85,7 +85,7 @@ After regenerating, delete `services/api/gh60.db` so it reseeds, or call
 
 The video is 2 minutes maximum. This is the running order.
 
-`/` is the public page; *Open portal* goes to the console at `/console`, which opens on Dispatch with the km 48 call already decided. Six clicks carry the demo: *Why?*, Compare, Corridor, the CT switch, Impact. The *Tour* button in the header walks every screen.
+`/` is the public page; *Open portal* goes to the sign-in page at `/console/login`. Click a demo account (the usernames and passwords are on the page): *108 dispatcher* opens on Dispatch with the km 48 call already decided. To show the flow, sign in as the dispatcher in one tab and the hospital (MIMS Nellimarla) in another: send, then *We are ready*, then the *Ambulance crew* hands over; done steps turn green in every portal and in the Log. Six clicks carry the demo: *Why?*, Compare, Corridor, the CT switch, Impact. The *Tour* button in the header walks every screen.
 
 **0:00–0:30 — the problem, on a real road.**
 Corridor screen, rain condition on. Point at the two red stretches inside the km 34–85

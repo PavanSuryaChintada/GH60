@@ -396,7 +396,7 @@ function ResetButton() {
 const BOOLS: (keyof Capability)[] = ['ct', 'neurosurgery', 'general_surgery', 'orthopaedics', 'blood_bank', 'burns']
 const NAMES: Record<string, string> = { ct: 'CT scanner', neurosurgery: 'Neurosurgery', general_surgery: 'General surgery', orthopaedics: 'Orthopaedics', blood_bank: 'Blood bank', burns: 'Burns unit' }
 
-function CapabilityControl({ facility, facilities }: { facility: Facility; facilities: Facility[] }) {
+export function CapabilityControl({ facility, facilities }: { facility: Facility; facilities: Facility[] }) {
   const qc = useQueryClient()
   const offline = useOffline()
   const detail = useFacility(facility.id)

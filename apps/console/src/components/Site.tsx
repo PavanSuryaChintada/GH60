@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useOffline } from '../api/client'
 import { useConstants } from '../api/hooks'
+import { Icon } from './Icons'
 import { Label } from './ui'
 
 // Chrome shared by the public pages, / and /architecture. The console has its own Shell.
@@ -89,6 +90,11 @@ export function Group({ label, children }: { label: ReactNode; children: ReactNo
 }
 
 /** A step number: the GH60 blue, square. */
-export function StepNo({ n }: { n: number }) {
-  return <span className="num inline-flex h-7 w-7 shrink-0 items-center justify-center bg-chosen text-[13px] font-medium text-paper rounded">{n}</span>
+/** A step number; a done step turns green with a tick. */
+export function StepNo({ n, done = false }: { n: number; done?: boolean }) {
+  return (
+    <span className={`num inline-flex h-7 w-7 shrink-0 items-center justify-center text-[13px] font-medium text-paper rounded ${done ? 'bg-within' : 'bg-chosen'}`}>
+      {done ? <><Icon name="check" size={16} /><span className="sr-only">Step {n}, done</span></> : n}
+    </span>
+  )
 }

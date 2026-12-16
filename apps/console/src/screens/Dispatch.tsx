@@ -16,6 +16,7 @@ import { Chip, Dur, Label, Missing, Num, WhyButton } from '../components/ui'
 const btn = 'inline-flex h-10 items-center border px-4 text-[14px] font-semibold rounded'
 import { callToSearch, searchToCall } from '../lib/case'
 import { clock, recordSent, sentFor, useSent, waitingCalls } from '../lib/sent'
+import { Progress } from '../components/Progress'
 import { chance, count, hour, km, minutes, probability, vehicleLabel } from '../lib/format'
 import { pointAtKm, routePath, type Place } from '../lib/geo'
 
@@ -53,7 +54,8 @@ export function Dispatch() {
     if (!d || !r || !where) return
     recordSent({
       key: caseKey(c), call: c.kind === 'incident' ? c.id : 'Typed-in call', km: where.corridor_km, hour: where.hour,
-      injury: d.profile_label, facility: r.facility_name, treated_min: r.expected_definitive_min,
+      injury: d.profile_label, facility: r.facility_name, facility_id: r.facility_id,
+      eta_min: r.arrival_min, treated_min: r.expected_definitive_min,
     })
   }
   const primary = `${btn} border-chosen bg-chosen text-paper hover:border-ink hover:bg-ink`
@@ -68,7 +70,7 @@ export function Dispatch() {
         {d && r ? (
           <div key={caseKey(c)} className="fade-in">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex items-center gap-2"><StepNo n={2} /><h2 className="text-[15px] font-semibold text-chosen">Send the ambulance to</h2><HelpTip k="answer" /></div>
+              <div className="flex items-center gap-2"><StepNo n={2} done={!!sent} /><h2 className="text-[15px] font-semibold text-chosen">Send the ambulance to</h2><HelpTip k="answer" /></div>
               <CallChips d={d} c={c} />
             </div>
             <p className="mt-2 flex items-start gap-3 font-cond text-[30px] font-semibold leading-[1.1] md:text-[44px]">
@@ -89,12 +91,15 @@ export function Dispatch() {
             </div>
             {why && <Why d={d} />}
             <div className="screen-only mt-6 flex flex-wrap items-center gap-3">
-              <StepNo n={3} />
+              <StepNo n={3} done={!!sent} />
               {sent ? (
                 <>
-                  <p role="status" className="flex items-center gap-2 text-[15px] font-semibold text-within">
-                    <Icon name="check" size={18} />Ambulance sent to {sent.facility} at <span className="num">{clock(sent.at)}</span>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border border-within bg-within/10 px-3 py-2">
+                    <p role="status" className="flex items-center gap-2 text-[15px] font-semibold text-within">
+                      <Icon name="check" size={18} />Ambulance sent to {sent.facility} at <span className="num">{clock(sent.at)}</span>
+                    </p>
+                    <Progress s={sent} />
+                  </div>
                   <Link className={secondary} to={c.kind === 'incident' ? `/prearrival/${c.id}` : `/prearrival/call?${callToSearch(c.call)}`}>See hospital alert</Link>
                   {next && <Link className={primary} to={`/incident/${next.id}`}>Next call: <span className="num ml-1">{next.id}</span></Link>}
                 </>
@@ -116,7 +121,7 @@ export function Dispatch() {
       </section>
 
       <section aria-label="Intake" className="a-intake panel flex flex-col">
-        <CallForm key={`${caseKey(c)}:${d?.incident ? 1 : 0}`} current={c} incident={d?.incident} />
+        <CallForm key={`${caseKey(c)}:${d?.incident ? 1 : 0}`} current={c} incident={d?.incident} done={!!sent} />
         <IncidentList current={c} />
       </section>
 
@@ -234,7 +239,7 @@ function mapLayers(d: Decision, anchors: Anchor[], facs: Facility[], c: Case): M
 
 // -------------------------------------------------------------------- intake
 
-export function CallForm({ current, incident }: { current: Case; incident?: Incident }) {
+export function CallForm({ current, incident, done = false }: { current: Case; incident?: Incident; done?: boolean }) {
   const navigate = useNavigate()
   const profiles = useProfiles()
   // a picked sample crash fills the form, so the form always describes what is on screen
@@ -251,7 +256,7 @@ export function CallForm({ current, incident }: { current: Case; incident?: Inci
   const input = 'w-full border border-rule-strong bg-paper px-2 py-1.5 text-[13px] text-ink rounded hover:border-ink-2'
   return (
     <form onSubmit={submit} aria-label="New call" data-tour="call-form" className="screen-only shrink-0 px-4 pb-4 pt-3">
-      <div className="mb-3 flex items-center gap-2"><StepNo n={1} /><h2 className="text-[15px] font-semibold">Enter the crash</h2><HelpTip k="newCall" /></div>
+      <div className="mb-3 flex items-center gap-2"><StepNo n={1} done={done} /><h2 className="text-[15px] font-semibold">Enter the crash</h2><HelpTip k="newCall" /></div>
       <div className="grid grid-cols-[76px_92px_minmax(0,1fr)] gap-2 text-[12px] text-ink-2">
         <label className="flex flex-col gap-0.5">Where (km)
           <input className={`num ${input}`} type="number" min={0} max={110} step={0.1} required
@@ -333,7 +338,7 @@ function IncidentList({ current }: { current: Case }) {
             onKeyDown={(e) => onKey(e, i)}
             aria-label={`${inc.id}, km ${km(inc.corridor_km)}, ${hour(inc.hour)}${inc.rain ? ', rain' : ''}, ${inc.severe ? 'serious' : 'minor'}, ${inc.profile_label}${sentFor(log, inc.id) ? ', ambulance sent' : ''}`}
             className={`grid cursor-default grid-cols-[64px_44px_44px_1fr_44px_16px] items-center gap-x-1 border-l-2 px-4 py-0.5 pl-[14px] text-[12px] ${
-              i === sel ? 'border-l-ink bg-surface-2' : 'border-l-transparent hover:bg-surface-2'}`}
+              i === sel ? 'border-l-ink bg-surface-2' : sentFor(log, inc.id) ? 'border-l-within bg-within/10 hover:bg-within/20' : 'border-l-transparent hover:bg-surface-2'}`}
           >
             <span className="num">{inc.id}</span>
             <span className="num text-right">{km(inc.corridor_km)}</span>

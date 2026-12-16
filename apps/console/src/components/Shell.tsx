@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { useOffline } from '../api/client'
-import { useConstants, useCorridor } from '../api/hooks'
+import { useConstants, useCorridor, useFacilities } from '../api/hooks'
+import { HOME, signOut, useAccount, type Role } from '../lib/auth'
 import { DEMO_SEARCH, lastCase, rememberCase } from '../lib/case'
 import { CallsMenu } from './Calls'
 import { Icon, type IconName } from './Icons'
@@ -19,24 +20,42 @@ export function Shell() {
   const [tourStep, setTourStep] = useState<number | null>(null)
   const tourButton = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
-  // "Take the tour" on the public page links to /console?tour=1
+  const account = useAccount()
+  const facilities = useFacilities()
+  // "Take the tour" on the public page links to /console?tour=1; the tour walks the dispatcher's screens
   useEffect(() => {
-    if (new URLSearchParams(search).get('tour') !== '1') return
+    if (new URLSearchParams(search).get('tour') !== '1' || account?.role !== 'dispatcher') return
     navigate(pathname, { replace: true })
     setTourStep(0)
   }, []) // once, on arrival
 
-  const links: { to: string; label: string; icon: IconName; match: string[] }[] = [
-    { to: `/call?${DEMO_SEARCH}`, label: 'Send ambulance', icon: 'ambulance', match: ['/call', '/incident'] },
-    { to: '/log', label: 'Log', icon: 'list', match: ['/log'] },
-    { to: lastCase.compare, label: 'Compare trips', icon: 'timelines', match: ['/compare'] },
-    { to: '/corridor', label: 'Highway gaps', icon: 'road', match: ['/corridor'] },
-    { to: '/impact', label: 'Results', icon: 'bars', match: ['/impact'] },
-    { to: '/method', label: 'How it works', icon: 'book', match: ['/method'] },
-    { to: lastCase.prearrival ?? '/prearrival', label: 'Hospital alert', icon: 'bell', match: ['/prearrival'] },
-    { to: '/questions', label: 'Jury questions', icon: 'question', match: ['/questions'] },
-    { to: '/home', label: 'About', icon: 'home', match: ['/home'] },
-  ]
+  type L = { to: string; label: string; icon: IconName; match: string[] }
+  const L = {
+    send: { to: `/call?${DEMO_SEARCH}`, label: 'Send ambulance', icon: 'ambulance', match: ['/call', '/incident'] },
+    jobs: { to: '/jobs', label: 'Jobs', icon: 'ambulance', match: ['/jobs'] },
+    incoming: { to: '/incoming', label: 'Incoming patients', icon: 'hospital', match: ['/incoming'] },
+    log: { to: '/log', label: 'Log', icon: 'list', match: ['/log'] },
+    compare: { to: lastCase.compare, label: 'Compare trips', icon: 'timelines', match: ['/compare'] },
+    gaps: { to: '/corridor', label: 'Highway gaps', icon: 'road', match: ['/corridor'] },
+    results: { to: '/impact', label: 'Results', icon: 'bars', match: ['/impact'] },
+    how: { to: '/method', label: 'How it works', icon: 'book', match: ['/method'] },
+    alert: { to: lastCase.prearrival ?? '/prearrival', label: 'Hospital alert', icon: 'bell', match: ['/prearrival'] },
+    jury: { to: '/questions', label: 'Jury questions', icon: 'question', match: ['/questions'] },
+    about: { to: '/home', label: 'About', icon: 'home', match: ['/home'] },
+  } satisfies Record<string, L>
+  const NAV: Record<Role, L[]> = {
+    dispatcher: [L.send, L.log, L.compare, L.gaps, L.results, L.how, L.alert, L.jury, L.about],
+    crew: [L.jobs, L.how, L.jury, L.about],
+    hospital: [L.incoming, L.gaps, L.how, L.jury, L.about],
+    health: [L.results, L.gaps, L.log, L.compare, L.how, L.jury, L.about],
+  }
+  const links = account ? NAV[account.role] : []
+  // a portal's own links, plus the hospital alert its links open
+  const allowed = [...links.flatMap((l) => l.match), '/prearrival']
+  const here = account?.facility ? facilities.data?.facilities.find((f) => f.id === account.facility)?.name ?? account.facility : null
+
+  if (!account) return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />
+  if (pathname !== '/' && !allowed.some((m) => pathname.startsWith(m))) return <Navigate to={HOME[account.role]} replace />
 
   return (
     <div className="flex h-screen min-w-0 flex-col">
@@ -47,11 +66,18 @@ export function Shell() {
             <span aria-hidden className="inline-block h-3 w-3 bg-chosen print:hidden" />GH60
           </Link>
           <span className="truncate text-[13px] text-rule-strong print:text-ink-2">{corridor.data?.name}</span>
-          <button ref={tourButton} type="button" aria-haspopup="dialog" onClick={() => setTourStep(0)}
-            className="screen-only label border border-paper/40 px-2.5 py-1 !text-paper rounded hover:bg-paper/10">
-            Tour
-          </button>
-          <CallsMenu />
+          {account.role === 'dispatcher' && <>
+            <button ref={tourButton} type="button" aria-haspopup="dialog" onClick={() => setTourStep(0)}
+              className="screen-only label border border-paper/40 px-2.5 py-1 !text-paper rounded hover:bg-paper/10">
+              Tour
+            </button>
+            <CallsMenu />
+          </>}
+          <span className="screen-only flex items-center gap-2 whitespace-nowrap text-[13px]">
+            <span className="font-semibold">{account.title}</span>{here && <span className="text-rule-strong">{here}</span>}
+            <button type="button" onClick={() => { signOut(); navigate('/login') }}
+              className="label border border-paper/40 px-2.5 py-1 !text-paper rounded hover:bg-paper/10">Switch account</button>
+          </span>
         </div>
         {offline && (
           <div role="status" className="label flex items-center border-l-2 border-ink bg-surface-2 px-4 py-2 !text-ink md:py-0">
@@ -70,13 +96,13 @@ export function Shell() {
           {/* phones: one row that scrolls sideways, not a wrapped block of links */}
           <ul className="flex overflow-x-auto md:block md:overflow-visible md:pb-2">
             {links.map((l) => {
-              const here = l.match.some((m) => pathname.startsWith(m))
+              const on = l.match.some((m) => pathname.startsWith(m))
               return (
                 <li key={l.label}>
                   <Link
                     to={l.to}
-                    aria-current={here ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 whitespace-nowrap border-b-[3px] px-4 py-2.5 text-[13px] md:border-b-0 md:border-l-[3px] md:py-2 ${here ? 'border-paper bg-paper/10 font-semibold text-paper' : 'border-transparent text-rule-strong hover:bg-paper/5 hover:text-paper'}`}
+                    aria-current={on ? 'page' : undefined}
+                    className={`flex items-center gap-2.5 whitespace-nowrap border-b-[3px] px-4 py-2.5 text-[13px] md:border-b-0 md:border-l-[3px] md:py-2 ${on ? 'border-paper bg-paper/10 font-semibold text-paper' : 'border-transparent text-rule-strong hover:bg-paper/5 hover:text-paper'}`}
                   >
                     <Icon name={l.icon} size={16} />{l.label}
                   </Link>
