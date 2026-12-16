@@ -143,7 +143,7 @@ function Band({ coverage, facilities, length }: { coverage: Coverage; facilities
         {Array.from({ length: Math.floor(length / 10) + 1 }, (_, i) => i * 10).map((k) => (
           <g key={k}>
             <line x1={x(k)} x2={x(k)} y1={y + 4} y2={y + 8} stroke={svg('ink-3')} />
-            <text x={x(k)} y={y + 20} textAnchor="middle" className="num fill-ink-3 text-[10px]">{k}</text>
+            <text x={x(k)} y={y + 20} textAnchor="middle" className="num fill-ink-2 text-[10px]">{k}</text>
           </g>
         ))}
         {span && (
@@ -222,11 +222,11 @@ function CoverageChart({ clear, rain, selected, length }: { clear: Coverage; rai
         ))}
         <line x1={m.l} x2={W - m.r} y1={y(g)} y2={y(g)} stroke={svg('outside')} strokeWidth={1} />
         <text x={m.l - 6} y={y(g) + 3} textAnchor="end" className="num fill-outside text-[10px]">{minutes(g).replace(/\.0$/, '')}</text>
-        <text x={m.l - 6} y={y(0) + 3} textAnchor="end" className="num fill-ink-3 text-[10px]">0</text>
-        <text x={m.l - 6} y={y(ymax) + 8} textAnchor="end" className="num fill-ink-3 text-[10px]">{ymax}</text>
+        <text x={m.l - 6} y={y(0) + 3} textAnchor="end" className="num fill-ink-2 text-[10px]">0</text>
+        <text x={m.l - 6} y={y(ymax) + 8} textAnchor="end" className="num fill-ink-2 text-[10px]">{ymax}</text>
         <line x1={m.l} x2={W - m.r} y1={y(0)} y2={y(0)} stroke={svg('rule-strong')} />
         {Array.from({ length: Math.floor(length / 10) + 1 }, (_, i) => i * 10).map((k) => (
-          <text key={k} x={x(k)} y={H - 12} textAnchor="middle" className="num fill-ink-3 text-[10px]">{k}</text>
+          <text key={k} x={x(k)} y={H - 12} textAnchor="middle" className="num fill-ink-2 text-[10px]">{k}</text>
         ))}
         <path d={step(clear.profile_rows)} fill="none" stroke={svg('ink-3')} strokeWidth={selected === 'clear' ? 2 : 1.5} />
         <path d={step(rain.profile_rows)} fill="none" stroke={svg('outside')} strokeWidth={selected === 'rain' ? 2 : 1.5} />
@@ -236,7 +236,7 @@ function CoverageChart({ clear, rain, selected, length }: { clear: Coverage; rai
           <path d={`M${x(rain.uncovered_span[0])} ${y(0) + 2} v4 H${x(rain.uncovered_span[1])} v-4`} fill="none" stroke={svg('outside')} />
         )}
       </svg>
-      <p className="flex justify-between text-[10px] text-ink-3">
+      <p className="flex justify-between text-[10px] text-ink-2">
         <span>x: corridor km · y: minutes to definitive care</span>
         <span className="num">n = {count(rain.profile_rows.length)} km points</span>
       </p>

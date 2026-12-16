@@ -17,7 +17,7 @@ export function HelpTip({ k }: { k: HelpKey }) {
   const place = (height: number) => {
     const r = button.current!.getBoundingClientRect()
     let top = r.bottom + 4
-    if (top + height > window.innerHeight - 8) top = r.top - 4 - height
+    if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - 4 - height) // never off the top
     setPos({ top, left: Math.min(Math.max(8, r.left), window.innerWidth - W - 8) })
   }
 

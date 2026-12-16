@@ -148,7 +148,7 @@ function Results() {
                 <dd className="whitespace-nowrap">
                   <span aria-hidden className="mb-3 block h-[3px] w-8 bg-chosen" />
                   <span className="num text-[40px] font-medium leading-none text-chosen">{minutes(i.mean_time_saved_min)}</span>
-                  <span className="ml-1 text-[14px] text-ink-3">min</span>
+                  <span className="ml-1 text-[14px] text-ink-2">min</span>
                 </dd>
               </div>
             } />
@@ -207,7 +207,7 @@ function How() {
             </div>
             <h3 className="mt-4 text-[17px] font-semibold">{s.title}</h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{s.body}</p>
-            <p className="mt-3 text-[12px] text-ink-3">Uses: <span className="text-ink-2">{s.uses}</span></p>
+            <p className="mt-3 text-[12px] text-ink-2">Uses: <span className="text-ink-2">{s.uses}</span></p>
           </li>
         ))}
       </ol>

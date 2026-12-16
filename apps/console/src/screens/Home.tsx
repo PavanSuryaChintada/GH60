@@ -66,7 +66,7 @@ export function Home() {
             <Link to={`/call?${DEMO_SEARCH}`} className={primary}>Open the dispatch console <span aria-hidden>→</span></Link>
             <button type="button" onClick={startTour} className={secondary}>Take the tour</button>
           </div>
-          <p className="mt-4 text-[12px] text-ink-3">GH60 ranks and explains. The dispatcher decides.</p>
+          <p className="mt-4 text-[12px] text-ink-2">GH60 ranks and explains. The dispatcher decides.</p>
         </div>
 
         <div data-tour="demo-call" className="self-center border-t-2 border-ink pt-3">
@@ -118,7 +118,7 @@ export function Home() {
         <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
           {STAGES.map((st, i) => (
             <li key={st.title} className="border-t border-ink pt-3">
-              <span className="num text-[12px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+              <span className="num text-[12px] text-ink-2">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="mt-1 text-[15px] font-semibold">{st.title}</h3>
               <p className="mt-1 text-[13px] leading-normal text-ink-2">{st.body}</p>
             </li>
@@ -152,7 +152,7 @@ export function Home() {
             <table className="w-full border-collapse text-[13px]">
               <tbody>
                 {ARCHITECTURE.map((a, i) => a.via
-                  ? <tr key={i}><td colSpan={3} className="py-0.5 pl-1 text-[12px] text-ink-3"><span aria-hidden>{a.via.slice(0, 1)}</span>{a.via.slice(1)}</td></tr>
+                  ? <tr key={i}><td colSpan={3} className="py-0.5 pl-1 text-[12px] text-ink-2"><span aria-hidden>{a.via.slice(0, 1)}</span>{a.via.slice(1)}</td></tr>
                   : (
                     <tr key={i} className="align-top">
                       <th scope="row" className="w-[148px] py-1 pr-4 text-left font-semibold">{a.name}</th>
@@ -190,14 +190,14 @@ export function Home() {
               <Link to={s.to} className="group grid items-baseline gap-x-8 py-3 md:grid-cols-[220px_minmax(0,1fr)_auto]">
                 <span className="text-[15px] font-medium group-hover:underline group-hover:underline-offset-2">{s.label}</span>
                 <span className="text-[13px] text-ink-2">{s.line}</span>
-                <span aria-hidden className="hidden text-ink-3 group-hover:text-ink md:inline">→</span>
+                <span aria-hidden className="hidden text-ink-2 group-hover:text-ink md:inline">→</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="border-t border-rule pt-6 text-[12px] text-ink-3">
+      <footer className="border-t border-rule pt-6 text-[12px] text-ink-2">
         <p>Proof of concept for the Road Safety Innovation Challenge &amp; Hackathon 2027, IIT Madras.</p>
         <p className="mt-1">Capability values are illustrative and are not verified against the state health directory.</p>
       </footer>

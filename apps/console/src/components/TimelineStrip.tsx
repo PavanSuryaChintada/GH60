@@ -110,7 +110,7 @@ export function TimelineStrip({ decision, large = false }: { decision: Decision;
           <line data-rule="60" x1={ruleX} x2={ruleX} y1={top - 4} y2={top + pitch + barH + 4} stroke={svg('outside')} strokeWidth={1} />
           <text x={ruleX} y={top - 6} textAnchor="middle" className="num fill-outside text-[10px]">{minutes(g).replace(/\.0$/, '')}</text>
           {large && [0, 20, 40, 60, 80, 100, 120, 140].filter((m) => m <= scale).map((m) => (
-            <text key={m} x={`${(m / scale) * 100}%`} y={height - 2} textAnchor="middle" className="num fill-ink-3 text-[10px]">{m}</text>
+            <text key={m} x={`${(m / scale) * 100}%`} y={height - 2} textAnchor="middle" className="num fill-ink-2 text-[10px]">{m}</text>
           ))}
         </svg>
       </div>

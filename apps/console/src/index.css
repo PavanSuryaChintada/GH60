@@ -35,6 +35,10 @@
     line-height: 1.5;
     color: rgb(var(--ink));
     background: rgb(var(--paper));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
   }
   /* The focus ring is never removed. */
   :focus-visible {
@@ -55,7 +59,9 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgb(var(--ink-3));
+    line-height: 1.4;
+    /* --ink-2, not --ink-3: text needs 4.5:1 on white, and --ink-3 is 2.5:1 */
+    color: rgb(var(--ink-2));
   }
   .title {
     font-family: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
@@ -66,7 +72,7 @@
   .unit {
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 11px;
-    color: rgb(var(--ink-3));
+    color: rgb(var(--ink-2));
   }
   /* Dispatch regions share 1px hairlines; the fill is the page, not --surface. */
   .panel {

@@ -72,7 +72,7 @@ export function Dispatch() {
                   <Link className="underline underline-offset-2" to={`/prearrival/${c.id}`}>Pre-arrival notification</Link>
                 )}
               </span>
-              <span className="text-[11px] text-ink-3 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
+              <span className="text-[11px] text-ink-2 xl:ml-auto">GH60 ranks and explains. The dispatcher decides.</span>
             </div>
           </div>
         ) : <Missing error={decision.error} />}
@@ -96,10 +96,10 @@ export function Dispatch() {
           <div key={caseKey(c)} className="fade-in">
             <div className="mb-2 flex items-center border-b border-rule pb-1">
               <Label>All destinations</Label><HelpTip k="destinations" />
-              <span className="num ml-auto text-[10px] text-ink-3">n = {count(d.candidates.length)}</span>
+              <span className="num ml-auto text-[10px] text-ink-2">n = {count(d.candidates.length)}</span>
             </div>
             <CandidateTable decision={d} />
-            <p className="mt-2 text-[11px] text-ink-3">
+            <p className="mt-2 text-[11px] text-ink-2">
               Top row: GH60 recommendation. <span aria-hidden>—</span> marks current practice.
             </p>
           </div>
@@ -243,7 +243,7 @@ function IncidentList({ current }: { current: Case }) {
     <div className="screen-only flex flex-1 flex-col">
       <div className="mx-4 flex items-center border-b border-rule pb-1">
         <Label as="h2">Seeded incidents</Label><HelpTip k="incidents" />
-        <span className="num ml-auto text-[10px] text-ink-3">n = {count(list.length)}</span>
+        <span className="num ml-auto text-[10px] text-ink-2">n = {count(list.length)}</span>
       </div>
       <div className="grid grid-cols-[64px_44px_44px_1fr_44px] gap-x-1 bg-surface-2 px-4 py-0.5" aria-hidden>
         <span className="label">ID</span><span className="label text-right">km</span>
@@ -268,7 +268,7 @@ function IncidentList({ current }: { current: Case }) {
             <span className="num text-right">{km(inc.corridor_km)}</span>
             <span className="num text-right">{hour(inc.hour)}</span>
             <span className="pl-1 text-[11px] text-ink-2">{inc.rain ? 'rain' : ''}</span>
-            <span className={inc.severe ? 'text-ink' : 'text-ink-3'}>{inc.severe ? 'severe' : 'stable'}</span>
+            <span className={inc.severe ? 'text-ink' : 'text-ink-2'}>{inc.severe ? 'severe' : 'stable'}</span>
           </li>
         ))}
       </ul>

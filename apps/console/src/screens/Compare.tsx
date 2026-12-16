@@ -74,7 +74,7 @@ export function Compare() {
                 <th scope="row" className={`${th} ${key === 'stabilise' ? 'text-outside' : ''}`}>{label}</th>
                 {sides.map(({ title, side }) => {
                   const seg = side.timeline.find((t) => t.key === key)
-                  return <td key={title} className={`num ${td} ${seg ? '' : 'text-ink-3'}`}>{seg ? minutes(seg.min) : '—'}</td>
+                  return <td key={title} className={`num ${td} ${seg ? '' : 'text-ink-2'}`}>{seg ? minutes(seg.min) : '—'}</td>
                 })}
               </tr>
             ))}
@@ -98,7 +98,7 @@ export function Compare() {
             </tr>
           </tbody>
         </table>
-        <p className="mt-1 text-[11px] text-ink-3">Expected time weights the transfer path by P(secondary transfer).</p>
+        <p className="mt-1 text-[11px] text-ink-2">Expected time weights the transfer path by P(secondary transfer).</p>
 
         <div className="mb-1 mt-8 flex items-center border-b border-rule pb-1">
           <Label as="h2">Capability gap at {d.baseline.facility_name}</Label><HelpTip k="capabilityGap" />

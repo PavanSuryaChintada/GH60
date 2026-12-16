@@ -85,7 +85,7 @@ export function GhcrFigures({ impact, sensitivity, help = false, layout = 'stack
         <dt className="label mt-2">{label}</dt>
         <dd className="whitespace-nowrap">
           <span aria-hidden className={`mb-3 block h-[3px] w-8 ${bar}`} />
-          <span className={`num text-[40px] font-medium leading-none ${text}`}>{value}</span><span className="ml-1 text-[14px] text-ink-3">{unit}</span>
+          <span className={`num text-[40px] font-medium leading-none ${text}`}>{value}</span><span className="ml-1 text-[14px] text-ink-2">{unit}</span>
         </dd>
       </div>
     )
@@ -184,10 +184,10 @@ function Histogram({ rows, golden }: { rows: Impact['rows']; golden: number }) {
         })}
         <line x1={x(golden)} x2={x(golden)} y1={0} y2={rowH * 2 + 16} stroke={svg('outside')} />
         {Array.from({ length: bins / 2 + 1 }, (_, i) => i * 20).filter((t) => t <= bins * 10).map((t) => (
-          <text key={t} x={x(t)} y={rowH * 2 + 30} textAnchor="middle" className={`num text-[10px] ${t === golden ? 'fill-outside' : 'fill-ink-3'}`}>{t}</text>
+          <text key={t} x={x(t)} y={rowH * 2 + 30} textAnchor="middle" className={`num text-[10px] ${t === golden ? 'fill-outside' : 'fill-ink-2'}`}>{t}</text>
         ))}
       </svg>
-      <p className="flex justify-between text-[10px] text-ink-3">
+      <p className="flex justify-between text-[10px] text-ink-2">
         <span>x: minutes to definitive care, 10-minute bins</span>
         <span className="num">n = {count(rows.length)}</span>
       </p>
@@ -211,10 +211,10 @@ function SensitivityChart({ s, n }: { s: Sensitivity; n: number }) {
         aria-label={`GHCR against the share of stale capability records: ${pts.map((p) => `${share(p.capability_error_rate)}% stale, ${percent(p.ghcr_pct)}%`).join('; ')}`}>
         <line x1={m.l} x2={W - m.r} y1={y(0)} y2={y(0)} stroke={svg('rule-strong')} />
         {[0, 50, 100].map((v) => (
-          <text key={v} x={m.l - 6} y={y(v) + 3} textAnchor="end" className="num fill-ink-3 text-[10px]">{v}</text>
+          <text key={v} x={m.l - 6} y={y(v) + 3} textAnchor="end" className="num fill-ink-2 text-[10px]">{v}</text>
         ))}
         {pts.map((p) => (
-          <text key={p.capability_error_rate} x={x(p.capability_error_rate)} y={H - 12} textAnchor="middle" className="num fill-ink-3 text-[10px]">
+          <text key={p.capability_error_rate} x={x(p.capability_error_rate)} y={H - 12} textAnchor="middle" className="num fill-ink-2 text-[10px]">
             {share(p.capability_error_rate).replace(/\.0$/, '')}
           </text>
         ))}
@@ -229,7 +229,7 @@ function SensitivityChart({ s, n }: { s: Sensitivity; n: number }) {
           </g>
         )}
       </svg>
-      <p className="flex justify-between text-[10px] text-ink-3">
+      <p className="flex justify-between text-[10px] text-ink-2">
         <span>x: % of capability records stale · y: GHCR %</span>
         <span className="num">n = {count(n)} severe</span>
       </p>
@@ -273,7 +273,7 @@ function LoadBars({ impact, facilities }: { impact: Impact; facilities: Facility
           ))}
         </tbody>
       </table>
-      <p className="mt-2 flex justify-between text-[11px] text-ink-3">
+      <p className="mt-2 flex justify-between text-[11px] text-ink-2">
         <span>Upper bar: current practice. Lower bar: GH60.</span>
         <span className="num text-[10px]">n = {count(impact.n_severe)}</span>
       </p>

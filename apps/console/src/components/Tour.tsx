@@ -40,7 +40,7 @@ export function Tour({ step, onStep, onClose }:
   const titleId = useId()
   const [rect, setRect] = useState<DOMRect | null>(null)
   const [lost, setLost] = useState(false)
-  const [h, setH] = useState(0)
+  const [size, setSize] = useState({ w: W, h: 0 })
   const card = useRef<HTMLDivElement>(null)
   const next = useRef<HTMLButtonElement>(null)
 
@@ -92,7 +92,10 @@ export function Tour({ step, onStep, onClose }:
   }, [open])
 
   useLayoutEffect(() => {
-    if (card.current) setH(card.current.offsetHeight)
+    if (card.current) {
+      const next = { w: card.current.offsetWidth, h: card.current.offsetHeight }
+      setSize((p) => (p.w === next.w && p.h === next.h ? p : next))
+    }
   }, [step, rect, lost])
 
   if (step === null) return null
@@ -100,12 +103,9 @@ export function Tour({ step, onStep, onClose }:
   const last = step === STEPS.length - 1
   const help = HELP[s.help]
 
-  let style: CSSProperties = { right: 16, bottom: 16 }
-  if (rect) {
-    const left = Math.min(Math.max(rect.left, 8), window.innerWidth - W - 8)
-    if (rect.bottom + 12 + h <= window.innerHeight - 8) style = { top: rect.bottom + 12, left }
-    else if (rect.top - 12 - h >= 8) style = { top: rect.top - 12 - h, left }
-  }
+  const style: CSSProperties = rect && size.h
+    ? placeCard(rect, size.w, size.h, window.innerWidth, window.innerHeight)
+    : { right: 16, bottom: 16 }
 
   return createPortal(
     <>
@@ -121,7 +121,7 @@ export function Tour({ step, onStep, onClose }:
         </div>
         <h2 id={titleId} className="mt-2 font-cond text-[19px] font-semibold leading-snug">{help.title}</h2>
         <p className="mt-1.5 leading-relaxed text-ink">{help.body}</p>
-        {lost && <p className="mt-1 text-[12px] text-ink-3">This part is not on screen right now.</p>}
+        {lost && <p className="mt-1 text-[12px] text-ink-2">This part is not on screen right now.</p>}
         <div className="mt-4 flex items-center gap-2">
           <button type="button" className={`${btn} border-rule-strong bg-paper !text-ink hover:bg-surface-2`} disabled={step === 0} onClick={() => onStep(step - 1)}>Back</button>
           <button ref={next} type="button" className={`${btn} border-ink bg-ink !text-paper hover:bg-ink-2`} onClick={() => (last ? onClose() : onStep(step + 1))}>
@@ -148,4 +148,32 @@ function Spotlight({ r }: { r: DOMRect }) {
       <div aria-hidden className="screen-only pointer-events-none fixed z-40 outline outline-2 outline-chosen" style={{ top, left, width: w, height: h }} />
     </>
   )
+}
+
+type Edges = { top: number; left: number; right: number; bottom: number }
+
+/** Where the tour card goes. Beside the lit part if it fits there (below, above, right,
+ *  left); otherwise wherever it covers the least of it, bottom right on a tie. */
+export function placeCard(r: Edges, w: number, h: number, vw: number, vh: number): { top: number; left: number } {
+  const GAP = 12, EDGE = 8
+  const x = (v: number) => Math.min(Math.max(v, EDGE), vw - w - EDGE)
+  const y = (v: number) => Math.min(Math.max(v, EDGE), vh - h - EDGE)
+  // only the part of the target that is on screen matters
+  const t = { top: Math.max(r.top, 0), left: Math.max(r.left, 0), right: Math.min(r.right, vw), bottom: Math.min(r.bottom, vh) }
+  const beside = [
+    { top: t.bottom + GAP, left: x(t.left) },
+    { top: t.top - GAP - h, left: x(t.left) },
+    { top: y(t.top), left: t.right + GAP },
+    { top: y(t.top), left: t.left - GAP - w },
+  ]
+  const fits = (o: { top: number; left: number }) => o.top >= EDGE && o.left >= EDGE && o.top + h <= vh - EDGE && o.left + w <= vw - EDGE
+  const found = beside.find(fits)
+  if (found) return found
+  const covered = (o: { top: number; left: number }) =>
+    Math.max(0, Math.min(o.left + w, t.right) - Math.max(o.left, t.left)) * Math.max(0, Math.min(o.top + h, t.bottom) - Math.max(o.top, t.top))
+  const spots = [
+    { top: y(vh), left: x(vw) }, { top: y(vh), left: EDGE }, { top: EDGE, left: x(vw) }, { top: EDGE, left: EDGE },
+    ...beside.map((o) => ({ top: y(o.top), left: x(o.left) })),
+  ]
+  return spots.reduce((best, o) => (covered(o) < covered(best) ? o : best))
 }

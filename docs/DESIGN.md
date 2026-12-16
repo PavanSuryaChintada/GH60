@@ -45,7 +45,7 @@ The entire palette. Do not add to it.
   /* ink */
   --ink:          #1C1917;   /* primary text, numerals */
   --ink-2:        #57534E;   /* secondary text */
-  --ink-3:        #A8A29E;   /* labels, units, disabled */
+  --ink-3:        #A8A29E;   /* graphics and disabled only: 2.5:1 on white, too light for text */
 
   /* meaning — these four, and only for the meanings given */
   --outside:      #B42318;   /* outside the golden hour; capability absent */
@@ -82,20 +82,23 @@ Fonts.** The demo must render identically with no network.
 | Role | Family | Size / weight | Notes |
 |---|---|---|---|
 | Screen title | Plex Sans Condensed | 20px / 600 | Sentence case |
-| Section label | Plex Sans Condensed | 11px / 600 | Uppercase, `letter-spacing: 0.06em`, `--ink-3` |
+| Section label | Plex Sans Condensed | 11px / 600 | Uppercase, `letter-spacing: 0.06em`, `--ink-2` |
 | Body | Plex Sans | 14px / 400 | `line-height: 1.5` |
 | Secondary | Plex Sans | 13px / 400 | `--ink-2` |
-| Table header | Plex Sans Condensed | 11px / 600 | Uppercase, `--ink-3` |
+| Table header | Plex Sans Condensed | 11px / 600 | Uppercase, `--ink-2` |
 | **All numerals** | **Plex Mono** | 13px / 400–500 | `font-variant-numeric: tabular-nums` |
 | Big figure | Plex Mono | 34px / 500 | `--ink`, never coloured unless it is a verdict |
-| Unit suffix | Plex Sans | 11px / 400 | `--ink-3`, e.g. the `min` after `48.8` |
+| Unit suffix | Plex Sans | 11px / 400 | `--ink-2`, e.g. the `min` after `48.8` |
+
+Text is never `--ink-3`: every piece of text meets 4.5:1 contrast. `--ink-3` is for graphics
+(timeline segments, the corridor line) and disabled controls.
 
 **Every number on screen is Plex Mono with tabular numerals.** Minutes, percentages,
 probabilities, km markers, bed counts, incident IDs. This is the single most important
 typographic rule here: columns of figures must align on the decimal, and a figure that
 changes must not reflow the row.
 
-Units are set separately from the figure, smaller and in `--ink-3`:
+Units are set separately from the figure, smaller and in `--ink-2`:
 `48.8` in mono at 34px, then `min` in sans at 11px.
 
 ---
@@ -110,7 +113,7 @@ inside dense table cells.
 - Gap between panels: 1px, filled with `--rule` — panels share hairlines rather than
   floating apart. This is what makes it read as an instrument rather than a dashboard.
 - **No cards.** A group is a section label (Plex Sans Condensed, 11px, uppercase,
-  `--ink-3`), a 1px `--rule` line under it, and the content directly on `--paper`. No
+  `--ink-2`), a 1px `--rule` line under it, and the content directly on `--paper`. No
   border around the group, no nesting. `--surface` / `--surface-2` fill only a table
   header or an inset. `border-radius: 2px`, and only where a border genuinely exists
   (inputs, buttons).
@@ -238,7 +241,7 @@ y = GHCR. Line `--chosen`, 1.5px. Points marked with 4px squares. The 30% point 
 annotated with a leader line and the label `realistic — 52.0%`. Y axis starts at 0;
 never truncate the axis to exaggerate the slope.
 
-Every chart carries `n = …` in 10px mono, `--ink-3`, bottom right. No legends where
+Every chart carries `n = …` in 10px mono, `--ink-2`, bottom right. No legends where
 direct labelling will do. No gridlines except the 60-minute threshold.
 
 ---

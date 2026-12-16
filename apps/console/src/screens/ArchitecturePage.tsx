@@ -294,7 +294,7 @@ function Layers() {
               {l.parts.map((p) => (
                 <li key={p.name} className={`border bg-paper p-3 ${l.model ? 'border-chosen/40' : 'border-rule-strong'}`}>
                   <div className="text-[14px] font-semibold">{p.name}</div>
-                  {p.path && <div className="num mt-0.5 break-words text-[12px] text-ink-3">{p.path}</div>}
+                  {p.path && <div className="num mt-0.5 break-words text-[12px] text-ink-2">{p.path}</div>}
                   <div className="mt-2 text-[12px] font-medium text-ink">{p.tech}</div>
                   <p className="mt-1 text-[13px] leading-snug text-ink-2">{p.note}</p>
                 </li>
